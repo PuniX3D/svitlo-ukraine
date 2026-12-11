@@ -1,13 +1,13 @@
-// Світло 6.3.0 — незалежний віджет планових вимкнень.
+// Світло 6.3.1 — незалежний віджет планових вимкнень.
 // Scriptable; без аналітики та секретних ключів.
-const VERSION = '6.3.0';
+const VERSION = '6.3.1';
 const PROJECT_REPO = 'PuniX3D/svitlo-ukraine'; // офіційний репозиторій проєкту
 const SUPPORT_URL = ''; // добровільна підтримка: HTTPS-посилання власника проєкту
 const REFRESH = [15, 20, 30, 60];
 const FAMILIES = { small: ['Малий', 'presentSmall'], medium: ['Середній', 'presentMedium'], large: ['Великий', 'presentLarge'], extraLarge: ['Надвеликий (iPad)', 'presentExtraLarge'], extraLargePortrait: ['Надвеликий вертикальний', 'presentExtraLargePortrait'], accessoryCircular: ['Круглий · екран блокування', 'presentAccessoryCircular'], accessoryRectangular: ['Прямокутний · екран блокування', 'presentAccessoryRectangular'], accessoryInline: ['Один рядок · екран блокування', 'presentAccessoryInline'] };
 const PARTS = { date: 'Дата й регіон', countdown: 'Зворотний відлік', total: 'Без світла за добу', next: 'Наступне вимкнення', legend: 'Легенда графіка', marker: 'Позначка поточного часу', refresh: 'Кнопка оновлення', list: 'Список вимкнень (великий)' };
 const PRESETS = { system: 'Системна', ocean: 'Океан', forest: 'Ліс', violet: 'Фіолетова', contrast: 'Високий контраст', mono: 'Монохромна' };
-const STYLES = { auto: 'За розміром віджета', bars: 'Стовпчики', ring: 'Коло (24 години)', none: 'Без графіка' };
+const STYLES = { auto: 'За розміром віджета', columns: 'Стовпчики', ring: 'Коло (24 години)', none: 'Без графіка' };
 const PALETTES = {
     system: { light: ['F2F2F7', '1C1C1E', '636366', '167D36', 'BD2430', '946000', '707078'], dark: ['1C1C1E', 'F5F5F7', 'B0B0B5', '30D158', 'FF6961', 'FFD60A', 'A1A1AA'] },
     ocean: { light: ['EAF3FC', '102840', '4D647A', '087E8B', 'BA382E', '946000', '66768A'], dark: ['102030', 'F2F7FF', 'B1C7DB', '66E0DD', 'FF8C80', 'FFD166', '9BAABB'] },
@@ -59,6 +59,7 @@ const MIN = 60_000;
 const DAY_MS = DAY * MIN;
 const UNEVENTFUL_DAY = '0'.repeat(DAY);
 const UNKNOWN_DAY = '?'.repeat(DAY);
+const NO_SOURCE = 'Без джерела';
 const operatorsById = new Map(REGIONS.map(operator => [operator.id, operator]));
 const op = id => operatorsById.get(id);
 const map = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -388,7 +389,8 @@ function settings(value) {
         theme: ['auto', 'light', 'dark'].includes(input.theme) ? input.theme : 'auto',
         preset: own(PRESETS, input.preset) ? input.preset : 'system',
         chart: input.chart === 'mono' ? 'mono' : 'color',
-        style: input.style === 'strip' ? 'bars' : own(STYLES, input.style) ? input.style : 'auto',
+        // Earlier builds stored "bars" even when no style had been chosen.
+        style: input.style === 'strip' ? 'columns' : own(STYLES, input.style) ? input.style : 'auto',
         size: own(FAMILIES, input.size) ? input.size : 'medium',
         contrast: input.contrast !== false,
         custom,
@@ -952,7 +954,7 @@ function createScheduleClient(store, refreshMinutes) {
 
     async function load(profile, force = false) {
         const sources = op(profile.id)?.sources ?? [];
-        if (!sources.length) return { snap: null, issue: 'Регіон поки не підтримується', unsupported: true };
+        if (!sources.length) return { snap: null, issue: NO_SOURCE, unsupported: true };
         let fallback = null;
         for (const [index, adapter] of sources.entries()) {
             const result = await source(profile, adapter, index, force);
@@ -1014,7 +1016,7 @@ function describeSchedule(profile, result, timestamp) {
     const verb = { restore: 'До відновлення', outage: 'До вимкнення' }[current?.action] || 'За графіком';
     return {
         profile, day, minute, timestamp, today, tomorrow, followingDay, current, status, warning, isEmergency,
-        nextChange, untilEnd, tomorrowChange, hour, verb,
+        nextChange, untilEnd, tomorrowChange, hour, verb, unsupported: !!result.unsupported,
         target: untilEnd ? 'До кінця дня' : hour
     };
 }
@@ -1111,9 +1113,9 @@ function formatChart(palette, look) {
         return canvas;
     }
 
-    function ring(model, size, center = null) {
+    function ring(model, size, center = null, showHours = true) {
         const canvas = chartCanvas(size, size);
-        const midpoint = size / 2, radius = size * (center ? .43 : .34);
+        const midpoint = size / 2, radius = size * (showHours ? .34 : .43);
         const position = (cosine, sine, distance) => [midpoint + sine * distance, midpoint - cosine * distance];
         const polar = (r, angle) => position(Math.cos(angle), Math.sin(angle), r);
         const radiansPerMinute = 2 * Math.PI / DAY;
@@ -1137,14 +1139,21 @@ function formatChart(palette, look) {
         }
         canvas.setTextAlignedCenter();
         canvas.setTextColor(palette.text);
-        if (center) {
+        if (center && !showHours) {
             canvas.setFont(Font.semiboldSystemFont(size * (center[0].length > 5 ? .12 : .20)));
             canvas.drawTextInRect(center[0], new Rect(size * .17, size * .36, size * .66, size * .26));
             canvas.setFont(Font.systemFont(size * .115));
             canvas.drawTextInRect(center[1], new Rect(size * .17, size * .61, size * .66, size * .17));
+        } else if (center) {
+            canvas.setFont(Font.semiboldSystemFont(Math.min(25, size * (center[0].length > 6 ? .085 : .125))));
+            canvas.drawTextInRect(center[0], new Rect(size * .24, size * .36, size * .52, size * .15));
+            canvas.setFont(Font.semiboldSystemFont(Math.min(17, size * .08)));
+            canvas.drawTextInRect(center[1], new Rect(size * .25, size * .51, size * .50, size * .12));
         } else {
             canvas.setFont(Font.semiboldSystemFont(size * .11));
             canvas.drawTextInRect('24 год', new Rect(size * .26, size * .43, size * .48, size * .18));
+        }
+        if (showHours) {
             canvas.setFont(Font.semiboldSystemFont(Math.min(14, size * .115)));
             const positions = [[.42, 0], [.84, .43], [.42, .86], [0, .43]];
             positions.forEach(([x, y], index) => canvas.drawTextInRect(axisHours[index], new Rect(size * x, size * y, size * .16, size * .14)));
@@ -1182,12 +1191,12 @@ function renderAccessory(widget, view, charts, colors, family, fixed) {
         return;
     }
     if (family === 'accessoryCircular') {
-        const short = isEmergency ? 'Аварійні' : !current ? 'Немає даних' : warning
+        const short = view.unsupported ? NO_SOURCE : isEmergency ? 'Аварійні' : !current ? 'Немає даних' : warning
             ? status.cache ? 'Кеш' : status.stale ? 'Застаріло' : current?.unknown ? 'Невідомо' : warning
             : { restore: 'Відновл.', outage: 'Вимкн.' }[current?.action] || (current?.state === '0' ? 'Є за граф.' : 'Невідомо');
         if (current && !isEmergency) {
             const center = !warning && untilEnd ? ['До кінця', 'дня'] : [warning ? '—' : target, short];
-            centeredChart(widget, charts.ring(view, 58, center));
+            centeredChart(widget, charts.ring(view, 58, center, false));
         } else {
             text(widget, 'Світло', 10, colors.text, true);
             text(widget, short, 10, colors.text, true, 2);
@@ -1223,9 +1232,10 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
     const options = look.visible;
     const wideChart = wide && Device.isPad?.();
     const usable = !!current && !isEmergency;
-    const style = look.style === 'auto' ? (compact || family === 'large' ? 'ring' : 'bars') : look.style;
+    const style = look.style === 'auto' ? (compact || large ? 'ring' : 'columns') : look.style;
     const ring = style === 'ring';
-    const stackedRing = ring && family === 'large';
+    const tall = family === 'extraLargePortrait' || family === 'extraLarge' && !wideChart;
+    const stackedRing = ring && (family === 'large' || tall);
     const split = ring && !compact && !stackedRing && usable;
     const row = split ? widget.addStack() : null;
     const content = split ? row.addStack() : widget;
@@ -1238,7 +1248,7 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
     text(header, 'Світло', compact ? 13 : 15, colors.text, true);
     header.addSpacer();
     text(header, 'Черга ' + profile.group, compact ? 11 : 13, colors.text, true);
-    const showLegend = usable && style === 'bars' && options.legend && !compact;
+    const showLegend = usable && style === 'columns' && options.legend && !compact;
     if (options.date || showLegend) {
         const metadata = content.addStack();
         metadata.centerAlignContent();
@@ -1264,7 +1274,7 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
     text(status, stateLabels[current.state], compact || split ? 10 : 11, colors.text, true, 2);
     const when = target + (!untilEnd && tomorrowChange && !options.countdown ? ' зав.' : '');
     const size = untilEnd ? (compact || split ? 16 : 20) : compact ? 24 : split ? 28 : 32;
-    text(status, when, size, colors.text, true, untilEnd ? 2 : 1);
+    if (!stackedRing) text(status, when, size, colors.text, true, untilEnd ? 2 : 1);
     if (untilEnd && nextChange !== null) text(status, 'Вимкнення завтра · ' + hour, 10, colors.muted, false, 2);
     else if (options.countdown && nextChange !== null) {
         const qualifier = tomorrowChange ? ' завтра' : '';
@@ -1282,7 +1292,7 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
         text(stack, 'Без світла за добу', 9, colors.muted);
         text(stack, (current.unknown ? '≥ ' : '') + dur(current.total), compact || split ? 13 : 18, colors.text, true);
     }
-    const intervalsToShow = stackedRing ? 3 : 5;
+    const intervalsToShow = stackedRing && !tall ? 3 : 5;
     if (ring && (compact || stackedRing)) {
         const screen = Device.screenSize();
         const shortSide = Math.min(screen.width, screen.height);
@@ -1293,12 +1303,16 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
         } else {
             const rows = options.list ? Math.min(intervalsToShow, current.off.length) : 0;
             const extraText = warning || current.possible ? 14 : 0;
-            const ringSize = Math.min(188 - rows * 10 - extraText, Math.floor(shortSide * .50));
+            const maximum = tall ? 270 : 198;
+            const ringSize = Math.min(maximum - rows * 9 - extraText, Math.floor(shortSide * (tall ? .69 : .52)));
+            const caption = { outage: 'Вимкнення', restore: 'Відновлення' }[current.action] || 'За графіком';
+            const clockTime = hour + (tomorrowChange ? ' зав.' : '');
+            const center = untilEnd ? ['До кінця', 'дня'] : [clockTime, caption];
             widget.addSpacer(6);
-            centeredChart(widget, charts.ring(view, ringSize), colors.tint);
+            centeredChart(widget, charts.ring(view, ringSize, center), colors.tint);
         }
     }
-    if (style === 'bars') {
+    if (style === 'columns') {
         const screen = Device.screenSize();
         const shortSide = Math.min(screen.width, screen.height);
         const width = compact ? 115 : Math.min(wideChart ? 410 : 290, Math.max(1, shortSide - 90));
@@ -1777,8 +1791,14 @@ async function main() {
     }
 
     async function pickGroup(profile) {
-        if (!op(profile.id).sources.length) {
-            await notice('Регіон поки не підтримується', 'Перегляньте офіційний графік або оберіть інший регіон.');
+        const operator = op(profile.id);
+        if (!operator.sources.length) {
+            if (operator.official) {
+                const action = await choose(NO_SOURCE, ['Відкрити сайт оператора'], 'У «Світлі» поки немає підключеного графіка для цього регіону.');
+                if (action === 0) Safari.open(operator.official);
+            } else {
+                await notice(NO_SOURCE, 'У «Світлі» поки немає підключеного графіка для цього регіону.');
+            }
             return null;
         }
         let queues = [];
@@ -1799,13 +1819,13 @@ async function main() {
     async function setup() {
         const regions = new Map();
         for (const operator of REGIONS) {
-            if (!operator.sources.length) continue;
             const list = regions.get(operator.region) ?? [];
             list.push(operator);
             regions.set(operator.region, list);
         }
         const catalog = [...regions];
-        const labels = catalog.map(([region]) => region);
+        const labels = catalog.map(([region, operators]) => region +
+            (operators.some(operator => operator.sources.length) ? '' : ' · ' + NO_SOURCE.toLowerCase()));
         const selected = await choose(configured ? 'Оберіть область' : 'Перший запуск · оберіть область', labels);
         if (selected < 0) return false;
         const operators = catalog[selected][1];
@@ -2092,9 +2112,11 @@ async function main() {
         const release = await latest(slug);
         const tag = release.tag_name;
         if (!newer(tag) || release.draft || release.prerelease) return notice('GitHub', 'Новішої стабільної версії немає.');
-        const asset = release.assets?.find(item => item.name === 'Svitlo.js');
+        const assets = Array.isArray(release.assets) ? release.assets : [];
+        const versionedName = 'Svitlo-v' + tag.replace(/^v/, '') + '.js';
+        const asset = assets.find(item => item?.name === versionedName) ?? assets.find(item => item?.name === 'Svitlo.js');
         if (!asset) return Safari.open(latestURL(slug));
-        const url = projectURL(slug) + '/releases/download/' + tag + '/Svitlo.js';
+        const url = projectURL(slug) + '/releases/download/' + tag + '/' + asset.name;
         const location = scriptLocation();
         if (!location) return Safari.open(latestURL(slug));
         requireThat(asset.browser_download_url === url && asset.size !== 0, 'Невідповідна адреса або порожній файл');

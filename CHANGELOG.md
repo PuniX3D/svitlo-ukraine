@@ -1,5 +1,13 @@
 # Changelog
 
+## 6.3.1
+
+- Show centered 24-hour rings with the current status in both tall iPhone widgets. Previous default bar layouts follow the current size-based layout.
+- Restore Chernivtsi and other regions without feeds to the catalog under the same “без джерела” label.
+- Include the release version in installable asset filenames. Keep a compatibility JavaScript asset for older in-app updaters.
+- Pass 223 automated tests. Verify the new tall layouts on an iPhone.
+
+
 ## 6.3.0
 
 - Add an automatic chart layout with a larger 24-hour ring for the small and large Home Screen widgets. Keep explicitly selected layouts.
