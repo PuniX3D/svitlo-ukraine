@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('./Svitlo.js',import.meta.url),'utf8');
 const core=source.split('// END_CORE')[0];
-const A=new Function(core+'\nreturn {REGIONS,op,clock,plus,instant,grid,segments,analysis,hourly,parseYasno,mykolaiv,intervals,select,health,settings,prefs,param,repo,newer,reminders,entry,emergency,parseRivne,parseChernivtsi,intervalCell,backupData,parseBackup,appearanceOf,calendarPlan,restorationReminders,historyUpdate,parseKirovohrad,storageKind,evictionPlan,trimHistory,ownedCalendarEvent};')();
+const A=new Function(core+'\nreturn {REGIONS,op,clock,plus,instant,grid,segments,analysis,hourly,parseYasno,mykolaiv,intervals,select,health,settings,prefs,param,repo,newer,reminders,entry,emergency,parseRivne,intervalCell,backupData,parseBackup,appearanceOf,calendarPlan,restorationReminders,historyUpdate,parseKirovohrad,storageKind,evictionPlan,trimHistory,ownedCalendarEvent};')();
 const day='2026-12-11', key='1796940000', now=Date.parse('2026-12-11T10:11:00Z');
 const hours=(v='yes')=>Object.fromEntries(Array.from({length:24},(_,i)=>[i+1,v]));
 const sample=(h=hours(),stamp='2026-12-11T10:05:00Z')=>({lastUpdated:stamp,fact:{data:{[key]:{'GPV5.2':h}}}});
@@ -26,7 +26,7 @@ async function widgetRun({id='uzhhorod',group='5.2',family='medium',responses=[]
  await new AsyncFunction(...Object.keys(runtime),source)(...Object.values(runtime));return {widget,texts,calls,completed,store,draws,alerts,reads,notices,delivered,removed,links,logs,events};
 }
 const cases=[
- ['Каталог: 20 регіонів з адаптерами',()=>assert.equal(new Set(A.REGIONS.filter(x=>x.sources.length).map(x=>x.region)).size,20)],
+ ['Каталог: 19 регіонів з адаптерами',()=>assert.equal(new Set(A.REGIONS.filter(x=>x.sources.length).map(x=>x.region)).size,19)],
  ['Час Києва взимку',()=>assert.deepEqual(A.clock(now),{day,minute:731})],
  ['Час Києва влітку',()=>assert.deepEqual(A.clock(Date.parse('2026-07-10T21:00:00Z')),{day:'2026-07-11',minute:0})],
  ['Перехід року',()=>assert.equal(A.plus('2026-12-31',1),'2027-01-01')],
@@ -111,15 +111,11 @@ test('GitHub: стороння адреса відхиляється',async()=>{
 test('Резерв для однієї черги не перезаписує основне джерело іншої',async()=>{const a=await widgetRun({id:'kyiv',responses:[{'5.1':{today:{status:'NoOutages',date:day+'T00:00:00+02:00'},updatedOn:'2026-12-11T10:05:00Z'}},today()]});assert.equal(a.calls,2);assert.ok(a.texts.includes('13:30'));const b=await widgetRun({id:'kyiv',group:'5.1',store:a.store});assert.equal(b.calls,0);assert.ok(b.texts.includes('За графіком є світло'));});
 test('Зміна розміру та теми не впливає на мережевий кеш',async()=>{const a=await widgetRun({responses:[today()]});const b=await widgetRun({family:'large',store:a.store,settings:{preset:'mono',style:'ring'}});assert.equal(b.calls,0);assert.ok(b.texts.includes('13:30'));});
 const rivneTable=(cell='10:00 - 14:00')=>`<table><tr><td>Підчерга</td>${Array.from({length:12},(_,i)=>`<td>${Math.floor(i/2)+1}.${i%2+1}</td>`).join('')}</tr><tr><td>11.12.2026</td>${Array.from({length:12},()=>`<td><p>${cell}</p></td>`).join('')}</tr><tr><td>12.12.2026</td>${'<td>Очікується</td>'.repeat(12)}</tr></table><p>Оновлено: 11.12.2026 13:00</p>`;
-const cvTable=(date='11.12.2026',n=48)=>`<div id="gsv_t"><b>${date}</b><a href="?next">12.12.2026</a></div>`+Array.from({length:12},(_,i)=>`<div id="inf${i+1}" data-id="${i+1}">${Array.from({length:n},(_,j)=>`<span>${j===22?'в':j===23?'мз':'з'}</span>`).join('')}</div>`).join('');
 test('Рівне: офіційна таблиця, точні інтервали',()=>{const x=A.parseRivne(rivneTable());assert.equal(A.analysis(A.select(x,day,'5.2'),null,0).total,240);assert.equal(A.select(x,'2026-12-12','5.2').status,'waiting');});
 test('Рівне: порожня клітинка не означає світло',()=>assert.equal(A.select(A.parseRivne(rivneTable('')),day,'5.2').grid,'?'.repeat(1440)));
 test('Рівне: неповний рядок інтервалів не є підтвердженим',()=>assert.equal(A.intervalCell('10:00-14:00 невідомо',null).grid,'?'.repeat(1440)));
 test('Рівне: 24:00 та кілька інтервалів',()=>assert.equal(A.analysis(A.intervalCell('01:00–02:00\n23:00–00:00',null),null,0).total,120));
 test('Рівне: стороння таблиця відхиляється',()=>assert.throws(()=>A.parseRivne('<table><tr><td>11.12.2026</td></tr></table>')));
-test('Чернівці: 12 груп, відмінні стани',()=>{const x=A.parseChernivtsi(cvTable());assert.equal(x.groups.length,12);assert.equal(A.select(x,day,'1').grid.slice(660,720),'1'.repeat(30)+'2'.repeat(30));});
-test('Чернівці: неповна таблиця відхиляється',()=>assert.throws(()=>A.parseChernivtsi(cvTable(day,47))));
-test('Чернівці: дата наступного дня береться з тексту',()=>assert.ok(A.select(A.parseChernivtsi(cvTable('12.12.2026')),'2026-12-12','12')));
 test('Резервна копія: оформлення та профілі збережені',()=>{const x=A.parseBackup(JSON.stringify(A.backupData(A.settings({preset:'forest'}),A.prefs({profiles:[{...p,name:'Дім'}],looks:{'uzhhorod|5.2':{style:'ring'}},alerts:{'uzhhorod|5.2':{lead:30}},calendars:{'uzhhorod|5.2':'cal1'},autoCheck:true}))));assert.equal(x.settings.preset,'forest');assert.equal(x.features.looks['uzhhorod|5.2'].style,'ring');assert.equal(x.features.profiles.length,1);assert.deepEqual(x.features.alerts,{});assert.deepEqual(x.features.calendars,{});assert.equal(x.features.autoCheck,false);});
 test('Імпорт: відхилення чужого формату',()=>assert.throws(()=>A.parseBackup('{"format":"other"}')));
 test('Імпорт: невідома черга або оператор відхиляється',()=>assert.throws(()=>A.parseBackup(JSON.stringify({format:'svitlo-settings',schema:1,settings:{id:'bad',group:'5.2'},features:{}}))));
@@ -189,8 +185,8 @@ test('Міграція: дійсний старий регіон і черга',
 test('Після скидання чистий запуск навіть за наявності старої версії',async()=>{const r=await widgetRun({parameter:null,store:new Map([['/docs/Svitlo-UA-v6/reset.json','{}'],[legacyPath,JSON.stringify({id:'uzhhorod',group:'5.2'})]]),actions:[-1]});assert.equal(r.alerts[0].title,'Перший запуск · оберіть область');assert.ok(!r.store.has(settingsPath));});
 test('Неправильний прапорець fixed без параметра не пропускає майстер',async()=>{const r=await widgetRun({parameter:null,query:{svFixed:'1'},actions:[-1]});assert.equal(r.alerts[0].title,'Перший запуск · оберіть область');});
 test('Явний параметр віджета продовжує працювати без основної черги',async()=>{const r=await widgetRun({parameter:'uzhhorod|5.2',responses:[today()]});assert.ok(r.texts.includes('13:30'));assert.ok(!r.store.has(settingsPath));});
-test('Перший запуск: Дніпропетровщина, ЦЕК і черга не 5.2',async()=>{const data={'2.1':yrow('NoOutages')['5.2'],'3.2':yrow('NoOutages')['5.2']};const r=await widgetRun({parameter:null,actions:[4,1,1,-1],responses:[data]});assert.equal(r.alerts[1].title,'Оберіть оператора');assert.equal(JSON.parse(r.store.get(settingsPath)).id,'dnipro-cek');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'3.2');});
-test('Перший запуск: скасування вибору оператора',async()=>{const r=await widgetRun({parameter:null,actions:[4,-1]});assert.ok(!r.store.has(settingsPath));assert.equal(r.calls,0);});
+test('Перший запуск: Дніпропетровщина, ЦЕК і черга не 5.2',async()=>{const data={'2.1':yrow('NoOutages')['5.2'],'3.2':yrow('NoOutages')['5.2']};const r=await widgetRun({parameter:null,actions:[3,1,1,-1],responses:[data]});assert.equal(r.alerts[1].title,'Оберіть оператора');assert.equal(JSON.parse(r.store.get(settingsPath)).id,'dnipro-cek');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'3.2');});
+test('Перший запуск: скасування вибору оператора',async()=>{const r=await widgetRun({parameter:null,actions:[3,-1]});assert.ok(!r.store.has(settingsPath));assert.equal(r.calls,0);});
 test('Дійсна резервна копія налаштувань не підміняється стандартною чергою',async()=>{const old={id:'uzhhorod',group:'3.2',preset:'forest'};const r=await widgetRun({parameter:null,store:new Map([[settingsPath,'{}'],[settingsPath+'.bak',JSON.stringify(old)]]),actions:[-1],responses:[today()]});assert.equal(r.alerts[0].title,'Світло 6.3.0');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'3.2');});
 
 for (const family of ['small','medium','large','extraLarge','extraLargePortrait','accessoryCircular','accessoryRectangular','accessoryInline']) test(`До кінця дня: ${family}`,async()=>{const r=await widgetRun({family,now:Date.parse('2026-12-11T13:30:00Z'),responses:[today()]});assert.ok(!r.texts.some(t=>t.includes('24:00')));if(family==='accessoryCircular'){const labels=r.draws.flatMap(d=>d.ops.filter(o=>o[0]==='text').map(o=>o[1]));assert.ok(labels.includes('До кінця')&&labels.includes('дня'));}else assert.ok(r.texts.some(t=>/до кінця дня/i.test(t)));});
@@ -208,7 +204,7 @@ test('Збережений графік: напис до кінця дня з п
 
 test('Мале кільце показує чотири години без дублювання опівночі', async () => {
     const r = await widgetRun({family: 'small', settings: {style: 'ring'}, responses: [today()]});
-    const ring = r.draws.find(d => d.size.width === 54 && d.size.height === 54);
+    const ring = r.draws.find(d => d.size.width === 66 && d.size.height === 66);
     const labels = ring.ops.filter(([op]) => op === 'text');
     assert.deepEqual(labels.map(([, value]) => value), ['24 год', '00', '06', '12', '18']);
     const [, midnight, six, noon, eighteen] = labels;
@@ -234,7 +230,7 @@ test('Прямокутний віджет зберігає явно вибран
 });
 
 test('Легенда великого віджета ставить текст перед зразком тієї ж висоти', async () => {
-    const r = await widgetRun({family: 'large', settings: {preset: 'mono'}, responses: [today()]});
+    const r = await widgetRun({family: 'large', settings: {preset: 'mono', style: 'bars'}, responses: [today()]});
     const legend = r.widget.children.flatMap(row => row.children ?? [])
         .find(row => row.children?.some(item => item.text === 'Є світло'));
     const items = legend.children.filter(item => item.kind !== 'spacer');
@@ -291,4 +287,96 @@ test('Календар не видаляє сторонню подію наві�
     await widgetRun({features: {calendars: {'uzhhorod|5.2': 'cal1'}}, events, responses: [sample({...hours(), 15: 'no'})]});
     assert.equal(events.length, 2);
     assert.ok(events.includes(stray));
+});
+
+test('Рядок над годинником показує лише статус навіть із заданою чергою', async () => {
+    const r = await widgetRun({family: 'accessoryInline', parameter: 'uzhhorod|5.2', now: afterOutage, responses: [today()]});
+    assert.deepEqual(r.texts, ['Є світло до кінця дня']);
+});
+
+test('Рядок над годинником зберігає повідомлення про недоступний графік', async () => {
+    const r = await widgetRun({family: 'accessoryInline', responses: [Error('offline')]});
+    assert.deepEqual(r.texts, ['Графік недоступний']);
+});
+
+test('Надвеликий формат обмежує ширину стовпчиків і шкали на iPhone', async () => {
+    for (const family of ['extraLarge', 'extraLargePortrait']) {
+        const r = await widgetRun({family, screenWidth: 375, screenHeight: 812, responses: [today()]});
+        const chart = r.draws.find(draw => draw.size.height === 27);
+        assert.equal(chart.size.width, 285);
+        const axis = r.widget.children.flatMap(row => row.children ?? [])
+            .find(row => row.children?.some(item => item.text === '24'));
+        assert.equal(axis.size.width, chart.size.width);
+    }
+});
+
+test('Надвеликий віджет зберігає повну ширину графіка на iPad', async () => {
+    const r = await widgetRun({family: 'extraLarge', isPad: true, screenWidth: 820, screenHeight: 1180, responses: [today()]});
+    assert.equal(r.draws.find(draw => draw.size.height === 27).size.width, 410);
+});
+
+test('У великому віджеті проміжок не розриває графік і список вимкнень', async () => {
+    const r = await widgetRun({family: 'large', now: afterOutage, responses: [today()]});
+    const rows = r.widget.children;
+    const list = rows.findIndex(row => row.text === 'Вимкнення сьогодні');
+    assert.ok(list > 0);
+    assert.equal(rows[list - 1].kind, 'spacer');
+    assert.equal(rows[list - 1].n, 8);
+    const expandable = rows.flatMap((row, index) => row.kind === 'spacer' && row.n === undefined ? [index] : []);
+    assert.deepEqual(expandable, [rows.length - 1]);
+});
+
+test('Автоматичний формат показує кільця на малому й звичайному великому віджетах', async () => {
+    const small = await widgetRun({family: 'small', responses: [today()]});
+    const large = await widgetRun({family: 'large', responses: [today()]});
+    const ring = r => r.draws.find(draw => draw.ops.some(([op, label]) => op === 'text' && label === '24 год'));
+    assert.equal(ring(small).size.width, 66);
+    assert.equal(ring(large).size.width, 178);
+    assert.ok(large.widget.children.some(row => row.children?.some(item => item.image?.draw === ring(large))));
+    assert.ok(large.texts.includes('Вимкнення сьогодні'));
+});
+
+test('Середній віджет в автоматичному режимі має стовпчики', async () => {
+    const r = await widgetRun({family: 'medium', responses: [today()]});
+    assert.ok(r.draws.some(draw => draw.size.height === 27 && draw.size.width === 290));
+    assert.ok(!r.draws.some(draw => draw.ops.some(([op, label]) => op === 'text' && label === '24 год')));
+});
+
+test('Збережені стовпчики в налаштуваннях великого віджета не підміняються', async () => {
+    const r = await widgetRun({family: 'large', parameter: null, settings: {style: 'bars'}, responses: [today()]});
+    assert.equal(A.settings(JSON.parse(r.store.get(settingsPath))).style, 'bars');
+    assert.ok(r.draws.some(draw => draw.size.height === 27 && draw.size.width === 290));
+});
+
+test('Велике кільце залишає місце для списку, довший список доступний у меню', async () => {
+    const r = await widgetRun({family: 'large', screenWidth: 320, screenHeight: 568,
+        responses: [sample({...hours(), 1: 'no', 3: 'no', 5: 'no', 7: 'no', 9: 'no'})]});
+    const ring = r.draws.find(draw => draw.ops.some(([op, label]) => op === 'text' && label === '24 год'));
+    assert.ok(ring.size.width <= 160);
+    assert.ok(r.texts.includes('Інші інтервали — у меню'));
+    assert.equal(r.texts.filter(label => /^\d\d:\d\d–\d\d:\d\d$/.test(label)).length, 3);
+});
+
+test('Перший запуск показує тільки регіони з джерелами', async () => {
+    const r = await widgetRun({parameter: null, actions: [9, 10, -1]});
+    const options = r.alerts.filter(alert => alert.title === 'Перший запуск · оберіть область')
+        .flatMap(alert => alert.actions).filter(label => label !== 'Далі ›' && label !== '‹ Назад');
+    const supported = [...new Set(A.REGIONS.filter(operator => operator.sources.length).map(operator => operator.region))];
+    assert.deepEqual(options, supported);
+});
+
+test('Збережені Чернівці залишаються в налаштуваннях і показують статус покриття', async () => {
+    const saved = JSON.stringify({id: 'chernivtsi', group: '1', style: 'bars'});
+    const store = new Map([[settingsPath, saved]]);
+    const r = await widgetRun({parameter: null, family: 'accessoryInline', store});
+    assert.deepEqual(r.texts, ['Регіон поки не підтримується']);
+    assert.equal(r.calls, 0);
+    assert.equal(r.store.get(settingsPath), saved);
+});
+
+test('Чернівецький параметр віджета залишається розпізнаним без запиту до джерела', async () => {
+    const r = await widgetRun({parameter: 'chernivtsi|1', family: 'accessoryCircular'});
+    assert.deepEqual(r.texts, ['Світло', 'Немає даних']);
+    assert.equal(r.calls, 0);
+    assert.equal(A.op('chernivtsi').sources.length, 0);
 });
