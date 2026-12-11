@@ -569,18 +569,36 @@ async function main() {
     function fill(c, x, y, w, h, color) { if (w <= 0 || h <= 0)
         return; c.setFillColor(color); c.fillRect(new Rect(x, y, w, h)); }
     function polygon(c, points, color) { const p = new Path(); p.addLines(points.map(v => new Point(...v))); p.closeSubpath(); c.addPath(p); c.setFillColor(color); c.fillPath(); }
-    const heights = () => s.contrast ? { '0': 7, '1': 18, '2': 12, '?': 3 } : { '0': 9, '1': 16, '2': 12, '?': 4 };
+    const hours = ['00', '06', '12', '18', '24'];
+    const heights = () => s.contrast ? { '0': 9, '1': 18, '2': 12, '?': 3 } : { '0': 11, '1': 16, '2': 13, '?': 4 };
     function image(parent, img, w, h, ink = null) { const i = parent.addImage(img); i.imageSize = new Size(w, h); if (ink)
         i.tintColor = ink; return i; }
-    function bars(g, minute, width, P, compact = false) { const h = compact ? 15 : 27, c = context(width, h), factor = compact ? .55 : 1, base = h - 2, unit = width / 48, H = heights(); for (const [a, b, v] of segments(g)) {
-        const x = a / DAY * width, w = (b - a) / DAY * width - ((b % 30 === 0) ? Math.min(.8, unit * .18) : 0);
-        fill(c, x, base - H[v] * factor, w, H[v] * factor, P.ink[v]);
-    } if (s.visible.marker && minute !== null) {
-        const x = Math.max(2, Math.min(width - 2, minute / DAY * width));
-        polygon(c, [[x - 2, 0], [x + 2, 0], [x, 4]], P.text);
-        fill(c, x - .5, 4, 1, h - 4, P.text);
-    } return c.getImage(); }
-    function ring(g, minute, size, P, center = null) { const c = context(size, size), mid = size / 2, r = size * (center ? .43 : .39), H = heights(), polar = (r, a) => [mid + r * Math.sin(a), mid - r * Math.cos(a)]; for (const [a, b, v] of segments(g)) {
+    function bars(g, minute, width, P, lockScreen = false) {
+        const chartHeight = lockScreen ? 22 : 27;
+        const c = context(width, chartHeight + (lockScreen ? 10 : 0));
+        const factor = lockScreen ? .85 : 1, base = chartHeight - 2, unit = width / 48, H = heights();
+        for (const [a, b, v] of segments(g)) {
+            const x = a / DAY * width, w = (b - a) / DAY * width - ((b % 30 === 0) ? Math.min(.8, unit * .18) : 0);
+            fill(c, x, base - H[v] * factor, w, H[v] * factor, P.ink[v]);
+        }
+        if (s.visible.marker && minute !== null) {
+            const x = Math.max(3, Math.min(width - 3, minute / DAY * width));
+            polygon(c, [[x - 3, 0], [x + 3, 0], [x, 5]], P.text);
+            fill(c, x - .7, 5, 1.4, base - 5, P.text);
+        }
+        if (lockScreen) {
+            c.setTextAlignedCenter();
+            c.setTextColor(P.muted);
+            c.setFont(Font.semiboldSystemFont(8));
+            const labelWidth = 14;
+            hours.forEach((hour, i) => {
+                const x = Math.max(0, Math.min(width - labelWidth, i * width / 4 - labelWidth / 2));
+                c.drawTextInRect(hour, new Rect(x, chartHeight, labelWidth, 10));
+            });
+        }
+        return c.getImage();
+    }
+    function ring(g, minute, size, P, center = null) { const c = context(size, size), mid = size / 2, r = size * (center ? .43 : .34), H = heights(), polar = (r, a) => [mid + r * Math.sin(a), mid - r * Math.cos(a)]; for (const [a, b, v] of segments(g)) {
         const gap = .006, start = a / DAY * 2 * Math.PI + gap, end = b / DAY * 2 * Math.PI - gap;
         if (end <= start)
             continue;
@@ -594,7 +612,7 @@ async function main() {
         polygon(c, outer.concat(inside), P.ink[v]);
     } if (s.visible.marker && minute !== null) {
         const a = minute / DAY * 2 * Math.PI;
-        polygon(c, [polar(r + size * .045, a - .028), polar(r + size * .045, a + .028), polar(r - size * .04, a)], P.text);
+        polygon(c, [polar(r + size * .045, a - .04), polar(r + size * .045, a + .04), polar(r - size * .04, a)], P.text);
     } if (center) {
         c.setTextAlignedCenter();
         c.setTextColor(P.text);
@@ -608,19 +626,23 @@ async function main() {
         c.setTextColor(P.text);
         c.setFont(Font.semiboldSystemFont(size * .11));
         c.drawTextInRect('24 год', new Rect(size * .26, size * .43, size * .48, size * .18));
-        c.setFont(Font.systemFont(size * .075));
-        c.setTextColor(P.muted);
-        for (const [v, x, y] of [['00', .40, 0], ['06', .80, .45], ['12', .40, .91], ['18', 0, .45]])
-            c.drawTextInRect(v, new Rect(size * x, size * y, size * .20, size * .09));
+        c.setFont(Font.semiboldSystemFont(Math.min(14, size * .115)));
+        for (const [i, x, y] of [[0, .42, 0], [1, .84, .43], [2, .42, .86], [3, 0, .43]])
+            c.drawTextInRect(hours[i], new Rect(size * x, size * y, size * .16, size * .14));
     } return c.getImage(); }
-    function legend(parent, P, states) { const row = parent.addStack(); row.centerAlignContent(); for (const v of states) {
-        const c = context(6, 18), h = heights()[v];
-        fill(c, 1, 18 - h, 4, h, P.ink[v]);
-        image(row, c.getImage(), 6, 18, P.mono ? P.text : null);
-        row.addSpacer(2);
-        text(row, { '0': 'є', '1': 'немає', '2': 'можливо', '?': 'невідомо' }[v], 8, P.muted);
-        row.addSpacer(5);
-    } return row; }
+    function legend(parent, P, states, compact = false) {
+        const labels = { '0': compact ? 'є' : 'Є світло', '1': compact ? 'немає' : 'Вимкнення', '2': 'Можливо', '?': 'Невідомо' };
+        const row = parent.addStack(), H = heights();
+        row.centerAlignContent();
+        for (const v of states) {
+            text(row, labels[v], compact ? 8 : 9, P.muted);
+            row.addSpacer(2);
+            const c = context(6, 18);
+            fill(c, 1, 18 - H[v], 4, H[v], P.ink[v]);
+            image(row, c.getImage(), 6, 18, P.mono ? P.text : null);
+            row.addSpacer(5);
+        }
+    }
     function build(p, result, family, fixed) { const old=s; if(f.looks[key(p)])s={...s,...f.looks[key(p)]}; try{return render(p,result,family,fixed);}finally{s=old;} }
     function render(p, result, family, fixed) {
         const w = new ListWidget(), P = palette(), now = Date.now(), clk = clock(now), snap = result.snap, today = select(snap, clk.day, p.group), tom = select(snap, plus(clk.day, 1), p.group), h = health(snap, clk.day, p.group, now, result.issue), a = analysis(today, health(snap, plus(clk.day, 1), p.group, now, result.issue).stale || health(snap, plus(clk.day, 1), p.group, now, result.issue).cache ? null : tom, clk.minute);
@@ -664,10 +686,15 @@ async function main() {
                 }
                 return w;
             }
-            text(w, 'Світло · ' + p.group, 10, P.text, true);
-            text(w, headline, 12, P.text, true, 2);
+            const statusRow = w.addStack();
+            statusRow.centerAlignContent();
+            text(statusRow, headline, 12, P.text, true, 2);
+            if (fixed) {
+                statusRow.addSpacer(4);
+                text(statusRow, p.group, 9, P.muted, true);
+            }
             if (a && !emergencyNow)
-                image(w, bars(today.grid, clk.minute, 120, P, true), 120, 15);
+                image(w, bars(today.grid, clk.minute, 120, P, true), 120, 32);
             return w;
         }
         const screen = Device.screenSize(), width = Math.min(screen.width, screen.height), chartWidth = compact ? 115 : wide ? 410 : Math.min(290, Math.max(210, width - 90)), ringSize = compact ? 54 : wide ? 200 : large ? 148 : Math.min(124, Math.max(96, width * .31));
@@ -733,13 +760,13 @@ async function main() {
                 r.addSpacer();
                 const ticks = r.addStack();
                 ticks.size = new Size(chartWidth, 10);
-                ['00', '06', '12', '18', '24'].forEach((v, i) => { if (i)
+                hours.forEach((v, i) => { if (i)
                     ticks.addSpacer(); text(ticks, v, 8, P.muted); });
                 r.addSpacer();
             }
         }
         else if (s.style === 'ring' && s.visible.legend)
-            legend(left, P, ['0', '1']);
+            legend(left, P, ['0', '1'], compact);
         if (s.visible.legend && s.style !== 'none' && !compact && (a.possible || a.unknown)) {
             legend(content, P, [...(a.possible ? ['2'] : []), ...(a.unknown ? ['?'] : [])]);
         }
