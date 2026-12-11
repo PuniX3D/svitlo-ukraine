@@ -1,0 +1,25 @@
+name: Source health (live)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: source-health
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node check-sources.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-status
+          path: source-status.json
