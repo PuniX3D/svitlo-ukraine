@@ -70,7 +70,7 @@ const cases=[
  ['Профілі без дублікатів',()=>assert.equal(A.prefs({profiles:[{id:'kyiv',group:'1.1',name:'Дім'},{id:'kyiv',group:'1.1',name:'Дім2'}]}).profiles.length,1)],
  ['GitHub: нормалізація',()=>assert.equal(A.repo('https://github.com/owner/repo/'),'owner/repo')],
  ['GitHub: заборона стороннього URL',()=>assert.equal(A.repo('https://evil.com/owner/repo'),null)],
- ['GitHub: порівняння релізів',()=>assert.equal(A.newer('v6.2.6'),true)],
+ ['GitHub: порівняння релізів',()=>assert.equal(A.newer('v6.3.1'),true)],
  ['GitHub: pre-release не встановлюється',()=>assert.equal(A.newer('v7.0.0-beta'),false)],
  ['Аварійний режим',()=>assert.equal(A.emergency('Введено екстрені вимкнення, графіки не діють'),true)],
 ];
@@ -103,11 +103,11 @@ test('Давня, але чинна публікація сьогодні не �
 test('Повністю невідомий графік не видається за прогноз',()=>assert.equal(A.analysis(plan('?'.repeat(1440)),null,100),null));
 test('Миколаїв: довідники та інтервали',()=>{const queues=[{id:1,name:'5.2'}],slots=Array.from({length:48},(_,i)=>({id:i,start:String(Math.floor(i/2)).padStart(2,'0')+':'+(i%2?'30':'00')+':00',end:i===47?'00:00:00':String(Math.floor((i+1)/2)).padStart(2,'0')+':'+((i+1)%2?'30':'00')+':00'})),series=slots.map(x=>({outage_queue_id:1,time_series_id:x.id,type:x.id===22?'OFF':'ENABLE'}));const r=A.mykolaiv(queues,slots,[{from:day+'T00:00:00+02:00',series}]);assert.equal(A.analysis(A.select(r,day,'5.2'),null,661).total,30);});
 test('Стара адреса GitHub та профілі імпортуються',async()=>{const r=await widgetRun({settings:{group:'5.2',preset:'ocean',minutes:30},features:{repo:'p/svitlo',profiles:[{id:'uzhhorod',group:'5.2',name:'Дім'}]},responses:[today()]});assert.equal(JSON.parse(r.store.get('/docs/Svitlo-UA-v6/settings.json')).preset,'ocean');assert.equal(JSON.parse(r.store.get('/docs/Svitlo-UA-v6/features.json')).repo,'p/svitlo');});
-test('Нова версія коду перевіряється не частіше разу на добу',async()=>{const r=await widgetRun({features:{repo:'p/svitlo',autoCheck:true},responses:[today(),{tag_name:'v6.2.6'}]});assert.equal(r.calls,2);assert.ok(r.delivered.some(x=>x.title==='Світло · нова версія'));const b=await widgetRun({store:r.store});assert.equal(b.calls,0);});
+test('Нова версія коду перевіряється не частіше разу на добу',async()=>{const r=await widgetRun({features:{repo:'p/svitlo',autoCheck:true},responses:[today(),{tag_name:'v6.3.1'}]});assert.equal(r.calls,2);assert.ok(r.delivered.some(x=>x.title==='Світло · нова версія'));const b=await widgetRun({store:r.store});assert.equal(b.calls,0);});
 test('Зміна графіка на резерв не є зміною того самого джерела',async()=>{const f={alerts:{'kyiv|5.2':{changes:true}}};const a=await widgetRun({id:'kyiv',features:f,responses:[yrow('NoOutages')]});const b=await widgetRun({id:'kyiv',store:a.store,now:now+20*60000,responses:[Error('offline'),today()]});assert.ok(b.texts.includes('13:30'));assert.ok(!b.delivered.some(x=>x.title==='Світло · графік змінено'));});
-test('GitHub: інсталяція лише після підтвердження та резервна копія',async()=>{const repo='p/svitlo',tag='v6.2.6',old='// старий код',next="// Світло 6.2.6\nconst VERSION = '6.2.6';\nScript.complete();";const release={tag_name:tag,assets:[{name:'Svitlo.js',browser_download_url:`https://github.com/${repo}/releases/download/${tag}/Svitlo.js`}]};const r=await widgetRun({features:{repo},scriptFile:old,actions:[9,5,1,0,0],responses:[today(),release,{raw:next}]});assert.equal(r.store.get('/docs/Світло.js'),next);assert.equal(r.store.get('/docs/Світло.js.svitlo-backup'),old);});
-test('GitHub: відмова від інсталяції не змінює код',async()=>{const repo='p/svitlo',tag='v6.2.6',release={tag_name:tag,assets:[{name:'Svitlo.js',browser_download_url:`https://github.com/${repo}/releases/download/${tag}/Svitlo.js`}]};const r=await widgetRun({features:{repo},scriptFile:'old',actions:[9,5,1,-1],responses:[today(),release]});assert.equal(r.store.get('/docs/Світло.js'),'old');assert.equal(r.calls,2);});
-test('GitHub: стороння адреса відхиляється',async()=>{const r=await widgetRun({features:{repo:'p/svitlo'},scriptFile:'old',actions:[9,5,1,0],responses:[today(),{tag_name:'v6.2.6',assets:[{name:'Svitlo.js',browser_download_url:'https://example.org/Svitlo.js'}]}]});assert.equal(r.store.get('/docs/Світло.js'),'old');assert.equal(r.calls,2);});
+test('GitHub: інсталяція лише після підтвердження та резервна копія',async()=>{const repo='p/svitlo',tag='v6.3.1',old='// старий код',next="// Світло 6.3.1\nconst VERSION = '6.3.1';\nScript.complete();";const release={tag_name:tag,assets:[{name:'Svitlo.js',browser_download_url:`https://github.com/${repo}/releases/download/${tag}/Svitlo.js`}]};const r=await widgetRun({features:{repo},scriptFile:old,actions:[9,5,1,0,0],responses:[today(),release,{raw:next}]});assert.equal(r.store.get('/docs/Світло.js'),next);assert.equal(r.store.get('/docs/Світло.js.svitlo-backup'),old);});
+test('GitHub: відмова від інсталяції не змінює код',async()=>{const repo='p/svitlo',tag='v6.3.1',release={tag_name:tag,assets:[{name:'Svitlo.js',browser_download_url:`https://github.com/${repo}/releases/download/${tag}/Svitlo.js`}]};const r=await widgetRun({features:{repo},scriptFile:'old',actions:[9,5,1,-1],responses:[today(),release]});assert.equal(r.store.get('/docs/Світло.js'),'old');assert.equal(r.calls,2);});
+test('GitHub: стороння адреса відхиляється',async()=>{const r=await widgetRun({features:{repo:'p/svitlo'},scriptFile:'old',actions:[9,5,1,0],responses:[today(),{tag_name:'v6.3.1',assets:[{name:'Svitlo.js',browser_download_url:'https://example.org/Svitlo.js'}]}]});assert.equal(r.store.get('/docs/Світло.js'),'old');assert.equal(r.calls,2);});
 test('Резерв для однієї черги не перезаписує основне джерело іншої',async()=>{const a=await widgetRun({id:'kyiv',responses:[{'5.1':{today:{status:'NoOutages',date:day+'T00:00:00+02:00'},updatedOn:'2026-12-11T10:05:00Z'}},today()]});assert.equal(a.calls,2);assert.ok(a.texts.includes('13:30'));const b=await widgetRun({id:'kyiv',group:'5.1',store:a.store});assert.equal(b.calls,0);assert.ok(b.texts.includes('За графіком є світло'));});
 test('Зміна розміру та теми не впливає на мережевий кеш',async()=>{const a=await widgetRun({responses:[today()]});const b=await widgetRun({family:'large',store:a.store,settings:{preset:'mono',style:'ring'}});assert.equal(b.calls,0);assert.ok(b.texts.includes('13:30'));});
 const rivneTable=(cell='10:00 - 14:00')=>`<table><tr><td>Підчерга</td>${Array.from({length:12},(_,i)=>`<td>${Math.floor(i/2)+1}.${i%2+1}</td>`).join('')}</tr><tr><td>11.12.2026</td>${Array.from({length:12},()=>`<td><p>${cell}</p></td>`).join('')}</tr><tr><td>12.12.2026</td>${'<td>Очікується</td>'.repeat(12)}</tr></table><p>Оновлено: 11.12.2026 13:00</p>`;
@@ -178,20 +178,20 @@ test('Bug report: офіційний репозиторій за замовчу�
 // Real clean-install paths: do not use the fixed widget parameter from other layout fixtures.
 const settingsPath='/docs/Svitlo-UA-v6/settings.json';
 const legacyPath='/docs/Svitlo-UA-v5/settings.json';
-test('Перший запуск: область, оператор, черга, потім меню',async()=>{const r=await widgetRun({parameter:null,actions:[0,0,-1],responses:[yrow('NoOutages')]});assert.equal(r.alerts[0].title,'Перший запуск · оберіть область');assert.equal(r.alerts[1].title,'Оберіть чергу');assert.equal(JSON.parse(r.store.get(settingsPath)).id,'kyiv');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'5.2');assert.ok(r.alerts.some(a=>a.title==='Світло 6.2.5'));});
+test('Перший запуск: область, оператор, черга, потім меню',async()=>{const r=await widgetRun({parameter:null,actions:[0,0,-1],responses:[yrow('NoOutages')]});assert.equal(r.alerts[0].title,'Перший запуск · оберіть область');assert.equal(r.alerts[1].title,'Оберіть чергу');assert.equal(JSON.parse(r.store.get(settingsPath)).id,'kyiv');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'5.2');assert.ok(r.alerts.some(a=>a.title==='Світло 6.3.0'));});
 test('Перший запуск: скасування області без запису та мережі',async()=>{const r=await widgetRun({parameter:null,actions:[-1]});assert.equal(r.alerts[0].title,'Перший запуск · оберіть область');assert.equal(r.calls,0);assert.ok(!r.store.has(settingsPath));});
 test('Перший запуск: скасування черги не зберігає регіон',async()=>{const r=await widgetRun({parameter:null,actions:[0,-1],responses:[yrow('NoOutages')]});assert.ok(!r.store.has(settingsPath));});
 test('Перший запуск офлайн: поле черги порожнє',async()=>{const r=await widgetRun({parameter:null,actions:[0,0,-1],inputs:['3.1'],responses:[Error('offline'),Error('offline')]});assert.equal(r.alerts[1].field.value,'');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'3.1');});
 test('Віджет до налаштування: немає графіка і мережевих запитів',async()=>{const r=await widgetRun({parameter:null});assert.ok(r.texts.includes('Оберіть область і чергу'));assert.equal(r.calls,0);assert.ok(!r.store.has(settingsPath));assert.ok(!r.widget.url.includes('svParam'));});
 test('Порожній або неповний файл не є завершеним налаштуванням',async()=>{for(const value of [{},{id:'kyiv'},{group:'5.2'},{id:'bad',group:'5.2'}]){const r=await widgetRun({parameter:null,store:new Map([[settingsPath,JSON.stringify(value)]]),actions:[-1]});assert.equal(r.alerts[0].title,'Перший запуск · оберіть область');assert.equal(r.calls,0);}});
-test('Оновлення: справжні налаштування збережено без повторного майстра',async()=>{const old={id:'kyiv',group:'3.1',preset:'ocean'};const r=await widgetRun({parameter:null,store:new Map([[settingsPath,JSON.stringify(old)]]),actions:[-1],responses:[yrow('NoOutages'),today()]});assert.equal(r.alerts[0].title,'Світло 6.2.5');assert.deepEqual(JSON.parse(r.store.get(settingsPath)),old);});
-test('Міграція: дійсний старий регіон і черга',async()=>{const r=await widgetRun({parameter:null,store:new Map([[legacyPath,JSON.stringify({id:'uzhhorod',group:'5.2',preset:'forest'})]]),actions:[-1],responses:[today()]});assert.equal(r.alerts[0].title,'Світло 6.2.5');assert.equal(JSON.parse(r.store.get(settingsPath)).preset,'forest');});
+test('Оновлення: справжні налаштування збережено без повторного майстра',async()=>{const old={id:'kyiv',group:'3.1',preset:'ocean'};const r=await widgetRun({parameter:null,store:new Map([[settingsPath,JSON.stringify(old)]]),actions:[-1],responses:[yrow('NoOutages'),today()]});assert.equal(r.alerts[0].title,'Світло 6.3.0');assert.deepEqual(JSON.parse(r.store.get(settingsPath)),old);});
+test('Міграція: дійсний старий регіон і черга',async()=>{const r=await widgetRun({parameter:null,store:new Map([[legacyPath,JSON.stringify({id:'uzhhorod',group:'5.2',preset:'forest'})]]),actions:[-1],responses:[today()]});assert.equal(r.alerts[0].title,'Світло 6.3.0');assert.equal(JSON.parse(r.store.get(settingsPath)).preset,'forest');});
 test('Після скидання чистий запуск навіть за наявності старої версії',async()=>{const r=await widgetRun({parameter:null,store:new Map([['/docs/Svitlo-UA-v6/reset.json','{}'],[legacyPath,JSON.stringify({id:'uzhhorod',group:'5.2'})]]),actions:[-1]});assert.equal(r.alerts[0].title,'Перший запуск · оберіть область');assert.ok(!r.store.has(settingsPath));});
 test('Неправильний прапорець fixed без параметра не пропускає майстер',async()=>{const r=await widgetRun({parameter:null,query:{svFixed:'1'},actions:[-1]});assert.equal(r.alerts[0].title,'Перший запуск · оберіть область');});
 test('Явний параметр віджета продовжує працювати без основної черги',async()=>{const r=await widgetRun({parameter:'uzhhorod|5.2',responses:[today()]});assert.ok(r.texts.includes('13:30'));assert.ok(!r.store.has(settingsPath));});
 test('Перший запуск: Дніпропетровщина, ЦЕК і черга не 5.2',async()=>{const data={'2.1':yrow('NoOutages')['5.2'],'3.2':yrow('NoOutages')['5.2']};const r=await widgetRun({parameter:null,actions:[4,1,1,-1],responses:[data]});assert.equal(r.alerts[1].title,'Оберіть оператора');assert.equal(JSON.parse(r.store.get(settingsPath)).id,'dnipro-cek');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'3.2');});
 test('Перший запуск: скасування вибору оператора',async()=>{const r=await widgetRun({parameter:null,actions:[4,-1]});assert.ok(!r.store.has(settingsPath));assert.equal(r.calls,0);});
-test('Дійсна резервна копія налаштувань не підміняється стандартною чергою',async()=>{const old={id:'uzhhorod',group:'3.2',preset:'forest'};const r=await widgetRun({parameter:null,store:new Map([[settingsPath,'{}'],[settingsPath+'.bak',JSON.stringify(old)]]),actions:[-1],responses:[today()]});assert.equal(r.alerts[0].title,'Світло 6.2.5');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'3.2');});
+test('Дійсна резервна копія налаштувань не підміняється стандартною чергою',async()=>{const old={id:'uzhhorod',group:'3.2',preset:'forest'};const r=await widgetRun({parameter:null,store:new Map([[settingsPath,'{}'],[settingsPath+'.bak',JSON.stringify(old)]]),actions:[-1],responses:[today()]});assert.equal(r.alerts[0].title,'Світло 6.3.0');assert.equal(JSON.parse(r.store.get(settingsPath)).group,'3.2');});
 
 for (const family of ['small','medium','large','extraLarge','extraLargePortrait','accessoryCircular','accessoryRectangular','accessoryInline']) test(`До кінця дня: ${family}`,async()=>{const r=await widgetRun({family,now:Date.parse('2026-12-11T13:30:00Z'),responses:[today()]});assert.ok(!r.texts.some(t=>t.includes('24:00')));if(family==='accessoryCircular'){const labels=r.draws.flatMap(d=>d.ops.filter(o=>o[0]==='text').map(o=>o[1]));assert.ok(labels.includes('До кінця')&&labels.includes('дня'));}else assert.ok(r.texts.some(t=>/до кінця дня/i.test(t)));});
 test('Невідомий залишок дня не показується як гарантоване світло',async()=>{const x=hours();delete x[21];const r=await widgetRun({now:Date.parse('2026-12-11T13:30:00Z'),responses:[sample(x)]});assert.ok(!r.texts.some(t=>/до кінця дня/i.test(t)));});
@@ -205,3 +205,90 @@ test('Вимкнення ще сьогодні: справжній час збе
 test('Відновлення після опівночі: не підмінено фразою до кінця дня',async()=>{const r=await widgetRun({now:afterOutage,responses:[withTomorrow(hours('no'),{...hours(),1:'no'})]});assert.ok(r.texts.includes('01:00'));assert.ok(!r.texts.includes('До кінця дня'));});
 for(const style of ['ring','none'])test(`До кінця дня: стиль ${style}`,async()=>{const r=await widgetRun({settings:{style},now:afterOutage,responses:[today()]});assert.ok(r.texts.includes('До кінця дня'));});
 test('Збережений графік: напис до кінця дня з попередженням',async()=>{const r=await widgetRun({now:afterOutage,responses:[today()]});const b=await widgetRun({store:r.store,now:afterOutage+20*60000,responses:[Error('offline')]});assert.ok(b.texts.includes('До кінця дня'));assert.ok(b.texts.includes('Збережений графік'));});
+
+test('Мале кільце показує чотири години без дублювання опівночі', async () => {
+    const r = await widgetRun({family: 'small', settings: {style: 'ring'}, responses: [today()]});
+    const ring = r.draws.find(d => d.size.width === 54 && d.size.height === 54);
+    const labels = ring.ops.filter(([op]) => op === 'text');
+    assert.deepEqual(labels.map(([, value]) => value), ['24 год', '00', '06', '12', '18']);
+    const [, midnight, six, noon, eighteen] = labels;
+    assert.ok(midnight[2].y < noon[2].y);
+    assert.ok(eighteen[2].x < midnight[2].x && midnight[2].x < six[2].x);
+});
+
+test('Прямокутний віджет показує шкалу під стовпчиками', async () => {
+    const r = await widgetRun({family: 'accessoryRectangular', parameter: null, settings: {}, responses: [today()]});
+    const chart = r.draws.find(d => d.size.width === 120);
+    const labels = chart.ops.filter(([op]) => op === 'text');
+    const bars = chart.ops.filter(([op]) => op === 'rect');
+    assert.deepEqual(labels.map(([, value]) => value), ['00', '06', '12', '18', '24']);
+    assert.ok(labels.every(([, , box]) => box.x >= 0 && box.x + box.width <= chart.size.width));
+    assert.ok(bars.every(([, box]) => box.y + box.height <= labels[0][2].y));
+    assert.ok(!r.texts.some(value => /Світло ·|5\.2/.test(value)));
+});
+
+test('Прямокутний віджет зберігає явно вибрану чергу', async () => {
+    const r = await widgetRun({family: 'accessoryRectangular', parameter: 'uzhhorod|5.2', responses: [today()]});
+    assert.ok(r.texts.includes('5.2'));
+    assert.ok(!r.texts.includes('Світло · 5.2'));
+});
+
+test('Легенда великого віджета ставить текст перед зразком тієї ж висоти', async () => {
+    const r = await widgetRun({family: 'large', settings: {preset: 'mono'}, responses: [today()]});
+    const legend = r.widget.children.flatMap(row => row.children ?? [])
+        .find(row => row.children?.some(item => item.text === 'Є світло'));
+    const items = legend.children.filter(item => item.kind !== 'spacer');
+    assert.deepEqual(items.map(item => item.text ?? item.kind), ['Є світло', 'image', 'Вимкнення', 'image']);
+    const barHeights = r.draws.find(d => d.size.height === 27).ops
+        .filter(([op]) => op === 'rect').map(([, box]) => box.height);
+    const samples = [items[1], items[3]].map(item => item.image.draw.ops[0][1].height);
+    assert.ok(samples[0] < samples[1]);
+    assert.ok(samples.every(height => barHeights.includes(height)));
+});
+
+test('YASNO: перемішані інтервали розташовуються за часом, пропуски невідомі', () => {
+    const slots = [{start: 60, end: 90, type: 'Definite'}, {start: 0, end: 30, type: 'NotPlanned'}];
+    const schedule = A.intervals(slots, {Definite: '1', NotPlanned: '0'});
+    assert.equal(schedule.slice(0, 90), '0'.repeat(30) + '?'.repeat(30) + '1'.repeat(30));
+    assert.equal(slots[0].start, 60);
+});
+
+test('Пошкоджений основний кеш: валідна копія зберігає графік із попередженням', async () => {
+    const sourcePath = '/docs/Svitlo-UA-v6/source-uzhhorod-0.json';
+    const previous = await widgetRun({responses: [today()]});
+    const good = previous.store.get(sourcePath);
+    assert.ok(good);
+    previous.store.set(sourcePath + '.bak', good);
+    previous.store.set(sourcePath, '{"days":{},"groups":"broken"}');
+    const recovered = await widgetRun({store: previous.store, now: now + 60_000});
+    assert.equal(recovered.calls, 0);
+    assert.ok(recovered.texts.includes('13:30'));
+    assert.ok(recovered.texts.includes('Збережений графік'));
+});
+
+test('Відновлення налаштувань не перезаписує справну резервну копію', async () => {
+    const backup = JSON.stringify({id: 'uzhhorod', group: '3.2', preset: 'forest'});
+    const store = new Map([[settingsPath, '{'], [settingsPath + '.bak', backup]]);
+    const recovered = await widgetRun({parameter: null, store, actions: [-1], responses: [today()]});
+    assert.equal(recovered.store.get(settingsPath + '.bak'), backup);
+    assert.equal(JSON.parse(recovered.store.get(settingsPath)).group, '3.2');
+});
+
+test('Тестове сповіщення доступне з меню без увімкнених нагадувань', async () => {
+    const run = await widgetRun({actions: [9, 1, 2], responses: [today()]});
+    assert.equal(run.delivered.find(message => message.title === 'Світло · перевірка')?.identifier,
+        'svitlo.ua.v5.uzhhorod.5.2.test');
+});
+
+test('Календар не видаляє сторонню подію навіть із подібною приміткою', async () => {
+    const stray = {
+        title: 'Перевірка генератора',
+        calendar: {identifier: 'cal1'},
+        notes: 'svitlo.ua/calendar/uzhhorod|5.2/2026-12-11/750-780',
+        startDate: new Date(now + 60_000), endDate: new Date(now + 120_000)
+    };
+    const events = [stray];
+    await widgetRun({features: {calendars: {'uzhhorod|5.2': 'cal1'}}, events, responses: [sample({...hours(), 15: 'no'})]});
+    assert.equal(events.length, 2);
+    assert.ok(events.includes(stray));
+});

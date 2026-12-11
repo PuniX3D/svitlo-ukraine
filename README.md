@@ -4,16 +4,7 @@
 
 A free Scriptable widget for scheduled power outages in Ukraine. Available in Ukrainian on iPhone and iPad.
 
-**[Download Svitlo](https://github.com/PuniX3D/svitlo-ukraine/releases/latest/download/Svitlo.scriptable)** · [Releases](https://github.com/PuniX3D/svitlo-ukraine/releases) · [Українська інструкція](README.uk.md) · [Report a bug or suggest a feature](https://github.com/PuniX3D/svitlo-ukraine/issues/new/choose)
-
-## Install
-
-1. Install [Scriptable](https://apps.apple.com/ua/app/scriptable/id1405459188) and open it once.
-2. Download [Svitlo.scriptable](https://github.com/PuniX3D/svitlo-ukraine/releases/latest/download/Svitlo.scriptable). In Files, use **Share → Scriptable** to import it.
-3. Run Svitlo in Scriptable and select your region, utility, and outage group.
-4. Add a Scriptable widget to your Home Screen or Lock Screen and select Svitlo in the widget settings. Leave **Parameter** empty to use your main group.
-
-If import is unavailable, copy the contents of [Svitlo.txt](https://github.com/PuniX3D/svitlo-ukraine/releases/latest/download/Svitlo.txt) into a new script. To update an existing installation manually, replace the code in the existing script while keeping its name.
+**[Download Svitlo](https://github.com/PuniX3D/svitlo-ukraine/releases/latest/download/Svitlo.scriptable)** · [Check coverage](#coverage) · [Releases](https://github.com/PuniX3D/svitlo-ukraine/releases) · [Українська інструкція](README.uk.md) · [Report a bug or suggest a feature](https://github.com/PuniX3D/svitlo-ukraine/issues/new/choose)
 
 ## Preview
 
@@ -23,6 +14,15 @@ If import is unavailable, copy the contents of [Svitlo.txt](https://github.com/P
 </p>
 
 iPhone screenshots from test build 6.2.3. See [Releases](https://github.com/PuniX3D/svitlo-ukraine/releases) for the latest build.
+
+## Install
+
+1. Install [Scriptable](https://apps.apple.com/ua/app/scriptable/id1405459188) and open it once.
+2. Download [Svitlo.scriptable](https://github.com/PuniX3D/svitlo-ukraine/releases/latest/download/Svitlo.scriptable). In Files, use **Share → Scriptable** to import it.
+3. Run Svitlo in Scriptable and select your region, utility, and outage group.
+4. Add a Scriptable widget to your Home Screen or Lock Screen and select Svitlo in the widget settings. Leave **Parameter** empty to use your main group.
+
+If import is unavailable, copy the contents of [Svitlo.txt](https://github.com/PuniX3D/svitlo-ukraine/releases/latest/download/Svitlo.txt) into a new script. To update an existing installation manually, replace the code in the existing script while keeping its name.
 
 ## Coverage
 
