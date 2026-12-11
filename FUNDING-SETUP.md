@@ -1,14 +1,5 @@
-# Добровільна підтримка розробника
+# Funding setup
 
-Після створення справжнього платіжного посилання власником:
+The project's public monobank link is configured in `.github/FUNDING.yml` and both README files. Enable **Sponsorships** in the repository's General settings if the Sponsor button is hidden after merging the configuration into the default branch.
 
-1. У `Svitlo.js` задайте `SUPPORT_URL` справжньою HTTPS-адресою.
-2. Створіть `.github/FUNDING.yml` у корені репозиторію, наприклад за такою схемою (підставте свою адресу, не публікуйте цей приклад без заміни):
-
-```yaml
-custom: ["https://example.com/replace-with-your-real-link"]
-```
-
-3. Додайте те саме посилання в README. Підтримка добровільна, не відкриває додаткових функцій і не є благодійним збором на ЗСУ. Перевірте умови платіжного сервісу й податкові зобов’язання.
-
-До налаштування кнопка в скрипті прихована, а файл FUNDING.yml відсутній.
+Update all three links together if the owner provides a new URL. The widget uses a separate `SUPPORT_URL` setting for in-app donations. Contributions are optional and all features are free.
