@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.2.5
+
+- Show “До кінця дня” (“Until the end of the day”) when the schedule confirms power through midnight.
+- Show the next known outage tomorrow separately in Home Screen and rectangular Lock Screen widgets.
+- Use compact text in smaller widgets. Retain the first-launch fix introduced in 6.2.3.
+- Passed 202 automated tests. The new layout and package import still need a physical-device check.
+
 ## 6.2.2
 
 - Configured the official GitHub repository for updates, links, and bug reports.
