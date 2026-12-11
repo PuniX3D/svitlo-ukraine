@@ -22,7 +22,7 @@ If import is unavailable, copy the contents of [Svitlo.txt](https://github.com/P
   <img src="assets/lock-widgets.png" alt="Svitlo on the iPhone Lock Screen" width="360">
 </p>
 
-iPhone screenshots from test build 6.2.3. The published release is [v6.2.2](https://github.com/PuniX3D/svitlo-ukraine/releases/tag/v6.2.2).
+iPhone screenshots from test build 6.2.3. See [Releases](https://github.com/PuniX3D/svitlo-ukraine/releases) for the latest build.
 
 ## Coverage
 
