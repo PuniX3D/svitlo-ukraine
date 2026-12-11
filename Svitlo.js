@@ -1,6 +1,6 @@
-// Світло 6.2.2 — незалежний віджет планових вимкнень.
+// Світло 6.2.5 — незалежний віджет планових вимкнень.
 // Scriptable; без аналітики та секретних ключів.
-const VERSION = '6.2.2';
+const VERSION = '6.2.5';
 const PROJECT_REPO = 'PuniX3D/svitlo-ukraine'; // офіційний репозиторій проєкту
 const SUPPORT_URL = ''; // добровільна підтримка: HTTPS-посилання власника проєкту
 const REFRESH = [15, 20, 30, 60];
@@ -105,7 +105,8 @@ function analysis(today, tom, minute) {
     let nextText = next ? 'Наступне вимкнення: ' + range(next) : /[?2]/.test(future) ? 'Наступне вимкнення невідоме' : 'Більше вимкнень сьогодні не заплановано';
     if (next && /[?2]/.test(g.slice(minute, next[0])))
         nextText = 'Планове вимкнення: ' + range(next);
-    return { state, off, target, action, nextText, total: count(g, '1'), possible: count(g, '2'), unknown: g.includes('?') };
+    const untilEnd = state === '0' && /^0+$/.test(future);
+    return { state, off, target, action, untilEnd, nextText, total: count(g, '1'), possible: count(g, '2'), unknown: g.includes('?') };
 }
 const base = (days, updated = null, warning = '', sourceError = false) => ({ days, groups: groups(Object.values(days).flatMap(Object.keys)), updated, warning, sourceError });
 const codes = { yes: '00', no: '11', first: '10', second: '01', maybe: '22', mfirst: '20', msecond: '02' };
@@ -323,11 +324,17 @@ async function main() {
         fm.copy(p, bak);
         fm.remove(p);
     } fm.move(tmp, p); if(['cache','history','temp'].includes(storageKind(n+'.json')))storageDirty=true; };
-    const migrated = !!get('reset') || !!get('settings') || !!read(path('settings')+'.bak');
-    const saved = get('settings') || read(path('settings') + '.bak') || (!migrated ? read(fm.joinPath(legacy, 'settings.json')) : null);
+    // A valid saved region AND queue, not merely an existing JSON file, mean setup is complete.
+    const current = get('settings'), backup = read(path('settings') + '.bak');
+    const validSelection = x => map(x) && !!op(x.id) && group(x.group);
+    const hadCurrent = fm.fileExists(path('settings')) || fm.fileExists(path('settings') + '.bak');
+    const old = !hadCurrent && !get('reset') ? read(fm.joinPath(legacy, 'settings.json')) : null;
+    const legacyId = map(old) && op(old.id) ? old.id : map(old) && !old.id && op(old.region) && !/ukrzaliznytsia|zaliznyts/i.test(old.operator || '') ? (old.region === 'dnipro' && /cek|tsek/i.test(old.operator || '') ? 'dnipro-cek' : old.region) : null;
+    const legacySelection = legacyId && group(old.group) ? { ...old, id: legacyId } : null;
+    const saved = validSelection(current) ? current : validSelection(backup) ? backup : legacySelection;
     let configured = !!saved, s = settings(saved || {}), f = prefs(get('features') || read(path('features') + '.bak') || (!get('reset') ? read(fm.joinPath(legacy, 'features.json')) : null) || {});
     const save = () => { put('settings', s); configured = true; }, savePrefs = () => put('features', f);
-    if (saved && !get('settings'))
+    if (saved && !validSelection(current))
         save();
     if (!get('features') && (read(path('features')+'.bak') || (!get('reset') && read(fm.joinPath(legacy, 'features.json')))))
         savePrefs();
@@ -591,7 +598,7 @@ async function main() {
     } if (center) {
         c.setTextAlignedCenter();
         c.setTextColor(P.text);
-        c.setFont(Font.semiboldSystemFont(size * .20));
+        c.setFont(Font.semiboldSystemFont(size * (center[0].length > 5 ? .12 : .20)));
         c.drawTextInRect(center[0], new Rect(size * .17, size * .36, size * .66, size * .26));
         c.setFont(Font.systemFont(size * .115));
         c.drawTextInRect(center[1], new Rect(size * .17, size * .61, size * .66, size * .17));
@@ -635,18 +642,20 @@ async function main() {
         const emergencyNow = emergency(snap?.warning) || today?.status === 'emergency';
         const warning = emergencyNow ? (h.cache || h.stale ? 'Аварійні · дані потребують перевірки' : 'Аварійні вимкнення') : today?.status === 'waiting' ? 'Очікуємо графік' : !a ? 'Графік недоступний' : h.stale ? 'Застарілі дані' : h.cache ? 'Збережений графік' : a.unknown ? 'Є невідомі години' : snap?.warning ? 'Є попередження' : null;
         const state = a ? { '0': 'За графіком є світло', '1': 'Планово без світла', '2': 'Можливе вимкнення', '?': 'Немає певних даних' }[a.state] : '';
-        const target = a?.target == null ? (a?.state === '0' && /^0+$/.test(today.grid.slice(clk.minute)) ? '24:00' : '—') : hh(a.target % DAY), verb = a?.action === 'restore' ? 'До відновлення' : a?.action === 'outage' ? 'До вимкнення' : 'За графіком', tomorrow = a?.target >= DAY ? ' завтра' : '', delta = a?.target == null ? '' : dur(a.target - clk.minute);
+        const untilEnd = a?.untilEnd === true;
+        const target = untilEnd ? 'До кінця дня' : a?.target == null ? '—' : hh(a.target % DAY), verb = a?.action === 'restore' ? 'До відновлення' : a?.action === 'outage' ? 'До вимкнення' : 'За графіком', tomorrow = a?.target >= DAY ? ' завтра' : '', delta = a?.target == null ? '' : dur(a.target - clk.minute);
         if (accessory) {
+            const headline = warning || (untilEnd ? 'Є світло до кінця дня' + (a.target !== null && family === 'accessoryRectangular' ? ' · зав. ' + hh(a.target % DAY) : '') : verb + ' ' + target + tomorrow);
             const short = emergencyNow ? 'Аварійні' : warning ? (h.cache ? 'Кеш' : h.stale ? 'Застаріло' : a?.unknown ? 'Невідомо' : warning) : a?.action === 'restore' ? 'Відновл.' : a?.action === 'outage' ? 'Вимкн.' : a?.state === '0' ? 'Є за граф.' : 'Невідомо';
             if (family === 'accessoryInline') {
-                text(w, 'Світло ' + p.group + ' · ' + (warning || verb + ' ' + target + tomorrow), 12, P.text);
+                text(w, 'Світло ' + p.group + ' · ' + headline, 12, P.text);
                 return w;
             }
             if (circle) {
                 if (a && !emergencyNow) {
                     const stack = w.addStack();
                     stack.addSpacer();
-                    image(stack, ring(today.grid, clk.minute, 58, P, [warning ? '—' : target, short]), 58, 58);
+                    image(stack, ring(today.grid, clk.minute, 58, P, !warning && untilEnd ? ['До кінця', 'дня'] : [warning ? '—' : target, short]), 58, 58);
                     stack.addSpacer();
                 }
                 else {
@@ -656,7 +665,7 @@ async function main() {
                 return w;
             }
             text(w, 'Світло · ' + p.group, 10, P.text, true);
-            text(w, warning || verb + ' ' + target + tomorrow, 12, P.text, true, 2);
+            text(w, headline, 12, P.text, true, 2);
             if (a && !emergencyNow)
                 image(w, bars(today.grid, clk.minute, 120, P, true), 120, 15);
             return w;
@@ -696,8 +705,10 @@ async function main() {
         left.layoutVertically();
         left.spacing = 2;
         text(left, state, compact || split ? 10 : 11, P.text, true, 2);
-        text(left, target + (tomorrow && !s.visible.countdown ? ' зав.' : ''), compact ? 24 : split ? 28 : 32, P.text, true);
-        if (s.visible.countdown && a.target !== null)
+        text(left, target + (!untilEnd && tomorrow && !s.visible.countdown ? ' зав.' : ''), untilEnd ? (compact || split ? 16 : 20) : (compact ? 24 : split ? 28 : 32), P.text, true, untilEnd ? 2 : 1);
+        if (untilEnd && a.target !== null)
+            text(left, 'Вимкнення завтра · ' + hh(a.target % DAY), 10, P.muted, false, 2);
+        else if (s.visible.countdown && a.target !== null)
             text(left, verb + tomorrow + ' · ' + delta, 10, P.muted, false, 2);
         else if (a.state === '1' && a.target === null)
             text(left, 'Час відновлення невідомий', 10, P.muted, false, 2);
@@ -798,14 +809,38 @@ async function main() {
     } }
     async function notice(title, message) { const a = new Alert(); a.title = title; a.message = String(message); a.addAction('Гаразд'); await a.presentAlert(); }
     async function input(title, value = '', hint = '') { const a = new Alert(); a.title = title; a.addTextField(hint, value); a.addAction('Зберегти'); a.addCancelAction('Скасувати'); return await a.presentAlert() === 0 ? a.textFieldValue(0).trim() : null; }
-    async function pickGroup(p) { const r = await load(p), list = r.snap?.groups || []; if (list.length) {
-        const i = await choose('Черга', list);
-        return i < 0 ? null : list[i];
-    } const value = await input('Номер черги', p.group, '5.2'); return group(value) ? value : null; }
-    async function setup() { const regions = [...new Set(REGIONS.map(x => x.region))], i = await choose('Регіон', regions.map(v => v + (v==='Чернівецька область'?' · експериментально':REGIONS.some(x => x.region === v && x.sources.length) ? '' : ' · без джерела'))); if (i < 0)
-        return false; const list = REGIONS.filter(x => x.region === regions[i]), j = list.length === 1 ? 0 : await choose('Оператор', list.map(x => x.operator)); if (j < 0)
-        return false; const p = { id: list[j].id, group: '5.2' }, g = await pickGroup(p); if (!g)
-        return false; s.id = p.id; s.group = g; save(); return true; }
+    async function pickGroup(p) {
+        let list = [];
+        if (p.group) {
+            const r = await load(p);
+            list = r.snap?.groups || [];
+        } else {
+            // Discover queues from the selected operator, without guessing a queue.
+            const sources = op(p.id)?.sources || [];
+            for (let i = 0; i < sources.length; i++) {
+                const r = await source(p, sources[i], i, false);
+                if (r.snap?.groups?.length) { list = r.snap.groups; break; }
+            }
+        }
+        if (list.length) {
+            const i = await choose('Оберіть чергу', list);
+            return i < 0 ? null : list[i];
+        }
+        const value = await input('Номер черги · список недоступний', p.group || '', 'Введіть свою чергу');
+        return group(value) ? value : null;
+    }
+    async function setup() {
+        const regions = [...new Set(REGIONS.map(x => x.region))];
+        const i = await choose(configured ? 'Оберіть область' : 'Перший запуск · оберіть область', regions.map(v => v + (v === 'Чернівецька область' ? ' · експериментально' : REGIONS.some(x => x.region === v && x.sources.length) ? '' : ' · без джерела')));
+        if (i < 0) return false;
+        const list = REGIONS.filter(x => x.region === regions[i]), j = list.length === 1 ? 0 : await choose('Оберіть оператора', list.map(x => x.operator));
+        if (j < 0) return false;
+        const p = { id: list[j].id, group: configured && s.id === list[j].id ? s.group : null };
+        const g = await pickGroup(p);
+        if (!g) return false;
+        s.id = p.id; s.group = g; save();
+        return true;
+    }
     async function preview(p, force = false, fixed = false) { const r = await load(p, force); await track(p, r); await notify(p, r); await maybeCalendar(p,r); const size=f.looks[key(p)]?.size||s.size, w = build(p, r, size, fixed), method = FAMILIES[size][1]; if (typeof w[method] === 'function')
         await w[method]();
     else
@@ -1166,7 +1201,7 @@ async function main() {
         if (i === 15) Safari.open('https://t.me/zakarpatenergyofficial');
     }
     try {
-    const q = args.queryParameters || {}, raw = config.runsInWidget ? args.widgetParameter : q.svParam || args.widgetParameter, p = param(raw) || s, fixed = config.runsInWidget ? !!param(raw) : q.svFixed === '1' || !!args.widgetParameter;
+    const q = args.queryParameters || {}, raw = config.runsInWidget ? args.widgetParameter : q.svParam || args.widgetParameter, p = param(raw) || s, fixed = !!param(raw) && (config.runsInWidget || q.svFixed === '1' || !!args.widgetParameter);
     if (raw && !param(raw)) {
         if (config.runsInWidget) {
             const w = new ListWidget();
@@ -1182,12 +1217,14 @@ async function main() {
         if (config.runsInWidget) {
             const w = new ListWidget();
             w.addText('Світло');
-            w.addText('Оберіть чергу');
-            w.url = route(s);
+            w.addText('Оберіть область і чергу');
+            w.url = 'scriptable:///run?scriptName=' + encodeURIComponent(Script.name());
             Script.setWidget(w);
         }
-        else if (await setup())
+        else if (await setup()) {
             await preview(s);
+            await menu(s, false);
+        }
         return;
     }
     if (config.runsInWidget) {
