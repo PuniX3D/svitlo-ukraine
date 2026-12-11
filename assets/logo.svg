@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Світло</title>
+  <rect width="256" height="256" rx="44" fill="#101c30"/>
+  <g stroke="#a8b8ce" stroke-width="4" stroke-linecap="round">
+    <path d="M128 22v16" transform="rotate(0 128 128)"/>
+    <path d="M128 22v16" transform="rotate(7.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(15 128 128)"/>
+    <path d="M128 22v16" transform="rotate(22.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(30 128 128)"/>
+    <path d="M128 22v16" transform="rotate(37.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(45 128 128)"/>
+    <path d="M128 22v16" transform="rotate(52.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(60 128 128)"/>
+    <path d="M128 22v16" transform="rotate(67.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(75 128 128)"/>
+    <path d="M128 22v16" transform="rotate(82.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(90 128 128)"/>
+    <path d="M128 22v16" transform="rotate(97.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(105 128 128)"/>
+    <path d="M128 22v16" transform="rotate(112.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(120 128 128)"/>
+    <path d="M128 22v16" transform="rotate(127.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(135 128 128)"/>
+    <path d="M128 22v16" transform="rotate(142.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(150 128 128)"/>
+    <path d="M128 22v16" transform="rotate(157.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(165 128 128)"/>
+    <path d="M128 22v16" transform="rotate(172.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(180 128 128)"/>
+    <path d="M128 22v16" transform="rotate(187.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(195 128 128)"/>
+    <path d="M128 22v16" transform="rotate(202.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(210 128 128)"/>
+    <path d="M128 22v16" transform="rotate(217.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(225 128 128)"/>
+    <path d="M128 22v16" transform="rotate(232.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(240 128 128)"/>
+    <path d="M128 22v16" transform="rotate(247.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(255 128 128)"/>
+    <path d="M128 22v16" transform="rotate(262.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(270 128 128)"/>
+    <path d="M128 22v16" transform="rotate(277.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(285 128 128)"/>
+    <path d="M128 22v16" transform="rotate(292.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(300 128 128)"/>
+    <path d="M128 22v16" transform="rotate(307.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(315 128 128)"/>
+    <path d="M128 22v16" transform="rotate(322.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(330 128 128)"/>
+    <path d="M128 22v16" transform="rotate(337.5 128 128)"/>
+    <path d="M128 22v16" transform="rotate(345 128 128)"/>
+    <path d="M128 22v16" transform="rotate(352.5 128 128)"/>
+  </g>
+  <path fill="#fff" d="M140 58 87 137h33l-8 61 57-87h-36z"/>
+</svg>
