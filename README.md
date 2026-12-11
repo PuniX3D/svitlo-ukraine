@@ -9,11 +9,11 @@ A free Scriptable widget for scheduled power outages in Ukraine. Available in Uk
 ## Preview
 
 <p>
-  <img src="assets/home-widget.png" alt="Svitlo on the iPhone Home Screen" width="360">
-  <img src="assets/lock-widgets.png" alt="Svitlo on the iPhone Lock Screen" width="360">
+  <img src="https://github.com/user-attachments/assets/d749131a-86ad-4a54-8764-a94b0a7d7946" alt="Svitlo on the iPhone Home Screen" width="540">
+  <img src="https://github.com/user-attachments/assets/a3d1d7cc-8a0d-4cc4-a2f6-ef70a2f30f6f" alt="Svitlo on the iPhone Lock Screen" width="540">
 </p>
 
-iPhone screenshots from test build 6.2.3. See [Releases](https://github.com/PuniX3D/svitlo-ukraine/releases) for the latest build.
+iPhone screenshots from the chart preview used for v6.3.0. The example shows a past schedule.
 
 ## Install
 
