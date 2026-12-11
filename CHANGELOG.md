@@ -1,40 +1,37 @@
-# Зміни
+# Changelog
 
 ## 6.2.2
 
-- Прив’язано офіційний репозиторій PuniX3D/svitlo-ukraine для оновлень, переходів і звітів про помилки.
-- Оновлено документацію та тест посилання за замовчуванням.
-- Посилання підтримки залишається порожнім до отримання справжньої адреси.
+- Configured the official GitHub repository for updates, links, and bug reports.
+- Updated the documentation and the default repository URL test.
 
 ## 6.2.1
 
-- Кнопка повідомлення про помилку в головному меню та GitHub; копіювання мінімальної діагностики за згодою.
-- Опціональна кнопка добровільної підтримки (`SUPPORT_URL`), прихована без посилання.
-- Документація передачі проєкту іншим розробникам та ШІ.
-- 165/165 тестів Node.js; 4 нові сценарії повідомлення про помилку.
+- Added a bug report menu with optional diagnostic copying and a configurable donation link via `SUPPORT_URL`.
+- Added contributor and project handoff documentation.
+- Passed 165 Node.js tests, including four new bug reporting cases.
 
 ## 6.2.0
 
-- Автоматичне очищення всіх кешів та історій, спільний бюджет 5 МБ для витратних даних, контроль після запису.
-- Меню «Сховище та скидання»: розміри файлів, ручне очищення, видалення старих даних і повне скидання з трьома підтвердженнями.
-- Опціональне очищення власних старих календарних подій; сторонні події збережено.
-- Експериментальний адаптер Кіровоградобленерго та резервний канал; уточнено офіційні посилання Волині та Сум.
-- 161 тест Node.js (138 попередніх + 23 нові). Наскрізне мережеве та пристроєве тестування не завершено.
+- Added cache and history cleanup with a shared 5 MB budget for disposable data.
+- Added storage reporting, manual cleanup, legacy data removal, and a three-confirmation reset.
+- Added optional cleanup of old Svitlo calendar events.
+- Added experimental Kirovohrad sources and corrected official links for Volyn and Sumy.
+- Ran 161 Node.js tests. End-to-end network and device validation remained pending.
 
 ## 6.1.0
 
-- Окреме оформлення черг, експорт та безпечний імпорт налаштувань.
-- Синхронізація планових вимкнень із вибраним календарем Apple після дозволу користувача; сповіщення про очікуване відновлення.
-- Історія виявлених змін, ручна перевірка джерел та щоденний workflow перевірки джерел.
-- Прямий HTML-адаптер Рівнеобленерго з резервом; експериментальний адаптер Чернівціобленерго.
-- 138 тестів у Node.js, нові макети не змінювались. Мережеве та пристроєве тестування ще не проведено.
+- Added per-group themes and settings export and import.
+- Added opt-in Apple Calendar sync and estimated restoration reminders.
+- Added schedule change history, manual source checks, and a daily source workflow.
+- Added a direct Rivne source with fallback and experimental Chernivtsi support.
+- Ran 138 Node.js tests. Live network and physical-device checks were pending.
 
 ## 6.0.0
 
-- Нова реалізація моделі, парсерів, мережевої логіки, сповіщень, інтерфейсу та меню. Збережено каталог джерел і палітри 5.5.
-- Розділені кеші незалежних джерел, окремий вибір графіка для черги; кешовані рядки не отримують нову позначку достовірності.
-- Відокремлено давність публікації від останнього мережевого запиту. Порожні й неповні плани обробляються окремо.
-- Запис незмінного JSON пропускається. Невдалі запити кешуються в межах інтервалу. Налаштування 5.x імпортуються без перезаписування старих файлів.
-- Перероблено розкладку кола: основна інформація ліворуч, графік праворуч, рівні зовнішні радіуси.
-- Збережено профілі, сповіщення, кастомізацію, планування дня, GitHub-оновлення з підтвердженням і резервною копією.
-- 112 нових тестів виконано в Node.js, без мережевого чи піксельного тестування.
+- Rebuilt the schedule model, parsers, networking, notifications, UI, and menus. Retained the 5.5 source catalog and palettes.
+- Isolated source caches and selected schedules per group. Preserved cache timestamps and tracked publication age separately from request time.
+- Handled empty and incomplete schedules separately. Skipped writes for identical JSON, cached failed requests within the refresh interval, and imported 5.x settings without overwriting legacy files.
+- Reworked the circular chart with aligned outer radii and a side-by-side layout.
+- Preserved profiles, notifications, customization, planning, and confirmed GitHub updates with backup.
+- Ran 112 new Node.js tests. Network and visual-rendering checks were outside that run.
