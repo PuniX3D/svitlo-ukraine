@@ -205,3 +205,43 @@ test('Вимкнення ще сьогодні: справжній час збе
 test('Відновлення після опівночі: не підмінено фразою до кінця дня',async()=>{const r=await widgetRun({now:afterOutage,responses:[withTomorrow(hours('no'),{...hours(),1:'no'})]});assert.ok(r.texts.includes('01:00'));assert.ok(!r.texts.includes('До кінця дня'));});
 for(const style of ['ring','none'])test(`До кінця дня: стиль ${style}`,async()=>{const r=await widgetRun({settings:{style},now:afterOutage,responses:[today()]});assert.ok(r.texts.includes('До кінця дня'));});
 test('Збережений графік: напис до кінця дня з попередженням',async()=>{const r=await widgetRun({now:afterOutage,responses:[today()]});const b=await widgetRun({store:r.store,now:afterOutage+20*60000,responses:[Error('offline')]});assert.ok(b.texts.includes('До кінця дня'));assert.ok(b.texts.includes('Збережений графік'));});
+
+test('Мале кільце показує чотири години без дублювання опівночі', async () => {
+    const r = await widgetRun({family: 'small', settings: {style: 'ring'}, responses: [today()]});
+    const ring = r.draws.find(d => d.size.width === 54 && d.size.height === 54);
+    const labels = ring.ops.filter(([op]) => op === 'text');
+    assert.deepEqual(labels.map(([, value]) => value), ['24 год', '00', '06', '12', '18']);
+    const [, midnight, six, noon, eighteen] = labels;
+    assert.ok(midnight[2].y < noon[2].y);
+    assert.ok(eighteen[2].x < midnight[2].x && midnight[2].x < six[2].x);
+});
+
+test('Прямокутний віджет показує шкалу під стовпчиками', async () => {
+    const r = await widgetRun({family: 'accessoryRectangular', parameter: null, settings: {}, responses: [today()]});
+    const chart = r.draws.find(d => d.size.width === 120);
+    const labels = chart.ops.filter(([op]) => op === 'text');
+    const bars = chart.ops.filter(([op]) => op === 'rect');
+    assert.deepEqual(labels.map(([, value]) => value), ['00', '06', '12', '18', '24']);
+    assert.ok(labels.every(([, , box]) => box.x >= 0 && box.x + box.width <= chart.size.width));
+    assert.ok(bars.every(([, box]) => box.y + box.height <= labels[0][2].y));
+    assert.ok(!r.texts.some(value => /Світло ·|5\.2/.test(value)));
+});
+
+test('Прямокутний віджет зберігає явно вибрану чергу', async () => {
+    const r = await widgetRun({family: 'accessoryRectangular', parameter: 'uzhhorod|5.2', responses: [today()]});
+    assert.ok(r.texts.includes('5.2'));
+    assert.ok(!r.texts.includes('Світло · 5.2'));
+});
+
+test('Легенда великого віджета ставить текст перед зразком тієї ж висоти', async () => {
+    const r = await widgetRun({family: 'large', settings: {preset: 'mono'}, responses: [today()]});
+    const legend = r.widget.children.flatMap(row => row.children ?? [])
+        .find(row => row.children?.some(item => item.text === 'Є світло'));
+    const items = legend.children.filter(item => item.kind !== 'spacer');
+    assert.deepEqual(items.map(item => item.text ?? item.kind), ['Є світло', 'image', 'Вимкнення', 'image']);
+    const barHeights = r.draws.find(d => d.size.height === 27).ops
+        .filter(([op]) => op === 'rect').map(([, box]) => box.height);
+    const samples = [items[1], items[3]].map(item => item.image.draw.ops[0][1].height);
+    assert.ok(samples[0] < samples[1]);
+    assert.ok(samples.every(height => barHeights.includes(height)));
+});
