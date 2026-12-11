@@ -1,26 +1,19 @@
 ---
-name: Повідомити про помилку
-about: Проблема з віджетом, графіком або налаштуваннями
+name: Report a bug
+about: Report a widget, schedule, or settings problem
 title: ''
 labels: ''
 assignees: ''
 ---
 
-## Опис проблеми
-Що сталося? Що мало статися?
+## What happened?
 
-## Як повторити
-1.
-2.
-3.
+Describe the problem, what you expected, and how to reproduce it.
 
-## Середовище
-- Версія «Світло»:
-- Версія iOS/iPadOS і Scriptable:
-- Розмір віджета / тема:
-- Регіон, оператор, черга:
+## Environment
 
-## Діагностика та докази
-За бажанням вставте діагностику з меню «Повідомити про помилку», додайте скриншот або посилання на офіційний графік, якщо проблема в розкладі.
+- Svitlo, iOS/iPadOS, and Scriptable versions
+- Widget size and theme
+- Region, utility, and outage group
 
-Не публікуйте точну адресу, персональні дані, токени, платіжні реквізити або вміст особистого календаря. Звіт доступний публічно.
+Screenshots, optional diagnostics, and the utility's schedule link can help. Українською теж можна. Keep private information out of this public report.
