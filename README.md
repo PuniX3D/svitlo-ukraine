@@ -4,7 +4,7 @@
 
 A free Scriptable widget for scheduled power outages in Ukraine. Available in Ukrainian on iPhone and iPad.
 
-**[Download Svitlo](https://github.com/PuniX3D/svitlo-ukraine/releases/latest/download/Svitlo.scriptable)** · [Releases](https://github.com/PuniX3D/svitlo-ukraine/releases) · [Українська інструкція](https://github.com/PuniX3D/svitlo-ukraine/blob/main/README.md) · [Report a bug or suggest a feature](https://github.com/PuniX3D/svitlo-ukraine/issues/new/choose)
+**[Download Svitlo](https://github.com/PuniX3D/svitlo-ukraine/releases/latest/download/Svitlo.scriptable)** · [Releases](https://github.com/PuniX3D/svitlo-ukraine/releases) · [Українська інструкція](README.uk.md) · [Report a bug or suggest a feature](https://github.com/PuniX3D/svitlo-ukraine/issues/new/choose)
 
 ## Install
 
@@ -28,6 +28,6 @@ iPhone screenshots from test build 6.2.3. The published release is [v6.2.2](http
 
 Svitlo displays published schedules for supported utilities. During emergency outages, actual conditions can differ from the schedule. Check your utility for the latest information. The Chernivtsi integration is experimental and returned HTTP 403 during a live source check.
 
-See [sources and attribution](https://github.com/PuniX3D/svitlo-ukraine/blob/main/README.md#дані-та-покриття), [changelog](CHANGELOG.md), and the [MIT license](LICENSE).
+See [sources and attribution](README.uk.md#дані-та-покриття), [changelog](CHANGELOG.md), and the [MIT license](LICENSE).
 
-[**Support Svitlo**](https://send.monobank.ua/jar/5q4FqMQ1k) via monobank.
+[**Support Svitlo**](https://send.monobank.ua/jar/5q4FqMQ1k) via monobank. All features are free.
