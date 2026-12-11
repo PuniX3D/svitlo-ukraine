@@ -1,8 +1,10 @@
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 
-const directory = process.argv[2];
-if (!directory) throw Error('Usage: node .github/scripts/package-release.mjs OUTPUT_DIRECTORY');
+const [, , directory, channel = 'stable'] = process.argv;
+if (!directory || !['stable', 'candidate'].includes(channel)) {
+    throw Error('Usage: node .github/scripts/package-release.mjs OUTPUT_DIRECTORY [stable|candidate]');
+}
 
 const source = readFileSync(new URL('../../Svitlo.js', import.meta.url), 'utf8');
 const changelog = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
@@ -15,12 +17,16 @@ if (!entry) throw Error('No changelog entry for ' + version);
 const notes = entry.slice(entry.indexOf('\n') + 1).trim();
 if (!notes) throw Error('The changelog entry is empty');
 
+const tag = 'v' + version + (channel === 'candidate' ? '-rc.1' : '');
+const name = 'Svitlo-' + tag;
 const output = resolve(directory);
 mkdirSync(output, {recursive: true});
-for (const filename of ['Svitlo.js', 'Svitlo.txt']) {
-    writeFileSync(join(output, filename), source);
+for (const extension of ['js', 'txt']) {
+    writeFileSync(join(output, name + '.' + extension), source);
 }
-writeFileSync(join(output, 'Svitlo.scriptable'), JSON.stringify({
+// Clients released before versioned filenames look for this asset to update.
+writeFileSync(join(output, 'Svitlo.js'), source);
+writeFileSync(join(output, name + '.scriptable'), JSON.stringify({
     always_run_in_app: false,
     icon: {color: 'deep-blue', glyph: 'bolt'},
     name: 'Світло',
@@ -28,6 +34,6 @@ writeFileSync(join(output, 'Svitlo.scriptable'), JSON.stringify({
     share_sheet_inputs: []
 }, null, 2) + '\n');
 writeFileSync(join(output, 'release-notes.md'), notes + '\n\n' +
-    'Install from the Assets section. Import `Svitlo.scriptable` from the Files share sheet, or copy `Svitlo.txt` into Scriptable. ' +
+    'Install from the Assets section. Import `' + name + '.scriptable` from the Files share sheet, or copy `' + name + '.txt` into Scriptable. ' +
     'When replacing an existing script, keep its name so the assigned widgets can still find it.\n');
-console.log(version);
+console.log(tag);
