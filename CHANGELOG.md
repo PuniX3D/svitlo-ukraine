@@ -2,10 +2,12 @@
 
 ## 6.3.0
 
-- Rebuilt schedule processing, source adapters, file storage, and native Scriptable layouts with the existing cache and settings formats.
-- Added a time scale to the rectangular Lock Screen widget. Improved ring labels on the Home Screen, the time marker, and the bar legend.
-- Recover valid backups after corrupted settings or cached schedules. Keep unrelated calendar entries when reconciling planned outages.
-- The Chernivtsi integration remains experimental. The rewritten layouts, calendar, and updater still need physical-device checks.
+- Add an automatic chart layout with a larger 24-hour ring for the small and large Home Screen widgets. Keep explicitly selected layouts.
+- Show only the status above the Lock Screen clock. Add hour labels below the rectangular widget chart.
+- Fit wide charts within iPhone widgets and place the outage list next to the graph.
+- Rebuild schedule processing, adapters, storage, and native Scriptable layouts with the same cache and settings formats. Recover valid backups after corruption and keep unrelated calendar entries during sync.
+- Pause the Chernivtsi integration after repeated HTTP 403 responses. Show only regions with configured sources during setup.
+- Pass 220 automated tests. The new ring layout still needs a physical-device check.
 
 ## 6.2.5
 
