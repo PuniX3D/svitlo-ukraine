@@ -7,7 +7,7 @@ const REFRESH = [15, 20, 30, 60];
 const FAMILIES = { small: ['Малий', 'presentSmall'], medium: ['Середній', 'presentMedium'], large: ['Великий', 'presentLarge'], extraLarge: ['Надвеликий (iPad)', 'presentExtraLarge'], extraLargePortrait: ['Надвеликий вертикальний', 'presentExtraLargePortrait'], accessoryCircular: ['Круглий · екран блокування', 'presentAccessoryCircular'], accessoryRectangular: ['Прямокутний · екран блокування', 'presentAccessoryRectangular'], accessoryInline: ['Один рядок · екран блокування', 'presentAccessoryInline'] };
 const PARTS = { date: 'Дата й регіон', countdown: 'Зворотний відлік', total: 'Без світла за добу', next: 'Наступне вимкнення', legend: 'Легенда графіка', marker: 'Позначка поточного часу', refresh: 'Кнопка оновлення', list: 'Список вимкнень (великий)' };
 const PRESETS = { system: 'Системна', ocean: 'Океан', forest: 'Ліс', violet: 'Фіолетова', contrast: 'Високий контраст', mono: 'Монохромна' };
-const STYLES = { bars: 'Стовпчики', ring: 'Коло (24 години)', none: 'Без графіка' };
+const STYLES = { auto: 'За розміром віджета', bars: 'Стовпчики', ring: 'Коло (24 години)', none: 'Без графіка' };
 const PALETTES = {
     system: { light: ['F2F2F7', '1C1C1E', '636366', '167D36', 'BD2430', '946000', '707078'], dark: ['1C1C1E', 'F5F5F7', 'B0B0B5', '30D158', 'FF6961', 'FFD60A', 'A1A1AA'] },
     ocean: { light: ['EAF3FC', '102840', '4D647A', '087E8B', 'BA382E', '946000', '66768A'], dark: ['102030', 'F2F7FF', 'B1C7DB', '66E0DD', 'FF8C80', 'FFD166', '9BAABB'] },
@@ -45,7 +45,7 @@ const REGIONS = [
     ['kharkiv', 'Харківська область', 'Харківобленерго', 'https://oblenergo.kharkiv.ua/', [mirror('Kharkivoblenerho')]],
     ['khmelnytskyi', 'Хмельницька область', 'Хмельницькобленерго', 'https://hoe.com.ua/', [mirror('Khmelnytskoblenerho')]],
     ['cherkasy', 'Черкаська область', 'Черкасиобленерго', 'https://www.cherkasyoblenergo.com/', [mirror('Cherkasyoblenergo')]],
-    ['chernivtsi', 'Чернівецька область', 'Чернівціобленерго', 'https://oblenergo.cv.ua/shutdowns/', [{kind:'chernivtsi',url:'https://oblenergo.cv.ua/shutdowns/',name:'Чернівціобленерго (експериментально)',link:'https://oblenergo.cv.ua/shutdowns/'}]],
+    ['chernivtsi', 'Чернівецька область', 'Чернівціобленерго', 'https://oblenergo.cv.ua/shutdowns/', []],
     ['chernihiv', 'Чернігівська область', 'Чернігівобленерго', 'https://www.energy.cn.ua/', [mirror('Chernihivoblenergo')]],
     ['donetsk', 'Донецька область', 'ДТЕК Донецькі електромережі', 'https://www.dtek-dem.com.ua/', []],
     ['luhansk', 'Луганська область', 'ЛЕО', null, []],
@@ -388,7 +388,7 @@ function settings(value) {
         theme: ['auto', 'light', 'dark'].includes(input.theme) ? input.theme : 'auto',
         preset: own(PRESETS, input.preset) ? input.preset : 'system',
         chart: input.chart === 'mono' ? 'mono' : 'color',
-        style: own(STYLES, input.style) ? input.style : 'bars',
+        style: input.style === 'strip' ? 'bars' : own(STYLES, input.style) ? input.style : 'auto',
         size: own(FAMILIES, input.size) ? input.size : 'medium',
         contrast: input.contrast !== false,
         custom,
@@ -517,28 +517,6 @@ function parseRivne(html) {
     }
     requireThat(Object.keys(days).length, 'Таблиця Рівне недоступна');
     return base(days, stamp, null);
-}
-
-const chernivtsiStates = { 'в': '1', 'з': '0', 'мз': '2' };
-function parseChernivtsi(html) {
-    const header = /<div\b[^>]*\bid=["']gsv_t["'][^>]*>([\s\S]*?)<\/div>/i.exec(html);
-    requireThat(header, 'Немає дати Чернівців');
-    const title = cleanHTML(header[1].replace(/<a\b[^>]*>[\s\S]*?<\/a>/gi, ''));
-    const days = (title.match(/\d\d\.\d\d\.\d{4}/g) ?? []).map(localDay).filter(Boolean);
-    requireThat(days.length === 1, 'Неоднозначна дата Чернівців');
-    const markers = [...html.matchAll(/<div\b[^>]*\bid=["']inf(\d+)["'][^>]*>/gi)];
-    const queues = {};
-    for (let i = 0; i < markers.length; i++) {
-        const marker = markers[i];
-        const number = Number(marker[1]);
-        if (number < 1 || number > 12) continue;
-        requireThat(!own(queues, number), 'Дубль групи Чернівців');
-        const htmlRow = html.slice(marker.index + marker[0].length, markers[i + 1]?.index);
-        const blocks = [...htmlRow.matchAll(/>\s*(мз|в|з)\s*</gi)].map(([, code]) => halfHours[chernivtsiStates[code.toLowerCase()]]);
-        queues[number] = blocks.length === 48 ? entry(blocks.join('')) : entry(null, 'waiting');
-    }
-    requireThat(Object.keys(queues).length === 12 && Object.values(queues).some(row => row.status === 'plan'), 'Невідомий формат Чернівців');
-    return base({ [days[0]]: queues }, null, null);
 }
 
 function dateOfTelegramPlan(header) {
@@ -868,7 +846,7 @@ async function request(url, asText = false) {
 }
 
 function cacheKey(operator, source, index) {
-    if (source.kind === 'rivne' || source.kind === 'chernivtsi') return 'source-' + operator + '-' + source.kind;
+    if (source.kind === 'rivne') return 'source-' + operator + '-' + source.kind;
     return 'source-' + operator + '-' + (operator === 'rivne' ? 0 : index);
 }
 
@@ -929,15 +907,6 @@ function createScheduleClient(store, refreshMinutes) {
         yasno: async url => parseYasno(await request(url)),
         rivne: async url => parseRivne(await request(url, true)),
         kirovohrad: async url => parseKirovohrad(await request(url, true)),
-        chernivtsi: async url => {
-            const today = parseChernivtsi(await request(url, true));
-            try {
-                const tomorrow = parseChernivtsi(await request(url + '?next', true));
-                return base({ ...tomorrow.days, ...today.days }, null, null);
-            } catch (_) {
-                return today;
-            }
-        },
         mykolaiv: fetchMykolaiv
     };
 
@@ -983,6 +952,7 @@ function createScheduleClient(store, refreshMinutes) {
 
     async function load(profile, force = false) {
         const sources = op(profile.id)?.sources ?? [];
+        if (!sources.length) return { snap: null, issue: 'Регіон поки не підтримується', unsupported: true };
         let fallback = null;
         for (const [index, adapter] of sources.entries()) {
             const result = await source(profile, adapter, index, force);
@@ -1030,6 +1000,7 @@ function describeSchedule(profile, result, timestamp) {
     let warning = null;
     if (isEmergency) warning = status.cache || status.stale ? 'Аварійні · дані потребують перевірки' : 'Аварійні вимкнення';
     else if (today?.status === 'waiting') warning = 'Очікуємо графік';
+    else if (result.unsupported) warning = result.issue;
     else if (!current) warning = 'Графік недоступний';
     else if (status.stale) warning = 'Застарілі дані';
     else if (status.cache) warning = 'Збережений графік';
@@ -1207,11 +1178,11 @@ function renderAccessory(widget, view, charts, colors, family, fixed) {
         : verb + ' ' + target + (tomorrowChange ? ' завтра' : ''));
 
     if (family === 'accessoryInline') {
-        text(widget, 'Світло ' + view.profile.group + ' · ' + headline, 12, colors.text);
+        text(widget, headline, 12, colors.text);
         return;
     }
     if (family === 'accessoryCircular') {
-        const short = isEmergency ? 'Аварійні' : warning
+        const short = isEmergency ? 'Аварійні' : !current ? 'Немає даних' : warning
             ? status.cache ? 'Кеш' : status.stale ? 'Застаріло' : current?.unknown ? 'Невідомо' : warning
             : { restore: 'Відновл.', outage: 'Вимкн.' }[current?.action] || (current?.state === '0' ? 'Є за граф.' : 'Невідомо');
         if (current && !isEmergency) {
@@ -1250,9 +1221,12 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
     const { profile, day, current, warning, isEmergency, target, nextChange, untilEnd, tomorrowChange, hour, verb } = view;
     const compact = family === 'small', wide = family.startsWith('extraLarge'), large = wide || family === 'large';
     const options = look.visible;
+    const wideChart = wide && Device.isPad?.();
     const usable = !!current && !isEmergency;
-    const ring = look.style === 'ring';
-    const split = ring && !compact && usable;
+    const style = look.style === 'auto' ? (compact || family === 'large' ? 'ring' : 'bars') : look.style;
+    const ring = style === 'ring';
+    const stackedRing = ring && family === 'large';
+    const split = ring && !compact && !stackedRing && usable;
     const row = split ? widget.addStack() : null;
     const content = split ? row.addStack() : widget;
     if (split) {
@@ -1264,7 +1238,7 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
     text(header, 'Світло', compact ? 13 : 15, colors.text, true);
     header.addSpacer();
     text(header, 'Черга ' + profile.group, compact ? 11 : 13, colors.text, true);
-    const showLegend = usable && look.style === 'bars' && options.legend && !compact;
+    const showLegend = usable && style === 'bars' && options.legend && !compact;
     if (options.date || showLegend) {
         const metadata = content.addStack();
         metadata.centerAlignContent();
@@ -1274,7 +1248,7 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
             charts.legend(metadata, ['0', '1']);
         }
     }
-    if (warning) text(content, warning, 9, colors.muted, true, 2);
+    if (warning && (usable || isEmergency)) text(content, warning, 9, colors.muted, true, 2);
     if (!usable) {
         widget.addSpacer();
         text(widget, isEmergency ? 'Плановий графік може не діяти' : warning || 'Графік недоступний', 15, colors.text, true, 3);
@@ -1308,24 +1282,52 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
         text(stack, 'Без світла за добу', 9, colors.muted);
         text(stack, (current.unknown ? '≥ ' : '') + dur(current.total), compact || split ? 13 : 18, colors.text, true);
     }
-    if (ring && compact) {
-        body.addSpacer(2);
-        chartImage(body, charts.ring(view, 54), colors.tint);
-    }
-    if (look.style === 'bars') {
+    const intervalsToShow = stackedRing ? 3 : 5;
+    if (ring && (compact || stackedRing)) {
         const screen = Device.screenSize();
         const shortSide = Math.min(screen.width, screen.height);
-        const width = compact ? 115 : wide ? 410 : Math.min(290, Math.max(210, shortSide - 90));
+        if (compact) {
+            const ringSize = Math.min(66, Math.floor(shortSide * .18));
+            body.addSpacer(2);
+            chartImage(body, charts.ring(view, ringSize), colors.tint);
+        } else {
+            const rows = options.list ? Math.min(intervalsToShow, current.off.length) : 0;
+            const extraText = warning || current.possible ? 14 : 0;
+            const ringSize = Math.min(188 - rows * 10 - extraText, Math.floor(shortSide * .50));
+            widget.addSpacer(6);
+            centeredChart(widget, charts.ring(view, ringSize), colors.tint);
+        }
+    }
+    if (style === 'bars') {
+        const screen = Device.screenSize();
+        const shortSide = Math.min(screen.width, screen.height);
+        const width = compact ? 115 : Math.min(wideChart ? 410 : 290, Math.max(1, shortSide - 90));
         centeredChart(widget, charts.bars(view, width), colors.tint);
         if (!compact) addBarTicks(widget, width, colors.muted);
     } else if (ring && options.legend) {
         charts.legend(status, ['0', '1'], compact);
     }
-    if (options.legend && look.style !== 'none' && !compact && (current.possible || current.unknown)) {
+    if (options.legend && style !== 'none' && !compact && (current.possible || current.unknown)) {
         charts.legend(content, [...(current.possible ? ['2'] : []), ...(current.unknown ? ['?'] : [])]);
     }
     if (current.possible) text(content, 'Можливі вимкнення: ' + dur(current.possible), 9, colors.muted, false, 2);
-    if (!split) widget.addSpacer();
+    if (large && options.list && current.off.length) {
+        widget.addSpacer(8);
+        text(widget, 'Вимкнення сьогодні', 12, colors.text, true);
+        for (const [start, end] of current.off.slice(0, intervalsToShow)) {
+            const line = widget.addStack();
+            text(line, range([start, end]), 11, colors.text, true);
+            line.addSpacer();
+            text(line, dur(end - start), 10, colors.muted);
+        }
+        if (current.off.length > intervalsToShow) text(widget, 'Інші інтервали — у меню', 9, colors.muted);
+    }
+    if (wide && options.list) {
+        const tomorrow = analysis(view.tomorrow, null, 0);
+        const summary = tomorrow ? (tomorrow.unknown ? '≥ ' : '') + dur(tomorrow.total) + ' без світла' : 'графік недоступний';
+        text(widget, 'Завтра: ' + summary, 11, colors.muted, true);
+    }
+    if (!split && !large) widget.addSpacer();
     if (options.next || options.refresh) {
         const footer = content.addStack();
         footer.centerAlignContent();
@@ -1340,25 +1342,11 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
     if (split) {
         const screen = Device.screenSize();
         const shortSide = Math.min(screen.width, screen.height);
-        const size = wide ? 200 : large ? 148 : Math.min(124, Math.max(96, shortSide * .31));
+        const size = wideChart ? 200 : large ? Math.min(148, shortSide * .4) : Math.min(124, Math.max(96, shortSide * .31));
         row.addSpacer(7);
         chartImage(row, charts.ring(view, size), colors.tint);
     }
-    if (large && options.list) {
-        text(widget, 'Вимкнення сьогодні', 12, colors.text, true);
-        for (const [start, end] of current.off.slice(0, 5)) {
-            const line = widget.addStack();
-            text(line, range([start, end]), 11, colors.text, true);
-            line.addSpacer();
-            text(line, dur(end - start), 10, colors.muted);
-        }
-        if (current.off.length > 5) text(widget, 'Інші інтервали — у меню', 9, colors.muted);
-        if (wide) {
-            const tomorrow = analysis(view.tomorrow, null, 0);
-            const summary = tomorrow ? (tomorrow.unknown ? '≥ ' : '') + dur(tomorrow.total) + ' без світла' : 'графік недоступний';
-            text(widget, 'Завтра: ' + summary, 11, colors.muted, true);
-        }
-    }
+    if (large) widget.addSpacer();
     if (nextChange !== null) {
         const boundary = instant(tomorrowChange ? view.followingDay : day, nextChange % DAY);
         if (boundary && boundary > view.timestamp && boundary < widget.refreshAfterDate.getTime()) {
@@ -1789,6 +1777,10 @@ async function main() {
     }
 
     async function pickGroup(profile) {
+        if (!op(profile.id).sources.length) {
+            await notice('Регіон поки не підтримується', 'Перегляньте офіційний графік або оберіть інший регіон.');
+            return null;
+        }
         let queues = [];
         if (profile.group) {
             queues = (await load(profile)).snap?.groups ?? [];
@@ -1807,13 +1799,13 @@ async function main() {
     async function setup() {
         const regions = new Map();
         for (const operator of REGIONS) {
+            if (!operator.sources.length) continue;
             const list = regions.get(operator.region) ?? [];
             list.push(operator);
             regions.set(operator.region, list);
         }
         const catalog = [...regions];
-        const labels = catalog.map(([region, operators]) => region + (region === 'Чернівецька область'
-            ? ' · експериментально' : operators.some(item => item.sources.length) ? '' : ' · без джерела'));
+        const labels = catalog.map(([region]) => region);
         const selected = await choose(configured ? 'Оберіть область' : 'Перший запуск · оберіть область', labels);
         if (selected < 0) return false;
         const operators = catalog[selected][1];
