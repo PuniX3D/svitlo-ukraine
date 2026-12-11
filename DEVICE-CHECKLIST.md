@@ -4,7 +4,7 @@
 - [ ] Compare Zakarpattia group 5.2 with the latest utility schedule.
 - [ ] Test at least one utility per source format, including JSON, YASNO, Mykolaiv, Rivne, and Kirovohrad.
 - [ ] Cover cancelled schedules, emergency mode, missing data, offline mode, and midnight rollover.
-- [ ] Verify the small and large rings, medium bars, and Lock Screen widgets in standard and tinted appearance.
+- [ ] Verify the small, large, and extra-large rings, medium bars, and Lock Screen widgets in standard and tinted appearance.
 - [ ] Check iPad and Mac Continuity when devices are available.
 - [ ] Verify a test notification, a scheduled reminder, and cancellation after a schedule change.
 - [ ] Configure separate themes for two groups and verify settings export and import.
