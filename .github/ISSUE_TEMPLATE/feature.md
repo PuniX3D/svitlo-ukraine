@@ -1,23 +1,11 @@
 ---
-name: Запропонувати покращення
-about: Нова функція або вдосконалення проєкту
+name: Suggest an improvement
+about: Propose a feature or improvement
 title: ''
 labels: ''
 assignees: ''
 ---
 
-## Опис пропозиції
+## What would you like to improve?
 
-Що саме ви пропонуєте додати або покращити?
-
-## Практична користь
-
-Яку проблему користувачів вирішить ця зміна?
-
-## Запропонована реалізація
-
-Як, на вашу думку, це має працювати?
-
-## Додаткова інформація
-
-За бажанням додайте приклади, скриншоти або посилання.
+Describe the problem and how you would like Svitlo to work. Examples and screenshots are welcome. Українською теж можна.

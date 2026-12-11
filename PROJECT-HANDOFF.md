@@ -1,31 +1,19 @@
-# Передача проєкту «Світло»
+# Project handoff
 
-Стан: 6.2.2, 11 грудня 2026. Призначення: незалежний, безкоштовний український віджет планових вимкнень електроенергії для Scriptable. Проєкт починався з Ужгорода (черга 5.2), потім розширився до різних операторів і пристроїв. Для продовження роботи не потрібна приватна історія чату.
+Svitlo is a free Ukrainian-language Scriptable widget for published power outage schedules. The first version tracked Uzhhorod group 5.2. The published release is v6.2.2. GitHub Releases is the source for installable builds.
 
-## Що вже є
+## Repository map
 
-- Каталог усіх адміністративних регіонів, 20 регіонів з інтеграціями (Кіровоградська та Чернівецька експериментальні). Відсутні інтеграції Волині, Сум, Донеччини, Луганщини, Херсонщини, АР Крим і Севастополя. Каталог не означає фактичне покриття.
-- Джерела YASNO, Миколаївобленерго, Рівнеобленерго, OE_OUTAGE_DATA, outage-data-ua, окремі відкриті репозиторії та офіційні канали. Повний перелік і умови у README та REGIONS у коді. Лапка Світла більше не використовується.
-- Шість тем, власні кольори, високий контраст, стовпчики або рівне 24-годинне коло, незалежні налаштування черг, можливість приховати другорядні блоки. Не повертати декоративне кільце прогресу або режим смуги. Не показувати технічні назви джерел у звичайному віджеті. Основні дані: черга, стан за планом, час наступної зміни, тривалість без світла за добу, наступне вимкнення.
-- Профілі, планування дня, графік на завтра, локальні сповіщення, календар Apple, історія змін, експорт/імпорт налаштувань, локальний кеш, обмеження сховища, безпечне скидання.
-- Розміри iPhone/iPad та accessory-віджети. Mac можливий через Continuity, не заявляти нативну підтримку Apple Watch. Реальні макети та системне тонування перевірені не для всіх форматів.
-- Версії через GitHub Releases, підтвердження інсталяції та резервний файл. Офіційний репозиторій PuniX3D/svitlo-ukraine заданий у коді; посилання добровільної підтримки ще не задане. Bug report відкриває Issues, не публікує дані автоматично.
+- `Svitlo.js` contains the source catalog, pure schedule model and parsers, cache, Scriptable UI, calendar, notifications, and update flow.
+- `test.mjs` contains Node.js tests with Scriptable mocks. Run `node --test test.mjs` with Node.js 22.
+- `check-sources.mjs` runs live source checks. Keep the generated `source-status.json` out of commits.
+- `.github/workflows/` contains CI and scheduled source checks.
+- [Device checklist](DEVICE-CHECKLIST.md) lists physical-device checks. [Ukrainian documentation](README.uk.md) covers the full installation flow, integrations, attribution, and feature details.
 
-## Будова репозиторію
+The release has adapters for 20 regions, including experimental Chernivtsi and Kirovohrad support. The Chernivtsi endpoint returned HTTP 403 during a live check. Check the current operator publication before treating an adapter's output as verified.
 
-- `Svitlo.js`: константи, каталог джерел, чисті функції CORE, далі середовище Scriptable, кеш, джерела, UI, сповіщення, календар, профілі та меню.
-- `test.mjs`: Node.js test runner, фікстури та емулятор API Scriptable. Запуск: `node --test test.mjs` (Node 22).
-- `check-sources.mjs`: мережевий звіт про доступність та розбір джерел. Запуск: `node check-sources.mjs` (потребує мережі). `source-status.json` — локальний результат, не комітити.
-- `.github/workflows/`: автоматизовані тести і щоденна перевірка джерел.
-- `DEVICE-CHECKLIST.md`: реальні сценарії тестування, не звіт про вже проведені перевірки.
+## Maintenance
 
-## Перевірені факти та обмеження
+Preserve group profiles, individual layouts, monochrome accessibility, and confirmed update and reset flows. The main widget should emphasize the group, planned state, next change, and total planned outage time.
 
-На цьому етапі 165 тестів Node.js успішно виконані (див. TEST-RESULTS.txt). Це не підтверджує фактичне фонове виконання, сповіщення, календар, автооновлення коду чи відображення всіх розмірів на пристрої. Власник раніше демонстрував роботу базового віджета Закарпаття на iPhone; це не доводить працездатність усіх нових версій. Наскрізні запити до джерел у попередньому середовищі були обмежені. Нагадування та зміни графіка залежать від запусків скрипту, які контролює iOS; це не серверний push.
-
-## Наступні пріоритети
-
-1. Публікація, реальний запуск CI і перевірки джерел, тест фізичного iPhone за чеклістом (зокрема сповіщення, скидання, календар, оновлення). Виправляти конкретні відтворені проблеми з регресійними тестами.
-2. Підключення відсутніх областей лише за наявності доступного надійного джерела, відповідного дозволу/умов використання. Перевірити на живих даних експериментальні інтеграції та резерви. Не обіцяти 100% покриття без доказів.
-3. Перевірити обсяг сховища й частоту запитів на фізичному пристрої. Вимірювати швидкість, а не робити висновки лише з кількості рядків.
-4. Підтримувати релізи невеликими змінами, не переписувати весь код без необхідності. Публікувати відомі обмеження. Перед масовим поширенням перевірити права на всі первинні джерела та обрати ліцензію власного коду.
+The v6.2.2 suite contains 165 automated tests. Basic Zakarpattia display was previously shown on an iPhone. Physical-device layout, background updates, notifications, calendar sync, code updates, and behavior across all sources require separate checks. Prioritize those checks and reproducible fixes before publishing the next release.

@@ -1,14 +1,12 @@
-# Інструкції для розробників та ШІ
+# Contributor instructions
 
-Перед змінами прочитайте `README.md`, `PROJECT-HANDOFF.md`, `CHANGELOG.md` і `DEVICE-CHECKLIST.md`. Код у поточній гілці — джерело істини, а не старі повідомлення чату. Інтерфейс українською; віджет без реклами, обов’язкових платежів, аналітики та секретних ключів.
+Read README.md, PROJECT-HANDOFF.md, CHANGELOG.md, and DEVICE-CHECKLIST.md before making changes. Use the current branch as the source of truth. Keep the widget UI in Ukrainian, free of ads, paywalls, analytics, and secret keys.
 
-- `Svitlo.js` — автономний скрипт Scriptable. Не додавайте npm-залежності до коду, який виконується на iPhone. Чисті функції перед `// END_CORE` доступні тестам Node.js; середовище Scriptable після цієї межі емулюється.
-- Перед змінами запустіть `node --test test.mjs`, після змін повторіть запуск і додайте регресійний тест для кожної виправленої помилки. Не зменшуйте набір тестів заради зеленої перевірки. Не стверджуйте, що фізичні пристрої або мережа перевірені, якщо цього не було.
-- Джерела: віддавайте перевагу офіційним структурованим даним; перевіряйте дату, повноту, чергу, статус, умови використання і ліцензії. Не вгадуйте відсутні інтервали. Не обходьте контроль доступу. Збережіть атрибуцію.
-- Графік плановий, не датчик електропостачання. Невідомі та можливі вимкнення не дорівнюють гарантованій наявності світла. Час — Europe/Kyiv. Враховуйте опівніч, зміну графіка, аварійний режим, застарілі/неповні дані.
-- Зберігайте компактність інтерфейсу, підтримку монохромного тонування (різна форма/висота незалежно від кольору), профілі й макети екрана блокування. Не додавайте функції, не пов’язані зі світлом.
-- Кеш джерел незалежний; інтервал за замовчуванням 20 хв; ліміт витратних даних 5 МБ; історія до 40 записів за 7 днів. Не видаляйте сторонні дані, події календаря чи сповіщення. Зберігайте міграцію і підтвердження небезпечних дій.
-- GitHub-оновлення: лише з довіреного налаштованого репозиторію, підтвердження користувача, резервна копія, не виконувати завантажений текст під час інсталяції. Не називайте перевірку формату криптографічним підписом. Не публікуйте токени чи приватні дані.
-- Повідомлення про помилку: лише за явним вибором користувача; не надсилайте діагностику автоматично. Підтримка автора добровільна, тільки в меню; не вбудовуйте чужі платіжні реквізити.
-- Не змінюйте `PROJECT_REPO` або `SUPPORT_URL` без підтверджених адрес власника. Не використовуйте вигадані адреси у релізі.
-- Для релізу узгодьте VERSION, перший коментар, README, CHANGELOG, тести і тег. Прикріпіть `Svitlo.js` до GitHub Release. Оновіть документацію та опишіть неперевірені сценарії. Не переписуйте весь код без конкретної технічної причини.
+- Keep `Svitlo.js` self-contained and free of npm dependencies. Node.js tests access pure functions before `// END_CORE` and mock Scriptable APIs after it.
+- Run `node --test test.mjs` before and after changes. Add a regression test for each bug fix. Keep existing coverage and distinguish automated, live network, and physical device checks.
+- Prefer official structured data. Verify dates, completeness, groups, status, usage terms, and licenses. Preserve attribution and respect access controls. Treat unknown or possible outage intervals as uncertain.
+- Use Europe/Kyiv. Account for midnight, changing schedules, emergency mode, and stale or incomplete data. Keep the UI compact and readable under monochrome tint. Preserve profiles and Lock Screen formats.
+- Keep source caches independent. The default refresh interval is 20 minutes, the disposable-data budget is 5 MB, and history keeps up to 40 entries for seven days. Preserve migration and confirmations for destructive actions. Protect unrelated files, calendar events, and notifications.
+- Fetch updates from the configured trusted repository. Require confirmation, keep a backup, and avoid executing downloaded code during installation. Describe format validation accurately. Keep tokens and private data out of the repository.
+- Open issue reports only at the user's request and share diagnostics only with consent. Keep in-app support voluntary and confined to the menu. Use owner-confirmed URLs for `PROJECT_REPO` and `SUPPORT_URL`.
+- For releases, align the version constant, header comment, README, changelog, tests, and tag. Attach `Svitlo.scriptable`, `Svitlo.txt`, and `Svitlo.js` to the release and document unverified scenarios. Keep code changes focused.
