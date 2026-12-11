@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.3.0
+
+- Rebuilt schedule processing, source adapters, file storage, and native Scriptable layouts with the existing cache and settings formats.
+- Added a time scale to the rectangular Lock Screen widget. Improved ring labels on the Home Screen, the time marker, and the bar legend.
+- Recover valid backups after corrupted settings or cached schedules. Keep unrelated calendar entries when reconciling planned outages.
+- The Chernivtsi integration remains experimental. The rewritten layouts, calendar, and updater still need physical-device checks.
+
 ## 6.2.5
 
 - Show “До кінця дня” (“Until the end of the day”) when the schedule confirms power through midnight.
