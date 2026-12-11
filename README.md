@@ -15,6 +15,8 @@ A free Scriptable widget for scheduled power outages in Ukraine. Available in Uk
 
 iPhone screenshots from the chart preview used for v6.3.0. The example shows a past schedule.
 
+In **Оформлення → Графік → За розміром віджета**, the small and large Home Screen widgets use a 24-hour ring. The medium widget uses bars.
+
 ## Install
 
 1. Install [Scriptable](https://apps.apple.com/ua/app/scriptable/id1405459188) and open it once.
@@ -26,7 +28,7 @@ If import is unavailable, copy the contents of [Svitlo.txt](https://github.com/P
 
 ## Coverage
 
-Svitlo displays published schedules for supported utilities. During emergency outages, actual conditions can differ from the schedule. Check your utility for the latest information. The Chernivtsi integration is experimental and returned HTTP 403 during a live source check.
+Svitlo displays published schedules for supported utilities. During emergency outages, actual conditions can differ from the schedule. Check your utility for the latest information. The setup menu lists 19 regions with a configured source. Chernivtsi is currently outside the app’s coverage.
 
 See [sources and attribution](README.uk.md#дані-та-покриття), [changelog](CHANGELOG.md), and the [MIT license](LICENSE).
 
