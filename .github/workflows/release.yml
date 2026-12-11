@@ -35,22 +35,23 @@ jobs:
       - run: node --test test.mjs
       - name: Assemble release files
         id: package
+        env:
+          CHANNEL: ${{ inputs.channel }}
         run: |
-          version=$(node .github/scripts/package-release.mjs "$RUNNER_TEMP/svitlo-release")
-          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+          tag=$(node .github/scripts/package-release.mjs "$RUNNER_TEMP/svitlo-release" "$CHANNEL")
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
       - name: Publish to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.package.outputs.version }}
+          TAG: ${{ steps.package.outputs.tag }}
           CHANNEL: ${{ inputs.channel }}
         run: |
-          tag="v$VERSION"
           flags=(--latest)
           if [[ "$CHANNEL" == candidate ]]; then
-            tag="$tag-rc.1"
             flags=(--prerelease --latest=false)
           fi
           assets="$RUNNER_TEMP/svitlo-release"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Світло $tag" --notes-file "$assets/release-notes.md" "${flags[@]}" \
-            "$assets/Svitlo.scriptable" "$assets/Svitlo.txt" "$assets/Svitlo.js"
+          name="Svitlo-$TAG"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Світло $TAG" --notes-file "$assets/release-notes.md" "${flags[@]}" \
+            "$assets/$name.scriptable" "$assets/$name.txt" "$assets/$name.js" "$assets/Svitlo.js"
