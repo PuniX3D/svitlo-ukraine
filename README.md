@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" width="112" height="112" alt="Логотип Світла"></p>
+
 # Світло
 
 **Scriptable для iPhone та iPad · [MIT](LICENSE) · [Стабільний випуск v6.2.2](../../releases/tag/v6.2.2)**
