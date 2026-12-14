@@ -17,7 +17,7 @@ if (!entry) throw Error('No changelog entry for ' + version);
 const notes = entry.slice(entry.indexOf('\n') + 1).trim();
 if (!notes) throw Error('The changelog entry is empty');
 
-const tag = 'v' + version + (channel === 'candidate' ? '-rc.19' : '');
+const tag = 'v' + version + (channel === 'candidate' ? '-rc.4' : '');
 const name = 'Svitlo-' + tag;
 const build = channel === 'candidate'
     ? source.replace('// Світло ' + version + ' ', '// Світло ' + tag.slice(1) + ' ')
