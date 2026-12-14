@@ -1,6 +1,6 @@
-// Світло 6.3.2 — незалежний віджет планових вимкнень.
+// Світло 6.4.0 — незалежний віджет планових вимкнень.
 // Scriptable; без аналітики та секретних ключів.
-const VERSION = '6.3.2';
+const VERSION = '6.4.0';
 const PROJECT_REPO = 'PuniX3D/svitlo-ukraine'; // офіційний репозиторій проєкту
 const SUPPORT_URL = ''; // добровільна підтримка: HTTPS-посилання власника проєкту
 const REFRESH = [15, 20, 30, 60];
@@ -9,7 +9,7 @@ const PARTS = { date: 'Дата й регіон', countdown: 'Зворотний
 const PRESETS = { system: 'Системна', ocean: 'Океан', forest: 'Ліс', violet: 'Фіолетова', contrast: 'Високий контраст', mono: 'Монохромна' };
 const STYLES = { auto: 'За розміром віджета', columns: 'Стовпчики', ring: 'Коло (24 години)', none: 'Без графіка' };
 const PALETTES = {
-    system: { light: ['F2F2F7', '1C1C1E', '636366', '167D36', 'BD2430', '946000', '707078'], dark: ['1C1C1E', 'F5F5F7', 'B0B0B5', '30D158', 'FF6961', 'FFD60A', 'A1A1AA'] },
+    system: { light: ['F6F7FA', '14151A', '5E626D', '087752', 'C32C41', '946000', '707078'], dark: ['15181F', 'F8F9FC', 'ADB4C2', '46DBA1', 'FF737D', 'FFD60A', 'A1A1AA'] },
     ocean: { light: ['EAF3FC', '102840', '4D647A', '087E8B', 'BA382E', '946000', '66768A'], dark: ['102030', 'F2F7FF', 'B1C7DB', '66E0DD', 'FF8C80', 'FFD166', '9BAABB'] },
     forest: { light: ['EDF4EC', '193629', '4F6655', '217A40', 'BA392A', '946000', '69776D'], dark: ['14251E', 'F0F8F0', 'B7CDBA', '9DE7A4', 'FFA38E', 'FFD166', '9BAD9D'] },
     violet: { light: ['F4EFFB', '302044', '6A567C', '087B72', 'B83270', '946000', '766A87'], dark: ['251C35', 'F8F1FF', 'CEBFDE', '76E2D1', 'FF93C2', 'FFD166', 'B0A3C0'] },
@@ -1156,6 +1156,15 @@ const stateLabels = {
     '?': 'Немає певних даних'
 };
 
+// Suppress the skipped local hour on either day's chart.
+function chartDay(schedule, day) {
+    if (!schedule?.grid) return schedule;
+    const shift = dayShift(day);
+    return shift?.delta < 0 ? {...schedule,
+        grid:schedule.grid.slice(0,shift.from) + '?'.repeat(-shift.delta) + schedule.grid.slice(shift.to)
+    } : schedule;
+}
+
 function describeSchedule(profile, result, timestamp) {
     const local = clock(timestamp);
     const { day, minute } = local;
@@ -1166,11 +1175,13 @@ function describeSchedule(profile, result, timestamp) {
     const followingStatus = rowHealth(result.snap, tomorrow, timestamp, result.issue);
     const freshTomorrow = followingStatus.stale || followingStatus.cache ? null : tomorrow;
     const current = analysis(today, freshTomorrow, minute, day);
-    // Keep the 24-hour axis, but never draw an outage in a skipped local hour.
-    const shift = dayShift(day);
-    const displayToday = current && shift?.delta < 0 ? {
-        ...today, grid: today.grid.slice(0, shift.from) + '?'.repeat(-shift.delta) + today.grid.slice(shift.to)
-    } : today;
+    const displayToday = chartDay(today,day);
+    const nextPlan = analysis(freshTomorrow,null,0,followingDay);
+    // Never move the current-time marker onto a different date.
+    const forecast = nextPlan && !nextPlan.unknown ? {
+        today:chartDay(freshTomorrow,followingDay), minute:null,
+        title:'Завтра · '+dateLabel(followingDay)
+    } : null;
     const isEmergency = emergency(result.snap?.warning) || today?.status === 'emergency';
     let warning = null;
     if (isEmergency) warning = status.cache || status.stale ? 'Аварійні · дані потребують перевірки' : 'Аварійні вимкнення';
@@ -1194,6 +1205,7 @@ function describeSchedule(profile, result, timestamp) {
     return {
         profile, day, minute, timestamp, fetchIssue: !!result.issue, fetchedAt: result.snap?.fetchedAt, today: displayToday, tomorrow, followingStatus, current, status, warning, partial, isEmergency,
         nextChange, changeAt, remaining, untilEnd, tomorrowChange, hour, verb, unsupported: !!result.unsupported,
+        nextPlan, forecast, previewTomorrow:!!(forecast && untilEnd && !warning && !isEmergency),
         target: untilEnd ? 'До кінця дня' : hour
     };
 }
@@ -1210,7 +1222,10 @@ function widgetPalette(look, accessory) {
     const states = ['0', '1', '2', '?'];
     const ink = Object.fromEntries(states.map((state, index) =>
         [state, mono ? label : new Color(look.custom[state] || colors[index + 3])]));
-    return { bg, light: !dark, text: label, muted: subtle, ink, tint: mono ? label : null };
+    // Tinted backgrounds can flatten every hue to white. Preserve the contrast
+    // between supplied and disconnected periods in the alpha channel too.
+    const supplied = new Color(mono ? colors[1] : look.custom['0'] || colors[3], mono ? .50 : .72);
+    return { bg, light: !dark, text: label, muted: subtle, ink, supplied, tint: mono ? label : null };
 }
 
 function text(parent, value, size, color, bold = false, lines = 1) {
@@ -1261,6 +1276,7 @@ function centeredChart(parent, canvas, tint) {
 function formatChart(palette, look) {
     const heights = look.contrast ? { '0': 9, '1': 18, '2': 12, '?': 3 } : { '0': 11, '1': 16, '2': 13, '?': 4 };
     const mark = look.visible.marker;
+    const markerInk = palette.light ? new Color('767676') : palette.text;
 
     function bars(model, width, withAxis = false) {
         const plotHeight = withAxis ? 22 : 27;
@@ -1276,8 +1292,8 @@ function formatChart(palette, look) {
         }
         if (mark && Number.isFinite(model.minute)) {
             const x = Math.max(3, Math.min(width - 3, model.minute * scale));
-            paintShape(canvas, [new Point(x - 3, 0), new Point(x + 3, 0), new Point(x, 5)], palette.text);
-            paintRect(canvas, x - .7, 5, 1.4, baseline - 5, palette.text);
+            paintShape(canvas, [new Point(x - 3, 0), new Point(x + 3, 0), new Point(x, 5)], markerInk);
+            paintRect(canvas, x - .7, 5, 1.4, baseline - 5, markerInk);
         }
         if (withAxis) {
             canvas.setTextAlignedCenter();
@@ -1293,7 +1309,7 @@ function formatChart(palette, look) {
 
     function ring(model, size, center = null, showHours = true) {
         const canvas = chartCanvas(size, size);
-        const midpoint = size / 2, radius = size * (showHours ? .34 : .45);
+        const midpoint = size / 2, radius = size * (showHours ? .32 : .45);
         const position = (cosine, sine, distance) => new Point(midpoint + sine * distance, midpoint - cosine * distance);
         const polar = (r, angle) => position(Math.cos(angle), Math.sin(angle), r);
         const radiansPerMinute = 2 * Math.PI / DAY;
@@ -1301,7 +1317,7 @@ function formatChart(palette, look) {
             const inset = Math.min(.006, (end - start) * radiansPerMinute / 4);
             const first = start * radiansPerMinute + inset;
             const last = end * radiansPerMinute - inset;
-            const innerRadius = radius - heights[state] / 18 * size * (showHours ? .15 : .115);
+            const innerRadius = radius - heights[state] / 18 * size * (showHours ? .135 : .115);
             const vertices = new Array(10);
             for (let i = 0; i < 5; i++) {
                 const angle = first + (last - first) * i / 4;
@@ -1309,26 +1325,18 @@ function formatChart(palette, look) {
                 vertices[i] = position(cosine, sine, radius);
                 vertices[9 - i] = position(cosine, sine, innerRadius);
             }
-            paintShape(canvas, vertices, palette.ink[state]);
+            paintShape(canvas, vertices, showHours && state==='0' ? palette.supplied : palette.ink[state]);
         }
         if (mark && Number.isFinite(model.minute)) {
-            const angle = model.minute * radiansPerMinute, outer = radius + size * .045;
-            paintShape(canvas, [polar(outer, angle - .065), polar(outer, angle + .065), polar(radius - size * .06, angle)], palette.light ? new Color('777777') : palette.text);
-        }
-        canvas.setTextAlignedCenter();
-        // A light app theme can still be displayed on dark tinted wallpaper.
-        function dialLabel(label, rect) {
-            if (palette.light) {
-                canvas.setTextColor(palette.text);
-                const edge = Math.min(1.2, size * .009);
-                for (const [dx, dy] of [[-edge,0],[edge,0],[0,-edge],[0,edge]]) {
-                    canvas.drawTextInRect(label, new Rect(rect.x + dx, rect.y + dy, rect.width, rect.height));
-                }
-            }
-            canvas.setTextColor(showHours ? Color.white() : palette.text);
-            canvas.drawTextInRect(label, rect);
+            const angle = model.minute * radiansPerMinute;
+            // Leave a transparent gap, even if iOS tints the pointer and ring alike.
+            const outer = size * (showHours ? .365 : .495);
+            const tip = radius + size * .011;
+            paintShape(canvas, [polar(outer, angle - .061), polar(outer, angle + .061), polar(tip, angle)], markerInk);
         }
         if (center && !showHours) {
+            canvas.setTextAlignedCenter();
+            canvas.setTextColor(palette.text);
             // DrawContext wraps text inside its rectangle. Center on the full canvas
             // so a wide time such as 22:00 never wraps at the last digit.
             const isTime = /^\d{2}:\d{2}$/.test(center[0]);
@@ -1338,28 +1346,55 @@ function formatChart(palette, look) {
             const top = (.99 - (firstSize + secondSize) * 1.22 - gap) / 2;
             const drawLine = (value, fontSize, y) => {
                 canvas.setFont(Font.semiboldSystemFont(size * fontSize));
-                dialLabel(value, new Rect(0, size * y, size, size * fontSize * 1.26));
+                canvas.drawTextInRect(value, new Rect(0, size * y, size, size * fontSize * 1.26));
             };
             drawLine(center[0], firstSize, top);
             drawLine(center[1], secondSize, top + firstSize * 1.22 + gap);
-        } else if (center) {
-            canvas.setFont(Font.semiboldSystemFont(Math.min(30, size * (center[0].length > 6 ? .078 : .112))));
-            dialLabel(center[0], new Rect(size * .24, size * .36, size * .52, size * .15));
-            const captionSize = Math.min(19, size * .08, size * .59 / Math.max(1, center[1].length));
-            canvas.setFont(Font.semiboldSystemFont(captionSize));
-            dialLabel(center[1], new Rect(size * .25, size * .51, size * .50, size * .12));
-        } else {
-            canvas.setFont(Font.semiboldSystemFont(size * .11));
-            dialLabel('24 год', new Rect(size * .26, size * .43, size * .48, size * .18));
-        }
-        if (showHours) {
-            const fontSize = Math.min(16, size * .108);
-            canvas.setFont(Font.semiboldSystemFont(fontSize));
-            const offset = fontSize * .60 / size;
-            const positions = [[.42, .08-offset], [.84, .50-offset], [.42, .92-offset], [0, .50-offset]];
-            positions.forEach(([x, y], index) => dialLabel(axisHours[index], new Rect(size * x, size * y, size * .16, size * .14)));
         }
         return canvas;
+    }
+
+    // Home Screen labels use the same native text rendering as the headline.
+    // Only the segments and the marker are rasterized, even on tinted widgets.
+    function homeRing(parent, model, side, total = null) {
+        const dial = parent.addStack();
+        dial.size = new Size(side,side);
+        dial.layoutVertically();
+        dial.spacing = 0;
+        dial.backgroundImage = ring(model,side).getImage();
+        const axis = Math.min(16,side*.090);
+        function label(parent,value,width,height,font) {
+            const row = parent.addStack();
+            row.size = new Size(width,height);
+            row.spacing = 0;
+            row.centerAlignContent();
+            row.addSpacer();
+            text(row,value,font,palette.text,true).centerAlignText();
+            row.addSpacer();
+        }
+        const edge = side*.14;
+        label(dial,'00',side,edge,axis);
+        const middle = dial.addStack();
+        middle.size = new Size(side,side-2*edge);
+        middle.centerAlignContent();
+        // Scriptable reserves space for both springs in a nested row, which
+        // clipped the side digits on smaller dials. Give them intrinsic width.
+        middle.spacing = 0;
+        middle.setPadding(0,side*.012,0,side*.012);
+        text(middle,'18',axis,palette.text,true).centerAlignText();
+        middle.addSpacer();
+        if (total) {
+            const content = middle.addStack();
+            content.layoutVertically();
+            content.spacing = 0;
+            const font = Math.min(30,side*.106,side*.53/total.length);
+            const caption = Math.min(17,side*.062);
+            label(content,total,side*.48,font*1.3,font);
+            label(content,'вимкнень',side*.48,caption*1.3,caption);
+            middle.addSpacer();
+        }
+        text(middle,'06',axis,palette.text,true).centerAlignText();
+        label(dial,'12',side,edge,axis);
     }
 
     function legend(parent, states, compact = false) {
@@ -1377,7 +1412,14 @@ function formatChart(palette, look) {
         }
     }
 
-    return { bars, ring, legend };
+    return { bars, ring, homeRing, legend };
+}
+
+// Only show an end time when the following boundary is certain.
+function tomorrowRange(view) {
+    if (!view.forecast || !view.untilEnd || !view.tomorrowChange) return null;
+    const span = view.nextPlan.off.find(([start]) => start === view.nextChange - DAY);
+    return span && (span[1] === DAY || view.forecast.today.grid[span[1]] === '0') ? range(span) : view.hour;
 }
 
 function renderAccessory(widget, view, charts, colors, family, fixed) {
@@ -1398,16 +1440,22 @@ function renderAccessory(widget, view, charts, colors, family, fixed) {
         text(widget, headline, 12, colors.text);
         return;
     }
+    const preview = view.previewTomorrow;
+    const graph = preview ? view.forecast : view;
+    const nextTime = preview && tomorrowRange(view);
+    if (preview) headline = nextTime ? 'Вимк. зав. '+nextTime :
+        view.nextPlan.possible ? 'Завтра можливі вимк.' : 'Завтра без вимкнень';
     if (family === 'accessoryCircular') {
         const short = view.unsupported ? NO_SOURCE : isEmergency ? 'Аварійні' : !current ? 'Немає даних' : warning
             ? status.cache ? 'Кеш' : status.stale ? 'Застаріло' : current?.unknown ? 'Невідомо' : warning
             : { restore: 'Світло', outage: 'Вимк.' }[current?.action] || { '0': 'Є за граф.', '1': 'Вимк.', '2': 'Можливо' }[current?.state] || 'Невідомо';
         if (current && !isEmergency) {
-            const center = !warning && untilEnd ? ['До кінця', 'дня']
+            const center = preview ? nextTime ? [hour,'Вимк. зав.'] : ['Завтра',view.nextPlan.possible ? 'Можл. вимк.' : 'Без вимк.']
+                : !warning && untilEnd ? ['До кінця', 'дня']
                 : (!warning || view.partial) && current.state === '2' ? ['Можливе', 'вимк.']
                 : !warning && current.state === '1' && nextChange === null ? ['Триває', 'вимк.']
                 : [warning ? '—' : target, tomorrowChange && !warning ? 'Світло зав.' : short];
-            centeredChart(widget, charts.ring(view, 58, center, false));
+            centeredChart(widget, charts.ring(graph, 58, center, false));
         } else {
             text(widget, 'Світло', 10, colors.text, true);
             text(widget, short, 10, colors.text, true, 2);
@@ -1415,24 +1463,26 @@ function renderAccessory(widget, view, charts, colors, family, fixed) {
         return;
     }
 
-    const header = widget.addStack();
-    header.centerAlignContent();
-    header.addSpacer();
-    const interval = headline.startsWith('Вимк. ') && headline.includes('–');
-    const headlineSize = interval ? 18 : headline.length > 18 ? 11 : 13;
-    const heading = text(header, headline, headlineSize, colors.text, true, 1);
-    if (interval) heading.centerAlignText();
-    if (fixed && headline.length <= 18 && !headline.includes('–')) {
+    const interval = headline.includes('–');
+    const headlineSize = interval ? (preview ? 15 : 18) : headline.length > 18 ? 11 : 13;
+    if (!preview && fixed && headline.length <= 18 && !interval) {
+        const header = widget.addStack();
+        header.centerAlignContent();
+        header.addSpacer();
+        text(header,headline,headlineSize,colors.text,true);
         header.addSpacer(4);
-        text(header, view.profile.group, 9, colors.muted, true);
+        text(header,view.profile.group,9,colors.muted,true);
+        header.addSpacer();
+    } else {
+        // Use the full widget width so a scaled interval remains centered.
+        text(widget,headline,headlineSize,colors.text,true).centerAlignText();
     }
-    header.addSpacer();
     if (current && !isEmergency) {
         const screen = Device.screenSize();
         const width = Math.min(142, Math.floor(Math.min(screen.width, screen.height) * .365));
         widget.spacing = 0;
         widget.addSpacer(6);
-        centeredChart(widget, charts.bars(view, width, true));
+        centeredChart(widget, charts.bars(graph, width, true));
     }
 }
 
@@ -1473,15 +1523,15 @@ function tomorrowSummary(view, summary) {
     if (tomorrow.status === 'emergency') return 'аварійні вимкнення';
     if (tomorrow.status === 'waiting') return 'графіка ще немає';
     if (!summary) return 'графік недоступний';
-    if (summary.unknown && !summary.total) return 'неповний графік';
+    if (summary.unknown) return 'неповний графік';
     const parts = [];
-    if (summary.total) parts.push('вимкнення · ' + (summary.unknown ? '≥ ' : '') + dur(summary.total));
+    if (summary.total) parts.push('вимкнення · ' + dur(summary.total));
     if (summary.possible) parts.push('можливі вимкнення · ' + dur(summary.possible));
     return parts.join(', ') || 'вимкнень не заплановано';
 }
 
 function countdown(parent, view, compact, size, color) {
-    const prefix = compact ? 'Через' : view.verb + (view.tomorrowChange ? ' завтра' : '') + ' ·';
+    const prefix = compact || (typeof parent.addDate === 'function' && !view.warning) ? 'Через' : view.verb + (view.tomorrowChange ? ' завтра' : '') + ' ·';
     if (typeof parent.addDate === 'function' && !view.warning) {
         const line = parent.addStack();
         line.centerAlignContent();
@@ -1497,9 +1547,9 @@ function countdown(parent, view, compact, size, color) {
 }
 
 // Keep the first pending interval in view even after a busy morning.
-function homeLayout(view, options, tall, stacked, dual) {
+function homeLayout(view, options, tall, stacked, dual, featured) {
     const { current, minute, warning } = view;
-    const off = current.off;
+    const off = featured ? current.off.filter(([start]) => start > featured[0]) : current.off;
     const pressure = Number(!!warning) + Number(!!current.possible || current.unknown);
     const limit = stacked && !tall ? Math.max(1, 3 - pressure - Number(!!dual)) : 5;
     const upcoming = off.findIndex(([,end]) => end > minute);
@@ -1510,244 +1560,228 @@ function homeLayout(view, options, tall, stacked, dual) {
         (options.legend && (current.possible || current.unknown) ? 18 : 0);
     const screen = Device.screenSize();
     const width = Math.min(screen.width, screen.height);
-    const budget = (tall ? 326 : 187) - rows.length * 12 - extra - (more ? 14 : 0);
+    const budget = (tall ? 326 : 174) - rows.length * 12 - extra - (more ? 14 : 0);
     const size = Math.min(budget, width - 80, Math.floor(width * (tall ? .80 : .52)));
     // Reserve room for both headings, dividers and the two-column row on narrow phones.
     const available = Math.max(86, size - (width < 365 && !tall ? 22 : 0));
-    const primary = dual ? Math.min(Math.max(86, available - 14), Math.floor(width * .43)) : available;
-    const secondary = Math.min(Math.max(64, Math.floor(primary * .61)), Math.floor(width * .25));
+    const forecastExtra = dual && view.nextPlan?.possible ? 16 : 0;
+    const primary = dual ? Math.min(Math.max(86, available - 14 - forecastExtra), Math.floor(width * .40)) : available;
+    const secondary = Math.min(Math.max(74, Math.floor(primary * .78)), Math.floor(width * .29));
     return {rows, more, primary, secondary};
 }
 
+// One event owns the headline. Keep the daily total and subsequent slots separate.
+function eventCard(view, small) {
+    const {current, untilEnd, tomorrowChange, nextChange, hour, today} = view;
+    if (untilEnd) return {label:'За графіком є світло', value:'До кінця дня', state:'0'};
+    if (current.action === 'restore') return {
+        label:tomorrowChange ? 'Відновлення завтра о' : 'Відновлення о', value:hour, state:'1'
+    };
+    if (current.action === 'outage') {
+        const span = current.off.find(([a,b]) => a === nextChange && (b === DAY || today.grid[b] === '0'));
+        const name = small ? 'Вимк.' : 'Вимкнення';
+        return {label:span ? small ? name : 'Наступне вимкнення' : name + ' о',
+            value:span ? range(span) : hour, span, state:'0'};
+    }
+    return {label:stateLabels[current.state], state:current.state,
+        note:current.state === '1' ? 'Час відновлення невідомий' : null};
+}
+
+function brandRow(widget, view, colors, small, boost, refresh, subtitle) {
+    const row = widget.addStack();
+    row.centerAlignContent();
+    if (view.current && !view.isEmergency) {
+        const bolt = chartCanvas(12,16);
+        paintShape(bolt, [[7,0],[1,9],[5,9],[4,16],[11,6],[7,6],[9,0]].map(([x,y])=>new Point(x,y)),
+            colors.tint || new Color(colors.light ? 'BD6700' : 'FFD05A'));
+        chartImage(row,bolt,colors.tint);
+        row.addSpacer(4);
+    }
+    text(row,'Світло',small ? 13 : 15+boost,colors.text,true);
+    row.addSpacer();
+    if (subtitle) {
+        text(row,subtitle,10,colors.muted);
+        row.addSpacer();
+    }
+    const badge = row.addStack();
+    badge.backgroundColor = new Color(colors.light ? '000000' : 'FFFFFF', .085);
+    badge.cornerRadius = 10;
+    badge.setPadding(2,7,2,7);
+    text(badge,view.profile.group,small ? 11 : 12+boost,colors.text,true);
+    if (refresh) {
+        row.addSpacer(9);
+        const button = row.addStack();
+        button.url = refresh;
+        text(button,'↻',15+boost,colors.muted,true);
+    }
+}
+
 function renderHome(widget, view, charts, colors, look, family, fixed) {
-    const { profile, day, current, warning, isEmergency, target, nextChange, untilEnd, tomorrowChange, hour, verb } = view;
-    const compact = family === 'small', wide = family.startsWith('extraLarge'), large = wide || family === 'large';
-    const options = look.visible;
-    const wideChart = wide && Device.isPad?.();
-    const usable = !!current && !isEmergency;
-    const style = look.style === 'auto' ? (compact || large ? 'ring' : 'columns') : look.style;
-    const tomorrowDay = plus(day, 1);
-    const tomorrowPlan = (large || style !== 'none' && view.minute >= 18 * 60 && untilEnd) && !view.followingStatus.cache && !view.followingStatus.stale && !isEmergency &&
-        (large || !warning) &&
-        analysis(view.tomorrow, null, 0, tomorrowDay);
-    const showTomorrow = large && style !== 'none' && tomorrowPlan;
-    const eveningPreview = !large && style !== 'none' && view.minute >= 18 * 60 && untilEnd && tomorrowPlan;
-    const preview = showTomorrow || eveningPreview ? {today: view.tomorrow, minute: null} : null;
-    const tomorrowHeading = 'Завтра · ' + dateLabel(tomorrowDay);
-    const chartSummary = eveningPreview ? tomorrowPlan : current;
-    const chartModel = eveningPreview ? preview : view;
-    const ring = style === 'ring';
-    const dialTint = colors.light ? null : colors.tint;
-    const tall = family === 'extraLargePortrait' || family === 'extraLarge' && !wideChart;
-    const stackedRing = ring && (family === 'large' || tall);
-    const split = ring && !compact && !stackedRing && usable;
-    const centered = family === 'medium' && usable;
-    const pinRefresh = centered && options.refresh;
-    const tickRefresh = pinRefresh && style === 'columns';
-    const refreshHeight = 14;
-    if (stackedRing || compact && ring) widget.spacing = 1;
-    if (compact && ring) widget.setPadding(7, 9, 7, 9);
-    if (centered) {
-        widget.spacing = tickRefresh ? 1 : 0;
-        widget.setPadding(6, 11, 6, 11);
-    }
-    if (pinRefresh && !tickRefresh) widget.addSpacer(refreshHeight);
-    if (usable && (centered || compact || large)) widget.addSpacer();
-    const row = split ? widget.addStack() : null;
-    const content = split ? row.addStack() : widget;
-    if (split) {
-        row.centerAlignContent();
-        content.layoutVertically();
-        content.spacing = 2;
-    }
-    const boost = large ? (tall ? 3 : 2) : 0;
-    const header = content.addStack();
-    text(header, 'Світло', compact ? 13 : 15 + boost, colors.text, true);
-    header.addSpacer();
-    text(header, 'Черга ' + profile.group, compact ? 11 : 13 + boost, colors.text, true);
-    const showLegend = usable && (style === 'columns' || stackedRing) && options.legend && !compact;
-    if (options.date || showLegend) {
-        const metadata = content.addStack();
-        metadata.centerAlignContent();
-        if (options.date) text(metadata, op(profile.id).region + ' · ' + dateLabel(day), large ? 10 : 9, colors.muted);
-        if (showLegend) {
-            metadata.addSpacer();
-            charts.legend(metadata, ['0', '1']);
+    const {profile,day,current,warning,isEmergency,tomorrow} = view;
+    const small = family === 'small', medium = family === 'medium';
+    const large = !small && !medium;
+    const tablet = family === 'extraLarge' && Device.isPad?.();
+    const tall = family.startsWith('extraLarge') && !tablet;
+    const boost = tall ? 3 : large ? 2 : 0;
+    const style = look.style === 'auto' ? medium ? 'columns' : 'ring' : look.style;
+    const ring = style === 'ring', bars = style === 'columns';
+    const opts = look.visible;
+    const screen = Device.screenSize(), width = Math.min(screen.width,screen.height);
+    const refresh = !small && opts.refresh ? widgetURL(profile,'refresh',fixed) : null;
+    const {forecast, nextPlan:plan} = view;
+    const dual = large && style !== 'none' && !!forecast;
+    const preview = !large && style !== 'none' && view.previewTomorrow;
+    const model = preview ? forecast : view, summary = preview ? plan : current;
+    const crowded = !large && (warning || summary?.possible || summary?.unknown || (medium && colors.tint));
+    const size = small ? 9 : 11+boost;
+    const pad = small ? 10 : large ? 16 : 12;
+    const inset = crowded ? 4 : small ? 7 : 9;
+    widget.setPadding(inset,pad,inset,pad);
+    widget.spacing = crowded ? 0 : 1;
+    widget.addSpacer();
+    const subtitle = opts.date ? op(profile.id).region + (dual || preview ? '' : ' · ' + dateLabel(day)) : null;
+    brandRow(widget,view,colors,small,boost,medium && bars ? null : refresh,medium && subtitle);
+    if (!medium && subtitle) text(widget,subtitle,size-(small ? 0 : 1),colors.muted);
+    if (warning) {
+        const stamp = view.status.cache && !view.today?.cached && Number.isFinite(view.fetchedAt) &&
+            view.fetchedAt <= view.timestamp ? clock(view.fetchedAt) : null;
+        const alert = widget.addStack();
+        text(alert,warning,small ? 10 : 11,colors.muted,true,2);
+        if (stamp && !small) {
+            alert.addSpacer();
+            text(alert,'Отримано '+(stamp.day===day?'':dateLabel(stamp.day)+' ')+hh(stamp.minute),10,colors.muted);
         }
     }
-    if (warning && (usable || isEmergency)) {
-        const saved = view.status.cache && !view.today?.cached && Number.isFinite(view.fetchedAt) && view.fetchedAt <= view.timestamp
-            ? clock(view.fetchedAt) : null;
-        const stamp = saved ? (saved.day === day ? '' : dateLabel(saved.day) + ' ') + hh(saved.minute) : '';
-        text(content, warning, 9, colors.muted, true, 2);
-        if (stamp) text(content, 'Отримано ' + stamp, 9, colors.muted);
-    }
-    if (!usable) {
-        widget.addSpacer();
-        text(widget, isEmergency ? 'Плановий графік може не діяти' : warning || 'Графік недоступний', 15, colors.text, true, 3);
+    if (!current || isEmergency) {
+        if (isEmergency) text(widget,'Плановий графік може не діяти',small?13:17,colors.text,true,2);
         widget.addSpacer();
         return;
     }
-
-    const action = { outage: 'Вимкнення', restore: 'Відновлення' }[current.action];
-    const showTimeLabel = !stackedRing && !untilEnd && action && nextChange !== null;
-    const nextOutage = showTimeLabel && current.action === 'outage' && !tomorrowChange
-        ? current.off.find(([start, end]) => start === nextChange && (end === DAY || view.today.grid[end] === '0'))
-        : null;
-    const outageLabel = compact ? 'Вимк.' : 'Вимкнення';
-    const timeLabel = nextOutage ? (compact ? outageLabel : 'Наступне вимкнення') : (current.action === 'outage' ? outageLabel : action) + (tomorrowChange ? ' завтра о' : ' о');
-    // Keep the interval outside the narrow column beside the small dial.
-    const fullWidth = compact && ring;
-    if (fullWidth) {
-        text(content, showTimeLabel ? timeLabel : stateLabels[current.state], 10, colors.text, true);
-        if (nextOutage || untilEnd || nextChange !== null)
-            text(content, nextOutage ? range(nextOutage) : target, 17, colors.text, true);
+    const tomorrowTitle = forecast?.title;
+    const nextTime = tomorrowRange(view);
+    const card = preview ? {
+        label:nextTime ? (small?'Вимк.':'Вимкнення')+' завтра · '+dateLabel(plus(day,1)) : tomorrowTitle,
+        value:nextTime || (plan.possible ? 'Можливі вимк.' : 'Без вимкнень'),
+        state:nextTime ? '1' : plan.possible ? '2' : '0'
+    } : eventCard(view,small);
+    const layout = homeLayout(view,opts,tall,large && ring,dual,card.span);
+    const inside = large && ring && opts.total;
+    const inlineDial = medium && ring;
+    const event = inlineDial ? widget.addStack() : widget;
+    const hero = inlineDial ? event.addStack() : event;
+    if (inlineDial) {
+        event.centerAlignContent();
+        hero.layoutVertically();
+        hero.spacing=2;
     }
-    const body = content.addStack();
-    body.centerAlignContent();
-    const status = body.addStack();
-    status.layoutVertically();
-    status.spacing = 2;
-    if (!fullWidth) text(status, showTimeLabel ? timeLabel : stateLabels[current.state],
-        compact || split ? 10 : 11 + boost, colors.text, true, 2);
-    const size = nextOutage ? (compact || split ? 17 : 24)
-        : untilEnd ? (compact || split ? 16 : 20) : compact ? 24 : split ? 28 : 32;
-    if (!fullWidth && !stackedRing && (untilEnd || nextChange !== null)) text(status, nextOutage ? range(nextOutage) : target, size, colors.text, true, untilEnd ? 2 : 1);
-    if (untilEnd && nextChange !== null) {
-        if (!eveningPreview) text(status, outageLabel + ' завтра · ' + hour, 10, colors.muted, false, 2);
-    } else if (options.countdown && view.remaining !== null) {
-        countdown(status, view, compact, compact ? 9 : 10 + boost, colors.muted);
-    } else if (current.state === '1' && nextChange === null) {
-        text(status, 'Час відновлення невідомий', 10, colors.muted, false, 2);
+    const eventState = current.action==='outage' && !view.untilEnd ? '1' : current.action==='restore' ? '0' : card.state;
+    const accent = colors.tint || (warning ? colors.muted : colors.ink[eventState]);
+    hero.addSpacer(crowded ? 1 : small ? 3 : large ? 8 : 4);
+    text(hero,card.label,small ? 11 : 13+boost,accent,true);
+    const valueSize = small ? 19 : inlineDial ? 22 : large ? 32+boost : crowded ? 23 : 28;
+    const showTotal = opts.total && !inside && (!preview || !!nextTime);
+    const separate = !small && !inlineDial && showTotal;
+    const values = separate ? hero.addStack() : hero;
+    if (separate) values.centerAlignContent();
+    if (card.value) text(values,card.value,valueSize,colors.text,true);
+    function total(parent, data) {
+        text(parent,small ? 'Вимк. за добу' : 'Вимкнення за добу',small ? 9 : 10+boost,colors.muted);
+        text(parent,outageTotal(data),small ? 14 : 17+boost,colors.text,true);
     }
-    if (options.total) {
-        let stack = status;
-        if (!compact && !split) {
-            body.addSpacer();
-            stack = body.addStack();
-            stack.layoutVertically();
-        }
-        text(stack, eveningPreview ? 'За добу' : outageLabel + ' за добу', 9 + boost, colors.muted);
-        text(stack, outageTotal(chartSummary), compact || split ? 13 : 18 + boost, colors.text, true);
+    if (separate) {
+        values.addSpacer();
+        const stat = values.addStack();
+        stat.layoutVertically();
+        total(stat,summary);
     }
-    if (eveningPreview) {
-        const heading = content.addStack();
-        text(heading, tomorrowHeading, 9, colors.muted, true);
-        if (nextChange !== null) {
-            heading.addSpacer();
-            text(heading, outageLabel + ' о ' + hour, 9, colors.text, true);
-        }
+    const lower = small && ring ? hero.addStack() : hero;
+    const info = small && ring ? lower.addStack() : lower;
+    if (small && ring) {
+        lower.centerAlignContent();
+        info.layoutVertically();
+        info.spacing=2;
     }
-    if (showTomorrow) text(content, 'Сьогодні · ' + dateLabel(day), large ? 10 : 9, colors.muted, true);
-    const layout = homeLayout(view, options, tall, stackedRing, showTomorrow);
-    if (ring && (compact || stackedRing)) {
-        const screen = Device.screenSize();
-        const shortSide = Math.min(screen.width, screen.height);
-        if (compact) {
-            const reserve = (warning ? 12 : 0) + (eveningPreview ? 10 : 0) + (chartSummary.possible ? 11 : 0);
-            const ringSize = Math.max(44, Math.min(66, Math.floor(shortSide * .18)) - reserve);
-            body.addSpacer();
-            chartImage(body, charts.ring(chartModel, ringSize), dialTint);
-        } else {
-            const ringSize = layout.primary;
-            const caption = action || 'За графіком';
-            const clockTime = hour + (tomorrowChange ? ' зав.' : '');
-            const center = untilEnd ? ['До кінця', 'дня'] : action ? [clockTime, caption]
-                : current.state === '2' ? ['Можливе', 'вимкнення']
-                : current.state === '1' ? ['Триває', 'вимкнення']
-                : current.state === '0' ? ['Є світло', 'за планом'] : ['Немає', 'даних'];
-            widget.addSpacer();
-            if (showTomorrow) {
-                const chartsRow = widget.addStack();
-                chartsRow.centerAlignContent();
-                chartsRow.addSpacer();
-                chartImage(chartsRow, charts.ring(view, layout.primary, center), dialTint);
-                chartsRow.addSpacer(4);
-                const next = chartsRow.addStack();
-                next.layoutVertically();
-                text(next, tomorrowHeading, 9, colors.muted, true);
-                chartImage(next, charts.ring(preview, layout.secondary), dialTint);
-                chartsRow.addSpacer();
-            } else {
-                centeredChart(widget, charts.ring(view, ringSize, center), dialTint);
+    if (card.note) text(info,card.note,size,colors.muted,false,2);
+    if (preview) text(info,small ? 'Світло до кінця дня' : 'За графіком є світло до кінця дня',small?8:size,colors.muted,false,small?2:1);
+    else if (view.untilEnd && nextTime)
+        text(info,(small?'Вимк.':'Вимкнення')+' завтра · '+nextTime,size,colors.muted);
+    else if (opts.countdown && !view.untilEnd && view.remaining !== null)
+        countdown(info,view,small,size,colors.muted);
+    if (showTotal && !separate) total(info,summary);
+    if (inlineDial || (small && ring)) {
+        const side = small ? Math.max(48,Math.min(preview?60:66,Math.floor(width*.18))-(crowded?14:0)) : crowded ? 76 : 96;
+        const parent = small ? lower : event;
+        parent.addSpacer();
+        charts.homeRing(parent,model,side);
+    }
+    if (large) widget.addSpacer();
+    if (dual && bars) text(widget,'Сьогодні · '+dateLabel(day),size,colors.muted,true);
+    if (bars) {
+        const w = small ? 115 : Math.min(tablet ? 410 : 290,width-(medium && refresh ? 126 : 90));
+        centeredChart(widget,charts.bars(model,w),colors.tint);
+        if (!small) addBarTicks(widget,w,colors.muted,medium ? refresh : null);
+    }
+    if (dual && bars) {
+        text(widget,tomorrowTitle,size,colors.muted,true);
+        centeredChart(widget,charts.bars(forecast,Math.min(180,width*.48),true),colors.tint);
+    }
+    if (large && ring) {
+        const center = inside ? outageTotal(current) : null;
+        if (dual) {
+            const row=widget.addStack();
+            row.centerAlignContent();
+            row.addSpacer();
+            function column(title,dayModel,side,amount) {
+                const col=row.addStack();
+                col.layoutVertically();
+                const heading=col.addStack();
+                heading.addSpacer();
+                text(heading,title,11,colors.muted,true);
+                heading.addSpacer();
+                col.addSpacer(3);
+                const body=col.addStack();
+                body.addSpacer();
+                charts.homeRing(body,dayModel,side,amount);
+                body.addSpacer();
             }
+            column('Сьогодні · '+dateLabel(day),view,layout.primary,center);
+            row.addSpacer(10);
+            const second = inside && !plan.possible ? outageTotal(plan) : null;
+            column(tomorrowTitle,forecast,layout.secondary,second);
+            row.addSpacer();
+        } else {
+            const row = widget.addStack();
+            row.addSpacer();
+            charts.homeRing(row,view,layout.primary,center);
+            row.addSpacer();
         }
     }
-    if (style === 'columns') {
-        const screen = Device.screenSize();
-        const shortSide = Math.min(screen.width, screen.height);
-        const width = compact ? 115 : Math.min(wideChart ? 410 : 290, Math.max(1, shortSide - (tickRefresh ? 126 : 90)));
-        centeredChart(widget, charts.bars(chartModel, width), colors.tint);
-        if (!compact) addBarTicks(widget, width, colors.muted, tickRefresh ? widgetURL(profile, 'refresh', fixed) : null);
-    } else if (ring && !stackedRing && options.legend) {
-        charts.legend(status, ['0', '1'], compact);
+    if (opts.legend && style!=='none' && !small) {
+        const states = colors.tint && bars ? ['0','1'] : [];
+        if (summary.possible) states.push('2');
+        if (summary.unknown) states.push('?');
+        if (states.length && (large || !summary.possible && !warning)) charts.legend(widget.addStack(),states,medium);
     }
-    if (options.legend && style !== 'none' && !compact && (chartSummary.possible || chartSummary.unknown)) {
-        charts.legend(content, [...(chartSummary.possible ? ['2'] : []), ...(chartSummary.unknown ? ['?'] : [])]);
+    if (summary.possible) text(widget,(small?'Можливі: ':'Можливі вимкнення: ')+dur(summary.possible),size,colors.muted);
+    if (large) widget.addSpacer();
+    const remaining = layout.rows;
+    if (large && remaining.length) {
+        const future = remaining.filter(([start])=>start>view.minute);
+        const slots = future.length ? future : remaining;
+        const row=widget.addStack();
+        row.centerAlignContent();
+        text(row,card.span && future.length?'Далі сьогодні':'Вимкнення сьогодні',size,colors.muted,true);
+        row.addSpacer();
+        const times=row.addStack();
+        times.layoutVertically();
+        for (const span of slots) text(times,range(span),size+1,colors.text,true);
+    } else if (opts.next && !small && !card.span && !preview && current.off.some(([a])=>a>view.minute)) {
+        text(widget,current.nextText,size,colors.muted);
     }
-    if (chartSummary.possible) text(content, 'Можливі вимкнення: ' + dur(chartSummary.possible), 9, colors.muted, false, 2);
-    if (stackedRing) widget.addSpacer();
-    if (large && options.list && current.off.length) {
-        widget.addSpacer(8);
-        text(widget, 'Вимкнення сьогодні', 12 + boost, colors.text, true);
-        for (const [start, end] of layout.rows) {
-            const line = widget.addStack();
-            text(line, range([start, end]), 11 + boost, colors.text, true);
-            line.addSpacer();
-            text(line, dur(elapsed(day, start, end)), 10 + boost, colors.muted);
-        }
-        if (layout.more) text(widget, 'Інші інтервали — у меню', 9, colors.muted);
-    }
-    if (showTomorrow && !stackedRing) {
-        text(widget, tomorrowHeading, 10, colors.muted, true);
-        const width = Math.min(180, Math.floor(Device.screenSize().width * .48));
-        const chart = ring ? charts.ring(preview, 76) : charts.bars(preview, width, true);
-        centeredChart(widget, chart, ring ? dialTint : colors.tint);
-    }
-    const hasSummary = wide && options.list || large && !preview && style !== 'none' || showTomorrow;
-    const listedNext = large && options.list && layout.rows.some(([start]) => start > view.minute);
-    const showNext = options.next && current.off.some(([start]) => start > view.minute) && !nextOutage && !eveningPreview && !listedNext && !fullWidth;
-    const inlineRefresh = hasSummary && stackedRing && options.refresh && !showNext;
-    if (hasSummary) {
-        const summaryRow = inlineRefresh ? widget.addStack() : widget;
-        text(summaryRow, 'Завтра: ' + tomorrowSummary(view, tomorrowPlan), 11 + boost, colors.muted, true, 2);
-        if (inlineRefresh) {
-            summaryRow.addSpacer();
-            const button = summaryRow.addStack();
-            text(button, '↻', 13, colors.text, true);
-            button.url = widgetURL(profile, 'refresh', fixed);
-        }
-    }
-
-    const showRefresh = !inlineRefresh && options.refresh && !compact && !pinRefresh;
-    if (showNext || showRefresh) {
-        const footer = content.addStack();
-        footer.centerAlignContent();
-        if (showNext) text(footer, compact ? current.nextText.replace('сьогодні ', '') : current.nextText, compact ? 9 : 10, colors.text, true, 2);
-        footer.addSpacer();
-        if (showRefresh) {
-            const action = footer.addStack();
-            text(action, '↻', 13, colors.text, true);
-            action.url = widgetURL(profile, 'refresh', fixed);
-        }
-    }
-    if (split) {
-        const screen = Device.screenSize();
-        const shortSide = Math.min(screen.width, screen.height);
-        const size = wideChart ? 200 : large ? Math.min(148, shortSide * .4) : Math.min(124, Math.max(96, shortSide * .31));
-        row.addSpacer(7);
-        chartImage(row, charts.ring(chartModel, size), dialTint);
-    }
-    if (large || centered || compact) widget.addSpacer();
-    if (pinRefresh && !tickRefresh) {
-        const footer = widget.addStack();
-        footer.size = new Size(0, refreshHeight);
-        footer.centerAlignContent();
-        footer.addSpacer();
-        const action = footer.addStack();
-        text(action, '↻', 13, colors.text, true);
-        action.url = widgetURL(profile, 'refresh', fixed);
-    }
+    if (large && layout.more) text(widget,'Інші інтервали — у меню',10,colors.muted);
+    if (large && tomorrow && tomorrow.status!=='waiting' && (!dual || plan.possible) && (opts.list || style!=='none'))
+        text(widget,'Завтра: '+tomorrowSummary(view,plan),size,colors.muted);
+    widget.addSpacer();
 }
 
 // Request a redraw at the first state transition, including uncertain periods.

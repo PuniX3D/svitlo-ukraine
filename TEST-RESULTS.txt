@@ -2,2193 +2,2349 @@ TAP version 13
 # Subtest: Каталог: 18 регіонів з адаптерами
 ok 1 - Каталог: 18 регіонів з адаптерами
   ---
-  duration_ms: 2.075797
+  duration_ms: 2.504086
   type: 'test'
   ...
 # Subtest: Час Києва взимку
 ok 2 - Час Києва взимку
   ---
-  duration_ms: 0.665606
+  duration_ms: 0.893708
   type: 'test'
   ...
 # Subtest: Час Києва влітку
 ok 3 - Час Києва влітку
   ---
-  duration_ms: 0.112851
+  duration_ms: 0.161884
   type: 'test'
   ...
 # Subtest: Перехід року
 ok 4 - Перехід року
   ---
-  duration_ms: 0.336989
+  duration_ms: 0.384469
   type: 'test'
   ...
 # Subtest: UTC для локальної події
 ok 5 - UTC для локальної події
   ---
-  duration_ms: 0.184138
+  duration_ms: 0.249947
   type: 'test'
   ...
 # Subtest: Некоректна дата
 ok 6 - Некоректна дата
   ---
-  duration_ms: 0.127733
+  duration_ms: 0.128384
   type: 'test'
   ...
 # Subtest: Графік Закарпаття: 150 хв
 ok 7 - Графік Закарпаття: 150 хв
   ---
-  duration_ms: 0.967893
+  duration_ms: 1.197035
   type: 'test'
   ...
 # Subtest: Повна доба вимкнення
 ok 8 - Повна доба вимкнення
   ---
-  duration_ms: 0.141674
+  duration_ms: 0.198209
   type: 'test'
   ...
 # Subtest: Відсутність відключень: підтверджена доба
 ok 9 - Відсутність відключень: підтверджена доба
   ---
-  duration_ms: 0.157418
+  duration_ms: 0.304779
   type: 'test'
   ...
 # Subtest: Невідома година не дорівнює світлу
 ok 10 - Невідома година не дорівнює світлу
   ---
-  duration_ms: 0.29792
+  duration_ms: 0.422307
   type: 'test'
   ...
 # Subtest: Можливе вимкнення
 ok 11 - Можливе вимкнення
   ---
-  duration_ms: 0.270279
+  duration_ms: 0.30468
   type: 'test'
   ...
 # Subtest: Перша половина години
 ok 12 - Перша половина години
   ---
-  duration_ms: 0.142465
+  duration_ms: 0.200242
   type: 'test'
   ...
 # Subtest: Друга половина години
 ok 13 - Друга половина години
   ---
-  duration_ms: 0.116657
+  duration_ms: 0.175034
   type: 'test'
   ...
 # Subtest: Невідомий код
 ok 14 - Невідомий код
   ---
-  duration_ms: 0.112139
+  duration_ms: 0.176325
   type: 'test'
   ...
 # Subtest: Невідомий JSON
 ok 15 - Невідомий JSON
   ---
-  duration_ms: 0.169396
+  duration_ms: 0.227403
   type: 'test'
   ...
 # Subtest: Порожній JSON — не нульовий графік
 ok 16 - Порожній JSON — не нульовий графік
   ---
-  duration_ms: 0.102325
+  duration_ms: 0.137187
   type: 'test'
   ...
 # Subtest: Дубль календарної дати
 ok 17 - Дубль календарної дати
   ---
-  duration_ms: 0.191489
+  duration_ms: 0.191198
   type: 'test'
   ...
 # Subtest: Помилка дзеркала
 ok 18 - Помилка дзеркала
   ---
-  duration_ms: 0.111138
+  duration_ms: 0.175685
   type: 'test'
   ...
 # Subtest: YASNO: без вимкнень
 ok 19 - YASNO: без вимкнень
   ---
-  duration_ms: 0.378472
+  duration_ms: 0.350849
   type: 'test'
   ...
 # Subtest: YASNO: суперечливі дані
 ok 20 - YASNO: суперечливі дані
   ---
-  duration_ms: 0.139521
+  duration_ms: 0.20608
   type: 'test'
   ...
 # Subtest: YASNO: аварійний режим
 ok 21 - YASNO: аварійний режим
   ---
-  duration_ms: 0.079641
+  duration_ms: 0.146471
   type: 'test'
   ...
 # Subtest: YASNO: очікування
 ok 22 - YASNO: очікування
   ---
-  duration_ms: 0.147502
+  duration_ms: 0.260072
   type: 'test'
   ...
 # Subtest: YASNO: невідомий статус
 ok 23 - YASNO: невідомий статус
   ---
-  duration_ms: 0.156536
+  duration_ms: 0.137558
   type: 'test'
   ...
 # Subtest: YASNO: хвилинна точність
 ok 24 - YASNO: хвилинна точність
   ---
-  duration_ms: 0.180753
+  duration_ms: 0.346242
   type: 'test'
   ...
 # Subtest: YASNO: пропущена частина
 ok 25 - YASNO: пропущена частина
   ---
-  duration_ms: 0.090507
+  duration_ms: 0.155805
   type: 'test'
   ...
 # Subtest: YASNO: перекриття
 ok 26 - YASNO: перекриття
   ---
-  duration_ms: 0.091058
+  duration_ms: 0.169986
   type: 'test'
   ...
 # Subtest: Від’ємний інтервал
 ok 27 - Від’ємний інтервал
   ---
-  duration_ms: 0.068444
+  duration_ms: 0.121193
   type: 'test'
   ...
 # Subtest: Перехід через опівніч: вимкнення
 ok 28 - Перехід через опівніч: вимкнення
   ---
-  duration_ms: 0.068534
+  duration_ms: 0.126211
   type: 'test'
   ...
 # Subtest: Перехід через опівніч: відновлення
 ok 29 - Перехід через опівніч: відновлення
   ---
-  duration_ms: 0.065609
+  duration_ms: 0.128273
   type: 'test'
   ...
 # Subtest: Невідомий інтервал блокує прогноз
 ok 30 - Невідомий інтервал блокує прогноз
   ---
-  duration_ms: 0.282547
+  duration_ms: 0.121083
   type: 'test'
   ...
 # Subtest: Можливий інтервал блокує прогноз
 ok 31 - Можливий інтервал блокує прогноз
   ---
-  duration_ms: 0.091949
+  duration_ms: 0.15248
   type: 'test'
   ...
 # Subtest: Геометрія: 48 півгодин
 ok 32 - Геометрія: 48 півгодин
   ---
-  duration_ms: 0.199151
+  duration_ms: 0.392642
   type: 'test'
   ...
 # Subtest: Геометрія: точна межа усередині півгодини
 ok 33 - Геометрія: точна межа усередині півгодини
   ---
-  duration_ms: 0.136606
+  duration_ms: 0.219231
   type: 'test'
   ...
 # Subtest: Покриття всіх 1440 хв
 ok 34 - Покриття всіх 1440 хв
   ---
-  duration_ms: 0.807951
+  duration_ms: 2.428282
   type: 'test'
   ...
 # Subtest: Параметр Закарпаття
 ok 35 - Параметр Закарпаття
   ---
-  duration_ms: 0.196858
+  duration_ms: 0.203547
   type: 'test'
   ...
 # Subtest: Параметр оператора
 ok 36 - Параметр оператора
   ---
-  duration_ms: 0.214724
+  duration_ms: 0.130147
   type: 'test'
   ...
 # Subtest: Некоректний параметр
 ok 37 - Некоректний параметр
   ---
-  duration_ms: 0.054412
+  duration_ms: 0.07959
   type: 'test'
   ...
 # Subtest: Старий параметр ЦЕК
 ok 38 - Старий параметр ЦЕК
   ---
-  duration_ms: 0.208015
+  duration_ms: 0.167102
   type: 'test'
   ...
 # Subtest: Старий вигляд мігрує
 ok 39 - Старий вигляд мігрує
   ---
-  duration_ms: 0.288015
+  duration_ms: 0.339422
   type: 'test'
   ...
 # Subtest: HEX очищується
 ok 40 - HEX очищується
   ---
-  duration_ms: 0.180162
+  duration_ms: 0.184609
   type: 'test'
   ...
 # Subtest: Небезпечний ключ теми відхиляється
 ok 41 - Небезпечний ключ теми відхиляється
   ---
-  duration_ms: 0.073991
+  duration_ms: 0.111408
   type: 'test'
   ...
 # Subtest: Профілі без дублікатів
 ok 42 - Профілі без дублікатів
   ---
-  duration_ms: 0.459775
+  duration_ms: 0.471471
   type: 'test'
   ...
 # Subtest: GitHub: нормалізація
 ok 43 - GitHub: нормалізація
   ---
-  duration_ms: 0.138379
+  duration_ms: 0.175675
   type: 'test'
   ...
 # Subtest: GitHub: заборона стороннього URL
 ok 44 - GitHub: заборона стороннього URL
   ---
-  duration_ms: 0.05957
+  duration_ms: 0.098849
   type: 'test'
   ...
 # Subtest: GitHub: порівняння релізів
 ok 45 - GitHub: порівняння релізів
   ---
-  duration_ms: 0.101273
+  duration_ms: 0.155855
   type: 'test'
   ...
 # Subtest: GitHub: pre-release не встановлюється
 ok 46 - GitHub: pre-release не встановлюється
   ---
-  duration_ms: 0.082244
+  duration_ms: 0.113191
   type: 'test'
   ...
 # Subtest: Аварійний режим
 ok 47 - Аварійний режим
   ---
-  duration_ms: 0.260974
+  duration_ms: 0.376357
   type: 'test'
   ...
 # Subtest: Застаріла публікація
 ok 48 - Застаріла публікація
   ---
-  duration_ms: 0.194684
+  duration_ms: 0.266843
   type: 'test'
   ...
 # Subtest: Дата публікації в майбутньому
 ok 49 - Дата публікації в майбутньому
   ---
-  duration_ms: 0.073011
+  duration_ms: 0.116555
   type: 'test'
   ...
 # Subtest: Застарілий кеш
 ok 50 - Застарілий кеш
   ---
-  duration_ms: 0.064698
+  duration_ms: 0.103787
   type: 'test'
   ...
 # Subtest: Кеш конкретної черги не стає свіжим
 ok 51 - Кеш конкретної черги не стає свіжим
   ---
-  duration_ms: 0.068524
+  duration_ms: 0.121273
   type: 'test'
   ...
 # Subtest: Нагадування за 30 хв
 ok 52 - Нагадування за 30 хв
   ---
-  duration_ms: 0.331591
+  duration_ms: 0.356497
   type: 'test'
   ...
 # Subtest: Немає сповіщення при збої
 ok 53 - Немає сповіщення при збої
   ---
-  duration_ms: 0.086852
+  duration_ms: 0.120101
   type: 'test'
   ...
 # Subtest: Немає сповіщення при невідомих хвилинах
 ok 54 - Немає сповіщення при невідомих хвилинах
   ---
-  duration_ms: 0.10577
+  duration_ms: 0.206571
   type: 'test'
   ...
 # Subtest: Немає сповіщення при аварійному повідомленні
 ok 55 - Немає сповіщення при аварійному повідомленні
   ---
-  duration_ms: 0.066661
+  duration_ms: 0.143186
   type: 'test'
   ...
 # Subtest: Емуляція small / columns
 ok 56 - Емуляція small / columns
   ---
-  duration_ms: 9.491252
+  duration_ms: 11.534215
   type: 'test'
   ...
 # Subtest: Емуляція small / ring
 ok 57 - Емуляція small / ring
   ---
-  duration_ms: 7.990543
+  duration_ms: 10.025378
   type: 'test'
   ...
 # Subtest: Емуляція small / none
 ok 58 - Емуляція small / none
   ---
-  duration_ms: 2.49518
+  duration_ms: 1.278357
   type: 'test'
   ...
 # Subtest: Емуляція medium / columns
 ok 59 - Емуляція medium / columns
   ---
-  duration_ms: 1.586647
+  duration_ms: 1.422855
   type: 'test'
   ...
 # Subtest: Емуляція medium / ring
 ok 60 - Емуляція medium / ring
   ---
-  duration_ms: 2.301608
+  duration_ms: 1.250256
   type: 'test'
   ...
 # Subtest: Емуляція medium / none
 ok 61 - Емуляція medium / none
   ---
-  duration_ms: 1.829465
+  duration_ms: 5.648408
   type: 'test'
   ...
 # Subtest: Емуляція large / columns
 ok 62 - Емуляція large / columns
   ---
-  duration_ms: 2.692588
+  duration_ms: 3.245344
   type: 'test'
   ...
 # Subtest: Емуляція large / ring
 ok 63 - Емуляція large / ring
   ---
-  duration_ms: 3.412752
+  duration_ms: 2.962127
   type: 'test'
   ...
 # Subtest: Емуляція large / none
 ok 64 - Емуляція large / none
   ---
-  duration_ms: 1.944168
+  duration_ms: 1.654895
   type: 'test'
   ...
 # Subtest: Емуляція extraLarge / columns
 ok 65 - Емуляція extraLarge / columns
   ---
-  duration_ms: 2.071871
+  duration_ms: 1.537358
   type: 'test'
   ...
 # Subtest: Емуляція extraLarge / ring
 ok 66 - Емуляція extraLarge / ring
   ---
-  duration_ms: 3.511156
+  duration_ms: 1.351268
   type: 'test'
   ...
 # Subtest: Емуляція extraLarge / none
 ok 67 - Емуляція extraLarge / none
   ---
-  duration_ms: 2.438355
+  duration_ms: 1.060309
   type: 'test'
   ...
 # Subtest: Емуляція extraLargePortrait / columns
 ok 68 - Емуляція extraLargePortrait / columns
   ---
-  duration_ms: 2.431354
+  duration_ms: 0.955351
   type: 'test'
   ...
 # Subtest: Емуляція extraLargePortrait / ring
 ok 69 - Емуляція extraLargePortrait / ring
   ---
-  duration_ms: 3.820363
+  duration_ms: 2.814043
   type: 'test'
   ...
 # Subtest: Емуляція extraLargePortrait / none
 ok 70 - Емуляція extraLargePortrait / none
   ---
-  duration_ms: 0.726267
+  duration_ms: 1.026047
   type: 'test'
   ...
 # Subtest: Емуляція accessoryCircular / columns
 ok 71 - Емуляція accessoryCircular / columns
   ---
-  duration_ms: 1.326594
+  duration_ms: 1.450999
   type: 'test'
   ...
 # Subtest: Емуляція accessoryCircular / ring
 ok 72 - Емуляція accessoryCircular / ring
   ---
-  duration_ms: 1.067473
+  duration_ms: 1.20679
   type: 'test'
   ...
 # Subtest: Емуляція accessoryCircular / none
 ok 73 - Емуляція accessoryCircular / none
   ---
-  duration_ms: 1.086632
+  duration_ms: 0.925395
   type: 'test'
   ...
 # Subtest: Емуляція accessoryRectangular / columns
 ok 74 - Емуляція accessoryRectangular / columns
   ---
-  duration_ms: 1.026592
+  duration_ms: 1.895949
   type: 'test'
   ...
 # Subtest: Емуляція accessoryRectangular / ring
 ok 75 - Емуляція accessoryRectangular / ring
   ---
-  duration_ms: 0.95304
+  duration_ms: 3.99223
   type: 'test'
   ...
 # Subtest: Емуляція accessoryRectangular / none
 ok 76 - Емуляція accessoryRectangular / none
   ---
-  duration_ms: 1.022975
+  duration_ms: 0.772194
   type: 'test'
   ...
 # Subtest: Емуляція accessoryInline / columns
 ok 77 - Емуляція accessoryInline / columns
   ---
-  duration_ms: 0.760099
+  duration_ms: 0.79526
   type: 'test'
   ...
 # Subtest: Емуляція accessoryInline / ring
 ok 78 - Емуляція accessoryInline / ring
   ---
-  duration_ms: 6.473472
+  duration_ms: 0.864023
   type: 'test'
   ...
 # Subtest: Емуляція accessoryInline / none
 ok 79 - Емуляція accessoryInline / none
   ---
-  duration_ms: 0.877426
+  duration_ms: 3.416111
   type: 'test'
   ...
 # Subtest: Тема system темна
 ok 80 - Тема system темна
   ---
-  duration_ms: 3.857839
+  duration_ms: 2.012716
   type: 'test'
   ...
 # Subtest: Тема system світла
 ok 81 - Тема system світла
   ---
-  duration_ms: 1.902995
+  duration_ms: 1.980797
   type: 'test'
   ...
 # Subtest: Тема ocean темна
 ok 82 - Тема ocean темна
   ---
-  duration_ms: 1.743955
+  duration_ms: 4.253364
   type: 'test'
   ...
 # Subtest: Тема ocean світла
 ok 83 - Тема ocean світла
   ---
-  duration_ms: 3.596255
+  duration_ms: 1.039778
   type: 'test'
   ...
 # Subtest: Тема forest темна
 ok 84 - Тема forest темна
   ---
-  duration_ms: 1.150493
+  duration_ms: 1.015612
   type: 'test'
   ...
 # Subtest: Тема forest світла
 ok 85 - Тема forest світла
   ---
-  duration_ms: 0.742082
+  duration_ms: 0.916142
   type: 'test'
   ...
 # Subtest: Тема violet темна
 ok 86 - Тема violet темна
   ---
-  duration_ms: 0.969064
+  duration_ms: 1.001651
   type: 'test'
   ...
 # Subtest: Тема violet світла
 ok 87 - Тема violet світла
   ---
-  duration_ms: 0.779969
+  duration_ms: 0.925445
   type: 'test'
   ...
 # Subtest: Тема contrast темна
 ok 88 - Тема contrast темна
   ---
-  duration_ms: 0.809503
+  duration_ms: 1.017854
   type: 'test'
   ...
 # Subtest: Тема contrast світла
 ok 89 - Тема contrast світла
   ---
-  duration_ms: 0.978949
+  duration_ms: 0.849181
   type: 'test'
   ...
 # Subtest: Тема mono темна
 ok 90 - Тема mono темна
   ---
-  duration_ms: 0.964087
+  duration_ms: 0.937033
   type: 'test'
   ...
 # Subtest: Тема mono світла
 ok 91 - Тема mono світла
   ---
-  duration_ms: 0.79428
+  duration_ms: 0.836471
   type: 'test'
   ...
 # Subtest: Кеш спільний для двох віджетів
 ok 92 - Кеш спільний для двох віджетів
   ---
-  duration_ms: 2.086703
+  duration_ms: 1.75056
   type: 'test'
   ...
 # Subtest: Кеш однієї черги не зникає після пропуску в JSON
 ok 93 - Кеш однієї черги не зникає після пропуску в JSON
   ---
-  duration_ms: 1.841082
+  duration_ms: 2.888065
   type: 'test'
   ...
 # Subtest: Мережевий збій зберігає план з попередженням
 ok 94 - Мережевий збій зберігає план з попередженням
   ---
-  duration_ms: 3.722866
+  duration_ms: 3.610014
   type: 'test'
   ...
 # Subtest: Застаріле джерело позначено
 ok 95 - Застаріле джерело позначено
   ---
-  duration_ms: 1.878078
+  duration_ms: 2.24156
   type: 'test'
   ...
 # Subtest: Порожній графік не є відсутністю вимкнень
 ok 96 - Порожній графік не є відсутністю вимкнень
   ---
-  duration_ms: 2.009367
+  duration_ms: 2.721614
   type: 'test'
   ...
 # Subtest: Аварійний режим не малює план
 ok 97 - Аварійний режим не малює план
   ---
-  duration_ms: 2.093123
+  duration_ms: 2.243383
   type: 'test'
   ...
 # Subtest: Київ: незалежний резерв при збої
 ok 98 - Київ: незалежний резерв при збої
   ---
-  duration_ms: 2.635202
+  duration_ms: 2.892351
   type: 'test'
   ...
 # Subtest: Старіший JSON не перезаписує новіший
 ok 99 - Старіший JSON не перезаписує новіший
   ---
-  duration_ms: 4.522664
+  duration_ms: 4.533196
   type: 'test'
   ...
 # Subtest: Коло: всі 48 секторів мають однаковий зовнішній радіус
 ok 100 - Коло: всі 48 секторів мають однаковий зовнішній радіус
   ---
-  duration_ms: 2.149248
+  duration_ms: 3.692859
   type: 'test'
   ...
 # Subtest: Розумні сповіщення: немає дублікатів, скасування після зміни
 ok 101 - Розумні сповіщення: немає дублікатів, скасування після зміни
   ---
-  duration_ms: 3.235649
+  duration_ms: 8.291053
   type: 'test'
   ...
 # Subtest: Давня, але чинна публікація сьогодні не блокує план
 ok 102 - Давня, але чинна публікація сьогодні не блокує план
   ---
-  duration_ms: 0.157559
+  duration_ms: 0.218058
   type: 'test'
   ...
 # Subtest: Повністю невідомий графік не видається за прогноз
 ok 103 - Повністю невідомий графік не видається за прогноз
   ---
-  duration_ms: 0.098419
+  duration_ms: 0.092219
   type: 'test'
   ...
 # Subtest: Миколаїв: довідники та інтервали
 ok 104 - Миколаїв: довідники та інтервали
   ---
-  duration_ms: 0.823064
+  duration_ms: 1.389966
   type: 'test'
   ...
 # Subtest: Стара адреса GitHub та профілі імпортуються
 ok 105 - Стара адреса GitHub та профілі імпортуються
   ---
-  duration_ms: 0.911107
+  duration_ms: 2.475753
   type: 'test'
   ...
 # Subtest: Нова версія коду перевіряється не частіше разу на добу
 ok 106 - Нова версія коду перевіряється не частіше разу на добу
   ---
-  duration_ms: 1.572866
+  duration_ms: 4.660779
   type: 'test'
   ...
 # Subtest: Зміна графіка на резерв не є зміною того самого джерела
 ok 107 - Зміна графіка на резерв не є зміною того самого джерела
   ---
-  duration_ms: 3.166926
+  duration_ms: 3.854923
   type: 'test'
   ...
 # Subtest: GitHub: інсталяція лише після підтвердження та резервна копія
 ok 108 - GitHub: інсталяція лише після підтвердження та резервна копія
   ---
-  duration_ms: 1.346715
+  duration_ms: 1.361864
   type: 'test'
   ...
 # Subtest: GitHub: відмова від інсталяції не змінює код
 ok 109 - GitHub: відмова від інсталяції не змінює код
   ---
-  duration_ms: 0.724936
+  duration_ms: 0.733456
   type: 'test'
   ...
 # Subtest: GitHub: стороння адреса відхиляється
 ok 110 - GitHub: стороння адреса відхиляється
   ---
-  duration_ms: 0.835372
+  duration_ms: 0.863402
   type: 'test'
   ...
 # Subtest: Резерв для однієї черги не перезаписує основне джерело іншої
 ok 111 - Резерв для однієї черги не перезаписує основне джерело іншої
   ---
-  duration_ms: 1.625786
+  duration_ms: 1.767245
   type: 'test'
   ...
 # Subtest: Зміна розміру та теми не впливає на мережевий кеш
 ok 112 - Зміна розміру та теми не впливає на мережевий кеш
   ---
-  duration_ms: 1.621791
+  duration_ms: 1.547444
   type: 'test'
   ...
 # Subtest: Рівне: офіційна таблиця, точні інтервали
 ok 113 - Рівне: офіційна таблиця, точні інтервали
   ---
-  duration_ms: 2.265032
+  duration_ms: 2.132546
   type: 'test'
   ...
 # Subtest: Рівне: порожня клітинка не означає світло
 ok 114 - Рівне: порожня клітинка не означає світло
   ---
-  duration_ms: 0.335697
+  duration_ms: 0.339051
   type: 'test'
   ...
 # Subtest: Рівне: неповний рядок інтервалів не є підтвердженим
 ok 115 - Рівне: неповний рядок інтервалів не є підтвердженим
   ---
-  duration_ms: 0.111919
+  duration_ms: 0.088454
   type: 'test'
   ...
 # Subtest: Рівне: 24:00 та кілька інтервалів
 ok 116 - Рівне: 24:00 та кілька інтервалів
   ---
-  duration_ms: 0.087703
+  duration_ms: 0.079089
   type: 'test'
   ...
 # Subtest: Рівне: стороння таблиця відхиляється
 ok 117 - Рівне: стороння таблиця відхиляється
   ---
-  duration_ms: 0.352713
+  duration_ms: 0.301435
   type: 'test'
   ...
 # Subtest: Резервна копія: оформлення та профілі збережені
 ok 118 - Резервна копія: оформлення та профілі збережені
   ---
-  duration_ms: 0.477271
+  duration_ms: 0.499793
   type: 'test'
   ...
 # Subtest: Імпорт: відхилення чужого формату
 ok 119 - Імпорт: відхилення чужого формату
   ---
-  duration_ms: 0.065408
+  duration_ms: 0.06571
   type: 'test'
   ...
 # Subtest: Імпорт: невідома черга або оператор відхиляється
 ok 120 - Імпорт: невідома черга або оператор відхиляється
   ---
-  duration_ms: 0.064307
+  duration_ms: 0.064938
   type: 'test'
   ...
 # Subtest: Історія: новий інтервал навіть за тієї ж тривалості
 ok 121 - Історія: новий інтервал навіть за тієї ж тривалості
   ---
-  duration_ms: 0.188325
+  duration_ms: 0.166591
   type: 'test'
   ...
 # Subtest: Історія: обмеження до 40 змін
 ok 122 - Історія: обмеження до 40 змін
   ---
-  duration_ms: 0.632947
+  duration_ms: 0.588918
   type: 'test'
   ...
 # Subtest: Історія: старші за сім днів видаляються
 ok 123 - Історія: старші за сім днів видаляються
   ---
-  duration_ms: 0.107342
+  duration_ms: 0.140872
   type: 'test'
   ...
 # Subtest: Календар: точний час Києва
 ok 124 - Календар: точний час Києва
   ---
-  duration_ms: 0.277319
+  duration_ms: 0.211368
   type: 'test'
   ...
 # Subtest: Календар: невідомі, можливі та застарілі інтервали не синхронізуються
 ok 125 - Календар: невідомі, можливі та застарілі інтервали не синхронізуються
   ---
-  duration_ms: 0.157698
+  duration_ms: 0.146371
   type: 'test'
   ...
 # Subtest: Календар: підтверджена доба без вимкнень дозволяє очищення
 ok 126 - Календар: підтверджена доба без вимкнень дозволяє очищення
   ---
-  duration_ms: 0.15931
+  duration_ms: 0.116686
   type: 'test'
   ...
 # Subtest: Відновлення: час кінця вимкнення
 ok 127 - Відновлення: час кінця вимкнення
   ---
-  duration_ms: 0.266303
+  duration_ms: 0.170207
   type: 'test'
   ...
 # Subtest: Відновлення: опівніч без підтвердження не є відновленням
 ok 128 - Відновлення: опівніч без підтвердження не є відновленням
   ---
-  duration_ms: 0.106642
+  duration_ms: 0.098759
   type: 'test'
   ...
 # Subtest: Окрема тема черги: коло замість спільних стовпчиків
 ok 129 - Окрема тема черги: коло замість спільних стовпчиків
   ---
-  duration_ms: 1.255537
+  duration_ms: 1.402586
   type: 'test'
   ...
 # Subtest: Календар: повторний запуск без дублювання, стороння подія збережена
 ok 130 - Календар: повторний запуск без дублювання, стороння подія збережена
   ---
-  duration_ms: 2.696204
+  duration_ms: 2.44706
   type: 'test'
   ...
 # Subtest: Календар: скасування плану видаляє тільки свою подію
 ok 131 - Календар: скасування плану видаляє тільки свою подію
   ---
-  duration_ms: 2.426326
+  duration_ms: 2.5196
   type: 'test'
   ...
 # Subtest: Сповіщення про відновлення: без дублікатів
 ok 132 - Сповіщення про відновлення: без дублікатів
   ---
-  duration_ms: 2.412706
+  duration_ms: 1.913886
   type: 'test'
   ...
 # Subtest: Рівне: 00:00–00:00 не вигадується як повна доба
 ok 133 - Рівне: 00:00–00:00 не вигадується як повна доба
   ---
-  duration_ms: 0.109856
+  duration_ms: 0.108954
   type: 'test'
   ...
 # Subtest: Рівне: пряме джерело, резерв не викликається при підтвердженому плані
 ok 134 - Рівне: пряме джерело, резерв не викликається при підтвердженому плані
   ---
-  duration_ms: 1.708762
+  duration_ms: 1.786864
   type: 'test'
   ...
 # Subtest: Рівне: резерв JSON при помилці офіційної таблиці
 ok 135 - Рівне: резерв JSON при помилці офіційної таблиці
   ---
-  duration_ms: 0.944387
+  duration_ms: 1.539001
   type: 'test'
   ...
 # Subtest: Кіровоград: години без хвилин і півгодини, 270 хв
 ok 136 - Кіровоград: години без хвилин і півгодини, 270 хв
   ---
-  duration_ms: 1.216508
+  duration_ms: 1.71702
   type: 'test'
   ...
 # Subtest: Кіровоград: новіша публікація за дату
 ok 137 - Кіровоград: новіша публікація за дату
   ---
-  duration_ms: 0.52899
+  duration_ms: 0.674177
   type: 'test'
   ...
 # Subtest: Кіровоград: явний прочерк і порожній рядок різняться
 ok 138 - Кіровоград: явний прочерк і порожній рядок різняться
   ---
-  duration_ms: 0.174203
+  duration_ms: 0.264439
   type: 'test'
   ...
 # Subtest: Кіровоград: прогноз не є графіком
 ok 139 - Кіровоград: прогноз не є графіком
   ---
-  duration_ms: 0.097718
+  duration_ms: 0.15235
   type: 'test'
   ...
 # Subtest: Кіровоград: неявна або невідома дата відхиляється
 ok 140 - Кіровоград: неявна або невідома дата відхиляється
   ---
-  duration_ms: 0.100713
+  duration_ms: 0.178069
   type: 'test'
   ...
 # Subtest: Кіровоград: повний первинний графік без резерву
 ok 141 - Кіровоград: повний первинний графік без резерву
   ---
-  duration_ms: 8.024135
+  duration_ms: 12.791239
   type: 'test'
   ...
 # Subtest: Кіровоград: резерв після помилки
 ok 142 - Кіровоград: резерв після помилки
   ---
-  duration_ms: 8.226661
+  duration_ms: 11.779464
   type: 'test'
   ...
 # Subtest: Сховище: захищені файли й невідомі дані не видаляються
 ok 143 - Сховище: захищені файли й невідомі дані не видаляються
   ---
-  duration_ms: 0.348287
+  duration_ms: 0.453544
   type: 'test'
   ...
 # Subtest: Сховище: видаляються старі тимчасові файли, свіжі не зачіпаються
 ok 144 - Сховище: видаляються старі тимчасові файли, свіжі не зачіпаються
   ---
-  duration_ms: 0.137247
+  duration_ms: 0.22523
   type: 'test'
   ...
 # Subtest: Сховище: бюджет видаляє старіший кеш першим
 ok 145 - Сховище: бюджет видаляє старіший кеш першим
   ---
-  duration_ms: 0.102755
+  duration_ms: 0.156396
   type: 'test'
   ...
 # Subtest: Історія: глобальне очищення без нової зміни
 ok 146 - Історія: глобальне очищення без нової зміни
   ---
-  duration_ms: 1.141175
+  duration_ms: 2.841905
   type: 'test'
   ...
 # Subtest: Історія: максимум 40 записів за 7 календарних днів
 ok 147 - Історія: максимум 40 записів за 7 календарних днів
   ---
-  duration_ms: 0.1593
+  duration_ms: 0.218599
   type: 'test'
   ...
 # Subtest: Календар: стороння подія не належить Світлу
 ok 148 - Календар: стороння подія не належить Світлу
   ---
-  duration_ms: 0.15205
+  duration_ms: 0.208985
   type: 'test'
   ...
 # Subtest: Календар: очищення лише старих власних подій
 ok 149 - Календар: очищення лише старих власних подій
   ---
-  duration_ms: 1.426746
+  duration_ms: 3.099414
   type: 'test'
   ...
 # Subtest: Імпорт не активує очищення календаря
 ok 150 - Імпорт не активує очищення календаря
   ---
-  duration_ms: 0.230899
+  duration_ms: 0.301585
   type: 'test'
   ...
 # Subtest: Скидання: перше скасування не видаляє налаштування
 ok 151 - Скидання: перше скасування не видаляє налаштування
   ---
-  duration_ms: 1.289959
+  duration_ms: 2.520421
   type: 'test'
   ...
 # Subtest: Скидання: неправильне слово не видаляє дані
 ok 152 - Скидання: неправильне слово не видаляє дані
   ---
-  duration_ms: 0.863876
+  duration_ms: 3.82631
   type: 'test'
   ...
 # Subtest: Скидання: червоне підтвердження, дані видалено, сторонні файли й сповіщення збережено
 ok 153 - Скидання: червоне підтвердження, дані видалено, сторонні файли й сповіщення збережено
   ---
-  duration_ms: 2.993433
+  duration_ms: 1.009122
   type: 'test'
   ...
 # Subtest: Скидання: останнє підтвердження можна скасувати
 ok 154 - Скидання: останнє підтвердження можна скасувати
   ---
-  duration_ms: 0.914051
+  duration_ms: 1.015151
   type: 'test'
   ...
 # Subtest: Скидання: старі налаштування не відновлюються навіть за наявності старої копії
 ok 155 - Скидання: старі налаштування не відновлюються навіть за наявності старої копії
   ---
-  duration_ms: 0.833109
+  duration_ms: 0.883933
   type: 'test'
   ...
 # Subtest: Сховище: видалення основного кешу не залишає резерв і маркер спроби
 ok 156 - Сховище: видалення основного кешу не залишає резерв і маркер спроби
   ---
-  duration_ms: 0.269307
+  duration_ms: 0.309858
   type: 'test'
   ...
 # Subtest: Кіровоград: старіший резерв не підміняє новіший неповний графік
 ok 157 - Кіровоград: старіший резерв не підміняє новіший неповний графік
   ---
-  duration_ms: 1.678126
+  duration_ms: 1.714045
   type: 'test'
   ...
 # Subtest: Сховище: видалення старих знімків навіть без оновлення їх оператора
 ok 158 - Сховище: видалення старих знімків навіть без оновлення їх оператора
   ---
-  duration_ms: 0.920842
+  duration_ms: 1.035582
   type: 'test'
   ...
 # Subtest: Bug report: відкриття форми без передавання діагностики
 ok 159 - Bug report: відкриття форми без передавання діагностики
   ---
-  duration_ms: 0.706387
+  duration_ms: 0.800107
   type: 'test'
   ...
 # Subtest: Bug report: копіювання тільки за вибором
 ok 160 - Bug report: копіювання тільки за вибором
   ---
-  duration_ms: 0.68152
+  duration_ms: 0.735129
   type: 'test'
   ...
 # Subtest: Bug report: скасування
 ok 161 - Bug report: скасування
   ---
-  duration_ms: 0.666898
+  duration_ms: 0.697402
   type: 'test'
   ...
 # Subtest: Bug report: офіційний репозиторій за замовчуванням
 ok 162 - Bug report: офіційний репозиторій за замовчуванням
   ---
-  duration_ms: 0.663463
+  duration_ms: 0.818464
   type: 'test'
   ...
 # Subtest: Перший запуск: область, оператор, черга, потім меню
 ok 163 - Перший запуск: область, оператор, черга, потім меню
   ---
-  duration_ms: 1.242989
+  duration_ms: 1.362875
   type: 'test'
   ...
 # Subtest: Перший запуск: скасування області без запису та мережі
 ok 164 - Перший запуск: скасування області без запису та мережі
   ---
-  duration_ms: 0.468028
+  duration_ms: 0.493334
   type: 'test'
   ...
 # Subtest: Перший запуск: скасування черги не зберігає регіон
 ok 165 - Перший запуск: скасування черги не зберігає регіон
   ---
-  duration_ms: 0.607769
+  duration_ms: 0.615067
   type: 'test'
   ...
 # Subtest: Перший запуск офлайн: поле черги порожнє
 ok 166 - Перший запуск офлайн: поле черги порожнє
   ---
-  duration_ms: 0.743163
+  duration_ms: 0.838935
   type: 'test'
   ...
 # Subtest: Віджет до налаштування: немає графіка і мережевих запитів
 ok 167 - Віджет до налаштування: немає графіка і мережевих запитів
   ---
-  duration_ms: 0.454276
+  duration_ms: 0.508778
   type: 'test'
   ...
 # Subtest: Порожній або неповний файл не є завершеним налаштуванням
 ok 168 - Порожній або неповний файл не є завершеним налаштуванням
   ---
-  duration_ms: 1.649723
+  duration_ms: 1.815948
   type: 'test'
   ...
 # Subtest: Оновлення: справжні налаштування збережено без повторного майстра
 ok 169 - Оновлення: справжні налаштування збережено без повторного майстра
   ---
-  duration_ms: 0.925428
+  duration_ms: 0.903623
   type: 'test'
   ...
 # Subtest: Міграція: дійсний старий регіон і черга
 ok 170 - Міграція: дійсний старий регіон і черга
   ---
-  duration_ms: 0.756553
+  duration_ms: 0.884283
   type: 'test'
   ...
 # Subtest: Після скидання чистий запуск навіть за наявності старої версії
 ok 171 - Після скидання чистий запуск навіть за наявності старої версії
   ---
-  duration_ms: 0.576942
+  duration_ms: 0.872366
   type: 'test'
   ...
 # Subtest: Неправильний прапорець fixed без параметра не пропускає майстер
 ok 172 - Неправильний прапорець fixed без параметра не пропускає майстер
   ---
-  duration_ms: 0.531103
+  duration_ms: 1.254602
   type: 'test'
   ...
 # Subtest: Явний параметр віджета продовжує працювати без основної черги
 ok 173 - Явний параметр віджета продовжує працювати без основної черги
   ---
-  duration_ms: 0.727389
+  duration_ms: 1.499621
   type: 'test'
   ...
 # Subtest: Перший запуск: Дніпропетровщина, ЦЕК і черга не 5.2
 ok 174 - Перший запуск: Дніпропетровщина, ЦЕК і черга не 5.2
   ---
-  duration_ms: 0.910175
+  duration_ms: 1.771412
   type: 'test'
   ...
 # Subtest: Перший запуск: скасування вибору оператора
 ok 175 - Перший запуск: скасування вибору оператора
   ---
-  duration_ms: 0.457261
+  duration_ms: 1.209203
   type: 'test'
   ...
 # Subtest: Дійсна резервна копія налаштувань не підміняється стандартною чергою
 ok 176 - Дійсна резервна копія налаштувань не підміняється стандартною чергою
   ---
-  duration_ms: 0.696222
+  duration_ms: 1.70405
   type: 'test'
   ...
 # Subtest: До кінця дня: small
 ok 177 - До кінця дня: small
   ---
-  duration_ms: 1.103157
+  duration_ms: 1.81026
   type: 'test'
   ...
 # Subtest: До кінця дня: medium
 ok 178 - До кінця дня: medium
   ---
-  duration_ms: 0.678375
+  duration_ms: 2.985773
   type: 'test'
   ...
 # Subtest: До кінця дня: large
 ok 179 - До кінця дня: large
   ---
-  duration_ms: 2.313186
+  duration_ms: 0.903983
   type: 'test'
   ...
 # Subtest: До кінця дня: extraLarge
 ok 180 - До кінця дня: extraLarge
   ---
-  duration_ms: 0.756163
+  duration_ms: 0.806547
   type: 'test'
   ...
 # Subtest: До кінця дня: extraLargePortrait
 ok 181 - До кінця дня: extraLargePortrait
   ---
-  duration_ms: 0.763654
+  duration_ms: 0.754568
   type: 'test'
   ...
 # Subtest: До кінця дня: accessoryCircular
 ok 182 - До кінця дня: accessoryCircular
   ---
-  duration_ms: 0.819679
+  duration_ms: 0.825885
   type: 'test'
   ...
 # Subtest: До кінця дня: accessoryRectangular
 ok 183 - До кінця дня: accessoryRectangular
   ---
-  duration_ms: 0.722592
+  duration_ms: 0.712675
   type: 'test'
   ...
 # Subtest: До кінця дня: accessoryInline
 ok 184 - До кінця дня: accessoryInline
   ---
-  duration_ms: 0.557642
+  duration_ms: 0.876161
   type: 'test'
   ...
 # Subtest: Невідомий залишок дня не показується як гарантоване світло
 ok 185 - Невідомий залишок дня не показується як гарантоване світло
   ---
-  duration_ms: 0.784005
+  duration_ms: 0.853267
   type: 'test'
   ...
 # Subtest: До кінця дня, коли відомий завтрашній графік: small
 ok 186 - До кінця дня, коли відомий завтрашній графік: small
   ---
-  duration_ms: 0.91363
+  duration_ms: 0.970474
   type: 'test'
   ...
 # Subtest: До кінця дня, коли відомий завтрашній графік: medium
 ok 187 - До кінця дня, коли відомий завтрашній графік: medium
   ---
-  duration_ms: 0.745857
+  duration_ms: 0.993328
   type: 'test'
   ...
 # Subtest: До кінця дня, коли відомий завтрашній графік: large
 ok 188 - До кінця дня, коли відомий завтрашній графік: large
   ---
-  duration_ms: 0.862874
+  duration_ms: 1.030424
   type: 'test'
   ...
 # Subtest: До кінця дня, коли відомий завтрашній графік: extraLarge
 ok 189 - До кінця дня, коли відомий завтрашній графік: extraLarge
   ---
-  duration_ms: 0.852038
+  duration_ms: 0.884274
   type: 'test'
   ...
 # Subtest: До кінця дня, коли відомий завтрашній графік: extraLargePortrait
 ok 190 - До кінця дня, коли відомий завтрашній графік: extraLargePortrait
   ---
-  duration_ms: 0.994142
+  duration_ms: 0.997094
   type: 'test'
   ...
 # Subtest: До кінця дня, коли відомий завтрашній графік: accessoryCircular
 ok 191 - До кінця дня, коли відомий завтрашній графік: accessoryCircular
   ---
-  duration_ms: 0.781751
+  duration_ms: 1.205428
   type: 'test'
   ...
 # Subtest: До кінця дня, коли відомий завтрашній графік: accessoryRectangular
 ok 192 - До кінця дня, коли відомий завтрашній графік: accessoryRectangular
   ---
-  duration_ms: 0.715802
+  duration_ms: 0.922952
   type: 'test'
   ...
 # Subtest: До кінця дня, коли відомий завтрашній графік: accessoryInline
 ok 193 - До кінця дня, коли відомий завтрашній графік: accessoryInline
   ---
-  duration_ms: 0.727209
+  duration_ms: 0.650511
   type: 'test'
   ...
 # Subtest: До кінця дня, вимкнення завтра рівно опівночі
 ok 194 - До кінця дня, вимкнення завтра рівно опівночі
   ---
-  duration_ms: 0.792357
+  duration_ms: 0.79593
   type: 'test'
   ...
 # Subtest: Вимкнення ще сьогодні: справжній час збережено
 ok 195 - Вимкнення ще сьогодні: справжній час збережено
   ---
-  duration_ms: 0.801831
+  duration_ms: 0.805184
   type: 'test'
   ...
 # Subtest: Відновлення після опівночі: не підмінено фразою до кінця дня
 ok 196 - Відновлення після опівночі: не підмінено фразою до кінця дня
   ---
-  duration_ms: 0.801301
+  duration_ms: 0.983773
   type: 'test'
   ...
 # Subtest: До кінця дня: стиль ring
 ok 197 - До кінця дня: стиль ring
   ---
-  duration_ms: 0.79438
+  duration_ms: 0.919316
   type: 'test'
   ...
 # Subtest: До кінця дня: стиль none
 ok 198 - До кінця дня: стиль none
   ---
-  duration_ms: 0.74816
+  duration_ms: 0.789511
   type: 'test'
   ...
 # Subtest: Збережений графік: напис до кінця дня з попередженням
 ok 199 - Збережений графік: напис до кінця дня з попередженням
   ---
-  duration_ms: 1.538324
+  duration_ms: 1.673253
   type: 'test'
   ...
 # Subtest: Мале кільце показує чотири години без дублювання опівночі
 ok 200 - Мале кільце показує чотири години без дублювання опівночі
   ---
-  duration_ms: 0.969695
+  duration_ms: 1.076553
   type: 'test'
   ...
 # Subtest: Прямокутний віджет показує шкалу під стовпчиками
 ok 201 - Прямокутний віджет показує шкалу під стовпчиками
   ---
-  duration_ms: 0.91947
+  duration_ms: 4.492735
   type: 'test'
   ...
 # Subtest: Прямокутний віджет зберігає явно вибрану чергу
 ok 202 - Прямокутний віджет зберігає явно вибрану чергу
   ---
-  duration_ms: 0.740388
+  duration_ms: 1.281242
   type: 'test'
   ...
 # Subtest: Легенда великого віджета ставить текст перед зразком тієї ж висоти
 ok 203 - Легенда великого віджета ставить текст перед зразком тієї ж висоти
   ---
-  duration_ms: 4.320589
+  duration_ms: 1.143244
   type: 'test'
   ...
 # Subtest: YASNO: перемішані інтервали розташовуються за часом, пропуски невідомі
 ok 204 - YASNO: перемішані інтервали розташовуються за часом, пропуски невідомі
   ---
-  duration_ms: 0.09921
+  duration_ms: 0.135925
   type: 'test'
   ...
 # Subtest: Пошкоджений основний кеш: валідна копія зберігає графік із попередженням
 ok 205 - Пошкоджений основний кеш: валідна копія зберігає графік із попередженням
   ---
-  duration_ms: 1.539916
+  duration_ms: 1.473562
   type: 'test'
   ...
 # Subtest: Відновлення налаштувань не перезаписує справну резервну копію
 ok 206 - Відновлення налаштувань не перезаписує справну резервну копію
   ---
-  duration_ms: 0.956795
+  duration_ms: 1.029483
   type: 'test'
   ...
 # Subtest: Тестове сповіщення доступне з меню без увімкнених нагадувань
 ok 207 - Тестове сповіщення доступне з меню без увімкнених нагадувань
   ---
-  duration_ms: 0.794922
+  duration_ms: 0.855069
   type: 'test'
   ...
 # Subtest: Календар не видаляє сторонню подію навіть із подібною приміткою
 ok 208 - Календар не видаляє сторонню подію навіть із подібною приміткою
   ---
-  duration_ms: 0.932339
+  duration_ms: 1.128392
   type: 'test'
   ...
 # Subtest: Рядок над годинником показує лише статус навіть із заданою чергою
 ok 209 - Рядок над годинником показує лише статус навіть із заданою чергою
   ---
-  duration_ms: 0.739677
+  duration_ms: 0.747147
   type: 'test'
   ...
 # Subtest: Рядок над годинником зберігає повідомлення про недоступний графік
 ok 210 - Рядок над годинником зберігає повідомлення про недоступний графік
   ---
-  duration_ms: 0.637554
+  duration_ms: 0.589819
   type: 'test'
   ...
 # Subtest: Надвеликий формат обмежує ширину стовпчиків і шкали на iPhone
 ok 211 - Надвеликий формат обмежує ширину стовпчиків і шкали на iPhone
   ---
-  duration_ms: 1.587088
+  duration_ms: 1.820726
   type: 'test'
   ...
 # Subtest: Надвеликий віджет зберігає повну ширину графіка на iPad
 ok 212 - Надвеликий віджет зберігає повну ширину графіка на iPad
   ---
-  duration_ms: 0.895674
+  duration_ms: 1.170144
   type: 'test'
   ...
 # Subtest: Велике кільце розташоване між рівними гнучкими відступами
 ok 213 - Велике кільце розташоване між рівними гнучкими відступами
   ---
-  duration_ms: 0.997517
+  duration_ms: 1.006999
   type: 'test'
   ...
 # Subtest: Автоматичний формат показує кільця на малому й звичайному великому віджетах
 ok 214 - Автоматичний формат показує кільця на малому й звичайному великому віджетах
   ---
-  duration_ms: 2.158391
+  duration_ms: 1.744361
   type: 'test'
   ...
 # Subtest: Середній віджет в автоматичному режимі має стовпчики
 ok 215 - Середній віджет в автоматичному режимі має стовпчики
   ---
-  duration_ms: 1.041995
+  duration_ms: 1.102883
   type: 'test'
   ...
 # Subtest: Збережені стовпчики в налаштуваннях великого віджета не підміняються
 ok 216 - Збережені стовпчики в налаштуваннях великого віджета не підміняються
   ---
-  duration_ms: 0.899048
+  duration_ms: 0.82904
   type: 'test'
   ...
 # Subtest: Велике кільце залишає місце для списку, довший список доступний у меню
 ok 217 - Велике кільце залишає місце для списку, довший список доступний у меню
   ---
-  duration_ms: 0.986
+  duration_ms: 3.34837
   type: 'test'
   ...
 # Subtest: Перший запуск показує всі регіони з однаковим позначенням покриття
 ok 218 - Перший запуск показує всі регіони з однаковим позначенням покриття
   ---
-  duration_ms: 0.614108
+  duration_ms: 0.596991
   type: 'test'
   ...
 # Subtest: Збережені Чернівці залишаються в налаштуваннях і показують статус покриття
 ok 219 - Збережені Чернівці залишаються в налаштуваннях і показують статус покриття
   ---
-  duration_ms: 0.540677
+  duration_ms: 0.532843
   type: 'test'
   ...
 # Subtest: Чернівецький параметр віджета залишається розпізнаним без запиту до джерела
 ok 220 - Чернівецький параметр віджета залишається розпізнаним без запиту до джерела
   ---
-  duration_ms: 0.523491
+  duration_ms: 0.976763
   type: 'test'
   ...
 # Subtest: Обидва високі формати мігрують старі стовпчики на кільце зі статусом і годинами
 ok 221 - Обидва високі формати мігрують старі стовпчики на кільце зі статусом і годинами
   ---
-  duration_ms: 1.843356
+  duration_ms: 4.532266
   type: 'test'
   ...
 # Subtest: Чернівці: вибір регіону без джерела відкриває посилання без збереження черги
 ok 222 - Чернівці: вибір регіону без джерела відкриває посилання без збереження черги
   ---
-  duration_ms: 0.580207
+  duration_ms: 1.567564
   type: 'test'
   ...
 # Subtest: GitHub: оновлення віддає перевагу файлу з номером версії
 ok 223 - GitHub: оновлення віддає перевагу файлу з номером версії
   ---
-  duration_ms: 0.73457
+  duration_ms: 2.313268
   type: 'test'
   ...
 # Subtest: Оновлення біля межі 13:30 · accessoryInline
 ok 224 - Оновлення біля межі 13:30 · accessoryInline
   ---
-  duration_ms: 0.69502
+  duration_ms: 1.906415
   type: 'test'
   ...
 # Subtest: Оновлення біля межі 13:30 · accessoryCircular
 ok 225 - Оновлення біля межі 13:30 · accessoryCircular
   ---
-  duration_ms: 0.970817
+  duration_ms: 2.911261
   type: 'test'
   ...
 # Subtest: Оновлення біля межі 13:30 · accessoryRectangular
 ok 226 - Оновлення біля межі 13:30 · accessoryRectangular
   ---
-  duration_ms: 0.806999
+  duration_ms: 2.12171
   type: 'test'
   ...
 # Subtest: Оновлення біля межі 13:30 · large
 ok 227 - Оновлення біля межі 13:30 · large
   ---
-  duration_ms: 0.888062
+  duration_ms: 2.646731
   type: 'test'
   ...
 # Subtest: Можливе вимкнення має статус і час оновлення
 ok 228 - Можливе вимкнення має статус і час оновлення
   ---
-  duration_ms: 0.775172
+  duration_ms: 2.238887
   type: 'test'
   ...
 # Subtest: Без часу відновлення немає порожнього «За графіком —»
 ok 229 - Без часу відновлення немає порожнього «За графіком —»
   ---
-  duration_ms: 0.711975
+  duration_ms: 2.118795
   type: 'test'
   ...
 # Subtest: Завтрашній графік із кешу позначено окремо
 ok 230 - Завтрашній графік із кешу позначено окремо
   ---
-  duration_ms: 1.883125
+  duration_ms: 5.797132
   type: 'test'
   ...
 # Subtest: Завтра можливі вимкнення не виглядають як нуль годин
 ok 231 - Завтра можливі вимкнення не виглядають як нуль годин
   ---
-  duration_ms: 1.080983
+  duration_ms: 3.217071
   type: 'test'
   ...
 # Subtest: Актуальне очікування YASNO не підміняється резервом
 ok 232 - Актуальне очікування YASNO не підміняється резервом
   ---
-  duration_ms: 0.646878
+  duration_ms: 1.834226
   type: 'test'
   ...
 # Subtest: Пропущена черга зі старим очікуванням не блокує резерв
 ok 233 - Пропущена черга зі старим очікуванням не блокує резерв
   ---
-  duration_ms: 1.407917
+  duration_ms: 4.090639
   type: 'test'
   ...
 # Subtest: Дані вчорашньої публікації у звіті не вважаються свіжими після 36 годин
 ok 234 - Дані вчорашньої публікації у звіті не вважаються свіжими після 36 годин
   ---
-  duration_ms: 2.829956
+  duration_ms: 5.332071
   type: 'test'
   ...
 # Subtest: Збій резерву є попередженням лише за наявності придатної відповіді
 ok 235 - Збій резерву є попередженням лише за наявності придатної відповіді
   ---
-  duration_ms: 0.293153
+  duration_ms: 0.355336
   type: 'test'
   ...
 # Subtest: Застарілий резерв не замінює свіжий частковий графік
 ok 236 - Застарілий резерв не замінює свіжий частковий графік
   ---
-  duration_ms: 0.985178
+  duration_ms: 2.625149
   type: 'test'
   ...
 # Subtest: Кандидат оновлюється до стабільного випуску того самого номера
 ok 237 - Кандидат оновлюється до стабільного випуску того самого номера
   ---
-  duration_ms: 1.272583
+  duration_ms: 1.994377
   type: 'test'
   ...
 # Subtest: Застарілий план на завтра не використовується в підсумку
 ok 238 - Застарілий план на завтра не використовується в підсумку
   ---
-  duration_ms: 1.01257
+  duration_ms: 2.554001
   type: 'test'
   ...
 # Subtest: Межа звичайного оновлення зберігається до пізнішої зміни графіка
 ok 239 - Межа звичайного оновлення зберігається до пізнішої зміни графіка
   ---
-  duration_ms: 0.704124
+  duration_ms: 1.957182
   type: 'test'
   ...
 # Subtest: Кіровоград: тимчасова відмова в доступі відрізняється від регіону без джерела
 ok 240 - Кіровоград: тимчасова відмова в доступі відрізняється від регіону без джерела
   ---
-  duration_ms: 1.270139
+  duration_ms: 3.350903
   type: 'test'
   ...
 # Subtest: Вимкнення календаря з автоочищенням зберігає вчорашні події
 ok 241 - Вимкнення календаря з автоочищенням зберігає вчорашні події
   ---
-  duration_ms: 1.678226
+  duration_ms: 2.790698
   type: 'test'
   ...
 # Subtest: Сповіщення підчерги 1.1 зберігаються після зміни черги 1
 ok 242 - Сповіщення підчерги 1.1 зберігаються після зміни черги 1
   ---
-  duration_ms: 0.998729
+  duration_ms: 2.133808
   type: 'test'
   ...
 # Subtest: Імпорт оформлення не може змінити джерело оновлень
 ok 243 - Імпорт оформлення не може змінити джерело оновлень
   ---
-  duration_ms: 1.360085
+  duration_ms: 2.63259
   type: 'test'
   ...
 # Subtest: Дев’ятий профіль не видаляє восьмий без згоди
 ok 244 - Дев’ятий профіль не видаляє восьмий без згоди
   ---
-  duration_ms: 1.510352
+  duration_ms: 2.54619
   type: 'test'
   ...
 # Subtest: Порівняння черг не показує 0 хв для повністю невідомого дня
 ok 245 - Порівняння черг не показує 0 хв для повністю невідомого дня
   ---
-  duration_ms: 1.162156
+  duration_ms: 2.113777
   type: 'test'
   ...
 # Subtest: Можливий інтервал не видається за точний нуль у порівнянні
 ok 246 - Можливий інтервал не видається за точний нуль у порівнянні
   ---
-  duration_ms: 3.803948
+  duration_ms: 1.936
   type: 'test'
   ...
 # Subtest: Кеш: пошкоджена таблиця черг не перериває запуск віджета
 ok 247 - Кеш: пошкоджена таблиця черг не перериває запуск віджета
   ---
-  duration_ms: 1.409549
+  duration_ms: 2.337145
   type: 'test'
   ...
 # Subtest: Старий план не створює нагадування про початок вимкнення опівночі
 ok 248 - Старий план не створює нагадування про початок вимкнення опівночі
   ---
-  duration_ms: 0.15916
+  duration_ms: 0.463739
   type: 'test'
   ...
 # Subtest: Завтрашній план із кешу не створює нагадування про відновлення
 ok 249 - Завтрашній план із кешу не створює нагадування про відновлення
   ---
-  duration_ms: 0.147082
+  duration_ms: 0.250047
   type: 'test'
   ...
 # Subtest: Кіровоградщина залишається у профілі без запитів до заблокованих каналів
 ok 250 - Кіровоградщина залишається у профілі без запитів до заблокованих каналів
   ---
-  duration_ms: 0.865227
+  duration_ms: 1.696578
   type: 'test'
   ...
 # Subtest: Частковий графік у звіті відрізняється від порожньої відповіді
 ok 251 - Частковий графік у звіті відрізняється від порожньої відповіді
   ---
-  duration_ms: 0.255796
+  duration_ms: 0.423849
   type: 'test'
   ...
 # Subtest: Підтверджене відновлення рівно о 00:00
 ok 252 - Підтверджене відновлення рівно о 00:00
   ---
-  duration_ms: 1.269188
+  duration_ms: 3.153205
   type: 'test'
   ...
 # Subtest: Безперервне вимкнення опівночі дає одне відновлення вранці
 ok 253 - Безперервне вимкнення опівночі дає одне відновлення вранці
   ---
-  duration_ms: 0.193362
+  duration_ms: 0.424981
   type: 'test'
   ...
 # Subtest: Пошкоджений рядок кешу відновлюється з резерву до мережевого запиту
 ok 254 - Пошкоджений рядок кешу відновлюється з резерву до мережевого запиту
   ---
-  duration_ms: 1.819349
+  duration_ms: 9.163669
   type: 'test'
   ...
 # Subtest: Без джерела в діагностиці немає сторонніх операторів
 ok 255 - Без джерела в діагностиці немає сторонніх операторів
   ---
-  duration_ms: 0.964528
+  duration_ms: 1.155533
   type: 'test'
   ...
 # Subtest: Для неповного дня відомий стан зараз залишається на екрані блокування
 ok 256 - Для неповного дня відомий стан зараз залишається на екрані блокування
   ---
-  duration_ms: 1.148726
+  duration_ms: 1.388754
   type: 'test'
   ...
 # Subtest: Біля невідомого інтервалу немає прогнозу про наявність світла
 ok 257 - Біля невідомого інтервалу немає прогнозу про наявність світла
   ---
-  duration_ms: 0.784786
+  duration_ms: 1.098897
   type: 'test'
   ...
 # Subtest: Неповний день без підтверджених вимкнень не показує ≥ 0 хв
 ok 258 - Неповний день без підтверджених вимкнень не показує ≥ 0 хв
   ---
-  duration_ms: 1.077128
+  duration_ms: 1.158086
   type: 'test'
   ...
 # Subtest: За відсутності зміни стану календар не видаляє поточне вимкнення під час відключення синхронізації
 ok 259 - За відсутності зміни стану календар не видаляє поточне вимкнення під час відключення синхронізації
   ---
-  duration_ms: 1.172352
+  duration_ms: 1.701146
   type: 'test'
   ...
 # Subtest: Перехід на літній час скорочує зворотний відлік на одну годину
 ok 260 - Перехід на літній час скорочує зворотний відлік на одну годину
   ---
-  duration_ms: 1.017538
+  duration_ms: 1.392269
   type: 'test'
   ...
 # Subtest: Неповний запис залишає працездатним поточний скрипт · /docs/Світло.js
 ok 261 - Неповний запис залишає працездатним поточний скрипт · /docs/Світло.js
   ---
-  duration_ms: 1.088475
+  duration_ms: 1.232148
   type: 'test'
   ...
 # Subtest: Неповний запис залишає працездатним поточний скрипт · /docs/Світло.js.svitlo-backup
 ok 262 - Неповний запис залишає працездатним поточний скрипт · /docs/Світло.js.svitlo-backup
   ---
-  duration_ms: 0.819839
+  duration_ms: 1.280221
   type: 'test'
   ...
 # Subtest: Під час експорту власний репозиторій залишається на пристрої
 ok 263 - Під час експорту власний репозиторій залишається на пристрої
   ---
-  duration_ms: 0.140833
+  duration_ms: 0.131308
   type: 'test'
   ...
 # Subtest: Київ: діагностика містить лише власні джерела оператора
 ok 264 - Київ: діагностика містить лише власні джерела оператора
   ---
-  duration_ms: 0.747289
+  duration_ms: 0.801288
   type: 'test'
   ...
 # Subtest: Восени відлік до 05:00 включає повторену годину
 ok 265 - Восени відлік до 05:00 включає повторену годину
   ---
-  duration_ms: 1.011388
+  duration_ms: 0.955832
   type: 'test'
   ...
 # Subtest: Повторний запит · 503 · 2
 ok 266 - Повторний запит · 503 · 2
   ---
-  duration_ms: 0.844215
+  duration_ms: 0.997174
   type: 'test'
   ...
 # Subtest: Повторний запит · 429 · 1
 ok 267 - Повторний запит · 429 · 1
   ---
-  duration_ms: 0.592425
+  duration_ms: 0.617722
   type: 'test'
   ...
 # Subtest: Повторний запит · 403 · 1
 ok 268 - Повторний запит · 403 · 1
   ---
-  duration_ms: 0.71472
+  duration_ms: 0.516028
   type: 'test'
   ...
 # Subtest: Повторний запит · 503 · 1
 ok 269 - Повторний запит · 503 · 1
   ---
-  duration_ms: 0.700188
+  duration_ms: 0.615558
   type: 'test'
   ...
 # Subtest: Повторний запит · Error: timeout · 2
 ok 270 - Повторний запит · Error: timeout · 2
   ---
-  duration_ms: 0.895684
+  duration_ms: 0.903793
   type: 'test'
   ...
 # Subtest: Повторний запит · [object Object] · 1
 ok 271 - Повторний запит · [object Object] · 1
   ---
-  duration_ms: 0.654649
+  duration_ms: 0.618262
   type: 'test'
   ...
 # Subtest: Загальний бюджет запитів не поновлюється при зміні джерела
 ok 272 - Загальний бюджет запитів не поновлюється при зміні джерела
   ---
-  duration_ms: 0.829733
+  duration_ms: 0.821889
   type: 'test'
   ...
 # Subtest: Тимчасовий збій дає лише одну повторну спробу
 ok 273 - Тимчасовий збій дає лише одну повторну спробу
   ---
-  duration_ms: 0.560097
+  duration_ms: 0.635128
   type: 'test'
   ...
 # Subtest: Зависла спроба з кешем не блокує нові запити до кінця вікна
 ok 274 - Зависла спроба з кешем не блокує нові запити до кінця вікна
   ---
-  duration_ms: 1.493357
+  duration_ms: 1.565601
   type: 'test'
   ...
 # Subtest: Вісім запусків одночасно · пізня відповідь не затирає результат нового запиту
 ok 275 - Вісім запусків одночасно · пізня відповідь не затирає результат нового запиту
   ---
-  duration_ms: 55.247275
+  duration_ms: 28.648622
   type: 'test'
   ...
 # Subtest: Обидві копії кешу пошкоджені · отримуємо перевірений свіжий графік
 ok 276 - Обидві копії кешу пошкоджені · отримуємо перевірений свіжий графік
   ---
-  duration_ms: 5.015559
+  duration_ms: 2.028159
   type: 'test'
   ...
 # Subtest: Неповний запис тимчасового файла не пошкоджує основний графік
 ok 277 - Неповний запис тимчасового файла не пошкоджує основний графік
   ---
-  duration_ms: 4.336823
+  duration_ms: 3.389521
   type: 'test'
   ...
 # Subtest: Порожня сітка не витісняє останній справний план без попередження
 ok 278 - Порожня сітка не витісняє останній справний план без попередження
   ---
-  duration_ms: 2.416801
+  duration_ms: 4.405254
   type: 'test'
   ...
 # Subtest: Офлайн через три доби немає прогнозу з минулої дати
 ok 279 - Офлайн через три доби немає прогнозу з минулої дати
   ---
-  duration_ms: 4.033435
+  duration_ms: 3.979211
   type: 'test'
   ...
 # Subtest: Перехід року під час відповіді · відображається тільки нова дата
 ok 280 - Перехід року під час відповіді · відображається тільки нова дата
   ---
-  duration_ms: 2.566028
+  duration_ms: 2.222542
   type: 'test'
   ...
 # Subtest: Відмова у календарі та сповіщеннях не приховує віджет
 ok 281 - Відмова у календарі та сповіщеннях не приховує віджет
   ---
-  duration_ms: 2.542331
+  duration_ms: 2.474522
   type: 'test'
   ...
 # Subtest: Вісім профілів одного оператора використовують спільну відповідь
 ok 282 - Вісім профілів одного оператора використовують спільну відповідь
   ---
-  duration_ms: 3.095047
+  duration_ms: 3.114787
   type: 'test'
   ...
 # Subtest: SHA-256 · empty
 ok 283 - SHA-256 · empty
   ---
-  duration_ms: 0.915424
+  duration_ms: 0.993258
   type: 'test'
   ...
 # Subtest: SHA-256 · UTF-8
 ok 284 - SHA-256 · UTF-8
   ---
-  duration_ms: 0.319993
+  duration_ms: 0.231389
   type: 'test'
   ...
 # Subtest: SHA-256 · 55
 ok 285 - SHA-256 · 55
   ---
-  duration_ms: 0.173022
+  duration_ms: 0.217589
   type: 'test'
   ...
 # Subtest: SHA-256 · 56
 ok 286 - SHA-256 · 56
   ---
-  duration_ms: 0.222777
+  duration_ms: 0.247684
   type: 'test'
   ...
 # Subtest: SHA-256 · 64
 ok 287 - SHA-256 · 64
   ---
-  duration_ms: 0.403239
+  duration_ms: 0.206061
   type: 'test'
   ...
 # Subtest: SHA-256 · script
 ok 288 - SHA-256 · script
   ---
-  duration_ms: 19.417811
+  duration_ms: 22.815436
   type: 'test'
   ...
 # Subtest: Перевірка файлу оновлення · ok
 ok 289 - Перевірка файлу оновлення · ok
   ---
-  duration_ms: 1.971549
+  duration_ms: 1.65823
   type: 'test'
   ...
 # Subtest: Перевірка файлу оновлення · size
 ok 290 - Перевірка файлу оновлення · size
   ---
-  duration_ms: 0.955384
+  duration_ms: 0.885205
   type: 'test'
   ...
 # Subtest: Перевірка файлу оновлення · digest
 ok 291 - Перевірка файлу оновлення · digest
   ---
-  duration_ms: 0.86002
+  duration_ms: 0.703291
   type: 'test'
   ...
 # Subtest: Збій запису історії не підміняє віджет повідомленням про помилку
 ok 292 - Збій запису історії не підміняє віджет повідомленням про помилку
   ---
-  duration_ms: 0.93289
+  duration_ms: 1.081701
   type: 'test'
   ...
 # Subtest: Кеш лише для читання · прямий параметр показує актуальну відповідь
 ok 293 - Кеш лише для читання · прямий параметр показує актуальну відповідь
   ---
-  duration_ms: 0.792597
+  duration_ms: 0.858785
   type: 'test'
   ...
 # Subtest: Повторна спроба не обходить вказану сервером паузу
 ok 294 - Повторна спроба не обходить вказану сервером паузу
   ---
-  duration_ms: 0.653277
+  duration_ms: 0.674838
   type: 'test'
   ...
 # Subtest: Чотири послідовні зміни протягом години · оновлюється останній план
 ok 295 - Чотири послідовні зміни протягом години · оновлюється останній план
   ---
-  duration_ms: 3.286687
+  duration_ms: 3.276381
   type: 'test'
   ...
 # Subtest: Повна доба без світла · компактний екран · small
 ok 296 - Повна доба без світла · компактний екран · small
   ---
-  duration_ms: 1.083738
+  duration_ms: 1.006407
   type: 'test'
   ...
 # Subtest: Повна доба без світла · компактний екран · medium
 ok 297 - Повна доба без світла · компактний екран · medium
   ---
-  duration_ms: 0.782783
+  duration_ms: 0.810072
   type: 'test'
   ...
 # Subtest: Повна доба без світла · компактний екран · large
 ok 298 - Повна доба без світла · компактний екран · large
   ---
-  duration_ms: 0.859598
+  duration_ms: 0.863863
   type: 'test'
   ...
 # Subtest: Повна доба без світла · компактний екран · extraLarge
 ok 299 - Повна доба без світла · компактний екран · extraLarge
   ---
-  duration_ms: 0.749923
+  duration_ms: 0.777553
   type: 'test'
   ...
 # Subtest: Повна доба без світла · компактний екран · extraLargePortrait
 ok 300 - Повна доба без світла · компактний екран · extraLargePortrait
   ---
-  duration_ms: 0.864407
+  duration_ms: 0.757563
   type: 'test'
   ...
 # Subtest: Повна доба без світла · компактний екран · accessoryInline
 ok 301 - Повна доба без світла · компактний екран · accessoryInline
   ---
-  duration_ms: 0.699397
+  duration_ms: 0.567366
   type: 'test'
   ...
 # Subtest: Повна доба без світла · компактний екран · accessoryCircular
 ok 302 - Повна доба без світла · компактний екран · accessoryCircular
   ---
-  duration_ms: 0.841111
+  duration_ms: 0.785444
   type: 'test'
   ...
 # Subtest: Повна доба без світла · компактний екран · accessoryRectangular
 ok 303 - Повна доба без світла · компактний екран · accessoryRectangular
   ---
-  duration_ms: 0.762963
+  duration_ms: 0.714588
   type: 'test'
   ...
 # Subtest: Паралельне оновлення не скасовує чинні нагадування
 ok 304 - Паралельне оновлення не скасовує чинні нагадування
   ---
-  duration_ms: 1.655682
+  duration_ms: 2.408693
   type: 'test'
   ...
 # Subtest: Зміни без нагадувань не потребують читання черги сповіщень
 ok 305 - Зміни без нагадувань не потребують читання черги сповіщень
   ---
-  duration_ms: 2.47444
+  duration_ms: 2.497025
   type: 'test'
   ...
 # Subtest: Короткий інтервал перед 12:30 має окремий сектор і стовпчик
 ok 306 - Короткий інтервал перед 12:30 має окремий сектор і стовпчик
   ---
-  duration_ms: 2.387127
+  duration_ms: 2.443945
   type: 'test'
   ...
 # Subtest: Пакетне оновлення вибирає резерв окремо для кожної черги
 ok 307 - Пакетне оновлення вибирає резерв окремо для кожної черги
   ---
-  duration_ms: 1.1908
+  duration_ms: 1.079909
   type: 'test'
   ...
 # Subtest: Часті зміни замінюють лише нагадування потрібної черги
 ok 308 - Часті зміни замінюють лише нагадування потрібної черги
   ---
-  duration_ms: 4.631518
+  duration_ms: 3.696925
   type: 'test'
   ...
 # Subtest: 10 000 відтворюваних графіків · добові суми, наступна зміна та покриття шкали
 ok 309 - 10 000 відтворюваних графіків · добові суми, наступна зміна та покриття шкали
   ---
-  duration_ms: 409.436065
+  duration_ms: 421.392163
   type: 'test'
   ...
 # Subtest: Два процеси · пізній запис втрачає право публікації після початку нового запиту
 ok 310 - Два процеси · пізній запис втрачає право публікації після початку нового запиту
   ---
-  duration_ms: 118.876177
+  duration_ms: 140.324844
   type: 'test'
   ...
 # Subtest: Між підготовкою та записом змінився власник запиту · застарілі дані не публікуються
 ok 311 - Між підготовкою та записом змінився власник запиту · застарілі дані не публікуються
   ---
-  duration_ms: 1.265271
+  duration_ms: 1.297416
   type: 'test'
   ...
 # Subtest: Тривалість доби за Києвом · 2026-03-29
 ok 312 - Тривалість доби за Києвом · 2026-03-29
   ---
-  duration_ms: 1.225141
+  duration_ms: 1.501134
   type: 'test'
   ...
 # Subtest: Тривалість доби за Києвом · 2026-10-25
 ok 313 - Тривалість доби за Києвом · 2026-10-25
   ---
-  duration_ms: 0.876014
+  duration_ms: 1.075331
   type: 'test'
   ...
 # Subtest: Тривалість доби за Києвом · 2026-03-30
 ok 314 - Тривалість доби за Києвом · 2026-03-30
   ---
-  duration_ms: 0.945118
+  duration_ms: 0.935981
   type: 'test'
   ...
 # Subtest: Пропущений інтервал 03–04 навесні не утворює вимкнення, повторений восени рахується двічі
 ok 315 - Пропущений інтервал 03–04 навесні не утворює вимкнення, повторений восени рахується двічі
   ---
-  duration_ms: 0.305111
+  duration_ms: 0.21191
   type: 'test'
   ...
 # Subtest: Аварійний режим прибирає тільки майбутні події вибраної черги та повертає їх після відновлення плану
 ok 316 - Аварійний режим прибирає тільки майбутні події вибраної черги та повертає їх після відновлення плану
   ---
-  duration_ms: 2.503903
+  duration_ms: 3.246626
   type: 'test'
   ...
 # Subtest: Застарілий аварійний статус не очищає календар
 ok 317 - Застарілий аварійний статус не очищає календар
   ---
-  duration_ms: 1.5158
+  duration_ms: 1.983331
   type: 'test'
   ...
 # Subtest: Текст про можливі аварійні відключення не скасовує майбутні події
 ok 318 - Текст про можливі аварійні відключення не скасовує майбутні події
   ---
-  duration_ms: 1.775152
+  duration_ms: 1.912664
   type: 'test'
   ...
 # Subtest: Миколаїв · повна добова матриця, накладання та пріоритет SURE_OFF
 ok 319 - Миколаїв · повна добова матриця, накладання та пріоритет SURE_OFF
   ---
-  duration_ms: 1.031528
+  duration_ms: 1.114511
   type: 'test'
   ...
 # Subtest: Робочий скрипт не містить парсера Telegram
 ok 320 - Робочий скрипт не містить парсера Telegram
   ---
-  duration_ms: 0.265891
+  duration_ms: 0.296117
   type: 'test'
   ...
 # Subtest: 180 днів роботи · понад тисяча оновлень, обмежена історія й очищення кешу
 ok 321 - 180 днів роботи · понад тисяча оновлень, обмежена історія й очищення кешу
   ---
-  duration_ms: 1610.269357
+  duration_ms: 1750.228259
   type: 'test'
   ...
 # Subtest: Відсутня дата публікації аварійного статусу не дозволяє очищення календаря
 ok 322 - Відсутня дата публікації аварійного статусу не дозволяє очищення календаря
   ---
-  duration_ms: 1.407153
+  duration_ms: 3.482872
   type: 'test'
   ...
 # Subtest: Весняний перехід не показує на шкалі вимкнення з неіснуючої години
 ok 323 - Весняний перехід не показує на шкалі вимкнення з неіснуючої години
   ---
-  duration_ms: 0.970524
+  duration_ms: 2.094078
   type: 'test'
   ...
 # Subtest: Великий віджет показує два графіки · ring
 ok 324 - Великий віджет показує два графіки · ring
   ---
-  duration_ms: 1.168884
+  duration_ms: 2.500671
   type: 'test'
   ...
 # Subtest: Великий віджет показує два графіки · columns
 ok 325 - Великий віджет показує два графіки · columns
   ---
-  duration_ms: 0.895691
+  duration_ms: 1.65778
   type: 'test'
   ...
 # Subtest: Вечірній графік повертається на сьогодні, якщо оператор додав вимкнення
 ok 326 - Вечірній графік повертається на сьогодні, якщо оператор додав вимкнення
   ---
-  duration_ms: 1.463769
+  duration_ms: 3.232245
   type: 'test'
   ...
 # Subtest: Вечірній графік не перемикається на збережене завтра
 ok 327 - Вечірній графік не перемикається на збережене завтра
   ---
-  duration_ms: 1.362596
+  duration_ms: 3.066034
   type: 'test'
   ...
 # Subtest: Час на головному екрані має підпис навіть без відліку
 ok 328 - Час на головному екрані має підпис навіть без відліку
   ---
-  duration_ms: 1.988521
+  duration_ms: 5.743511
   type: 'test'
   ...
 # Subtest: Середній віджет · кнопка в рядку годин · 375
 ok 329 - Середній віджет · кнопка в рядку годин · 375
   ---
-  duration_ms: 0.750973
+  duration_ms: 1.812723
   type: 'test'
   ...
 # Subtest: Середній віджет · кнопка в рядку годин · 390
 ok 330 - Середній віджет · кнопка в рядку годин · 390
   ---
-  duration_ms: 0.746786
+  duration_ms: 1.395865
   type: 'test'
   ...
 # Subtest: Середній віджет · кнопка в рядку годин · 430
 ok 331 - Середній віджет · кнопка в рядку годин · 430
   ---
-  duration_ms: 0.578704
+  duration_ms: 1.367392
   type: 'test'
   ...
 # Subtest: Графік і планування показує лише вимкнення і стан завтрашнього графіка
 ok 332 - Графік і планування показує лише вимкнення і стан завтрашнього графіка
   ---
-  duration_ms: 1.195764
+  duration_ms: 2.118154
   type: 'test'
   ...
 # Subtest: Lite зберігає вибір і дозволяє повернути повне меню
 ok 333 - Lite зберігає вибір і дозволяє повернути повне меню
   ---
-  duration_ms: 1.470939
+  duration_ms: 17.060388
   type: 'test'
   ...
 # Subtest: Можливі та планові вимкнення йдуть за часом
 ok 334 - Можливі та планові вимкнення йдуть за часом
   ---
-  duration_ms: 0.90831
+  duration_ms: 0.765775
   type: 'test'
   ...
 # Subtest: План до опівночі показано один раз без обіцянки відновлення
 ok 335 - План до опівночі показано один раз без обіцянки відновлення
   ---
-  duration_ms: 0.76867
+  duration_ms: 0.946497
   type: 'test'
   ...
 # Subtest: Завтра без публікації на великому віджеті
 ok 336 - Завтра без публікації на великому віджеті
   ---
-  duration_ms: 0.728199
+  duration_ms: 0.845455
   type: 'test'
   ...
 # Subtest: Завтрашні підсумки та можливі вимкнення · ring
 ok 337 - Завтрашні підсумки та можливі вимкнення · ring
   ---
-  duration_ms: 1.435827
+  duration_ms: 1.02157
   type: 'test'
   ...
 # Subtest: Завтрашні підсумки та можливі вимкнення · columns
 ok 338 - Завтрашні підсумки та можливі вимкнення · columns
   ---
-  duration_ms: 1.449427
+  duration_ms: 0.866998
   type: 'test'
   ...
 # Subtest: Збій мережі показує час попереднього отримання
 ok 339 - Збій мережі показує час попереднього отримання
   ---
-  duration_ms: 2.804782
+  duration_ms: 1.53198
   type: 'test'
   ...
 # Subtest: Додаткова перевірка за п’ять хвилин до зміни спільна для віджетів
 ok 340 - Додаткова перевірка за п’ять хвилин до зміни спільна для віджетів
   ---
-  duration_ms: 4.478107
+  duration_ms: 2.249192
   type: 'test'
   ...
 # Subtest: Повідомлення уточнює новий час і скасування
 ok 341 - Повідомлення уточнює новий час і скасування
   ---
-  duration_ms: 4.634773
+  duration_ms: 2.657748
   type: 'test'
   ...
 # Subtest: Малий віджет виносить діапазон на всю ширину над кільцем
 ok 342 - Малий віджет виносить діапазон на всю ширину над кільцем
   ---
-  duration_ms: 2.104765
+  duration_ms: 1.282223
   type: 'test'
   ...
 # Subtest: Без повтору інтервалу під списком · large
 ok 343 - Без повтору інтервалу під списком · large
   ---
-  duration_ms: 3.445077
+  duration_ms: 1.192268
   type: 'test'
   ...
 # Subtest: Без повтору інтервалу під списком · extraLargePortrait
 ok 344 - Без повтору інтервалу під списком · extraLargePortrait
   ---
-  duration_ms: 1.523709
+  duration_ms: 0.890513
   type: 'test'
   ...
 # Subtest: Екран блокування пояснює інтервал і час початку
 ok 345 - Екран блокування пояснює інтервал і час початку
   ---
-  duration_ms: 3.120208
+  duration_ms: 1.614514
   type: 'test'
   ...
-# Subtest: Кільце має світлі цифри з контуром на світлій темі
-ok 346 - Кільце має світлі цифри з контуром на світлій темі
+# Subtest: Підписи без обведення · light mono
+ok 346 - Підписи без обведення · light mono
   ---
-  duration_ms: 2.47875
+  duration_ms: 4.180104
+  type: 'test'
+  ...
+# Subtest: Підписи без обведення · light color
+ok 347 - Підписи без обведення · light color
+  ---
+  duration_ms: 3.593188
+  type: 'test'
+  ...
+# Subtest: Підписи без обведення · dark mono
+ok 348 - Підписи без обведення · dark mono
+  ---
+  duration_ms: 3.09674
+  type: 'test'
+  ...
+# Subtest: Підписи без обведення · dark color
+ok 349 - Підписи без обведення · dark color
+  ---
+  duration_ms: 2.845391
   type: 'test'
   ...
 # Subtest: Рівні відступи та короткий підпис · accessoryCircular
-ok 347 - Рівні відступи та короткий підпис · accessoryCircular
+ok 350 - Рівні відступи та короткий підпис · accessoryCircular
   ---
-  duration_ms: 2.108661
+  duration_ms: 1.045497
   type: 'test'
   ...
 # Subtest: Рівні відступи та короткий підпис · accessoryRectangular
-ok 348 - Рівні відступи та короткий підпис · accessoryRectangular
+ok 351 - Рівні відступи та короткий підпис · accessoryRectangular
   ---
-  duration_ms: 2.111075
+  duration_ms: 0.712484
   type: 'test'
   ...
 # Subtest: Єдині назви та більші заголовки на великих розмірах
-ok 349 - Єдині назви та більші заголовки на великих розмірах
+ok 352 - Єдині назви та більші заголовки на великих розмірах
   ---
-  duration_ms: 10.33942
+  duration_ms: 3.559658
   type: 'test'
   ...
 # Subtest: Таймер до 12:00 і симетричні відступи · small
-ok 350 - Таймер до 12:00 і симетричні відступи · small
+ok 353 - Таймер до 12:00 і симетричні відступи · small
   ---
-  duration_ms: 2.991694
+  duration_ms: 1.400482
   type: 'test'
   ...
 # Subtest: Таймер до 12:00 і симетричні відступи · medium
-ok 351 - Таймер до 12:00 і симетричні відступи · medium
+ok 354 - Таймер до 12:00 і симетричні відступи · medium
   ---
-  duration_ms: 2.669287
+  duration_ms: 1.017164
   type: 'test'
   ...
 # Subtest: Таймер до 12:00 і симетричні відступи · large
-ok 352 - Таймер до 12:00 і симетричні відступи · large
+ok 355 - Таймер до 12:00 і симетричні відступи · large
   ---
-  duration_ms: 2.517098
+  duration_ms: 1.131897
   type: 'test'
   ...
 # Subtest: Таймер до 12:00 і симетричні відступи · extraLargePortrait
-ok 353 - Таймер до 12:00 і симетричні відступи · extraLargePortrait
+ok 356 - Таймер до 12:00 і симетричні відступи · extraLargePortrait
   ---
-  duration_ms: 12.91124
+  duration_ms: 1.159939
   type: 'test'
   ...
 # Subtest: Тривале вимкнення не заперечує поточний стан
-ok 354 - Тривале вимкнення не заперечує поточний стан
+ok 357 - Тривале вимкнення не заперечує поточний стан
   ---
-  duration_ms: 2.366541
+  duration_ms: 3.134697
   type: 'test'
   ...
 # Subtest: Після опівночі мале кільце пояснює час відновлення
-ok 355 - Після опівночі мале кільце пояснює час відновлення
+ok 358 - Після опівночі мале кільце пояснює час відновлення
   ---
-  duration_ms: 0.794499
+  duration_ms: 0.923122
   type: 'test'
   ...
 # Subtest: При невизначеності не виводимо порожній час
-ok 356 - При невизначеності не виводимо порожній час
+ok 359 - При невизначеності не виводимо порожній час
   ---
-  duration_ms: 1.944374
+  duration_ms: 2.116862
   type: 'test'
   ...
 # Subtest: Ввечері одна дата і одна позначка завтрашнього графіка
-ok 357 - Ввечері одна дата і одна позначка завтрашнього графіка
+ok 360 - Ввечері одна дата і одна позначка завтрашнього графіка
   ---
-  duration_ms: 1.501095
+  duration_ms: 1.615897
   type: 'test'
   ...
 # Subtest: Щільний графік залишає місце для обох кілець та найближчого вимкнення
-ok 358 - Щільний графік залишає місце для обох кілець та найближчого вимкнення
+ok 361 - Щільний графік залишає місце для обох кілець та найближчого вимкнення
   ---
-  duration_ms: 4.088959
+  duration_ms: 3.876226
   type: 'test'
   ...
 # Subtest: Границі графіків на різних екранах і за різного навантаження
-ok 359 - Границі графіків на різних екранах і за різного навантаження
+ok 362 - Границі графіків на різних екранах і за різного навантаження
   ---
-  duration_ms: 185.24424
+  duration_ms: 203.825745
   type: 'test'
   ...
 # Subtest: Екран блокування · інтервал займає один рядок збільшеним шрифтом
-ok 360 - Екран блокування · інтервал займає один рядок збільшеним шрифтом
+ok 363 - Екран блокування · інтервал займає один рядок збільшеним шрифтом
   ---
-  duration_ms: 1.837292
+  duration_ms: 1.44521
   type: 'test'
   ...
 # Subtest: Мале кільце · оцінка відступів обох рядків від внутрішнього радіуса навіть у контрастному режимі
-ok 361 - Мале кільце · оцінка відступів обох рядків від внутрішнього радіуса навіть у контрастному режимі
+ok 364 - Мале кільце · оцінка відступів обох рядків від внутрішнього радіуса навіть у контрастному режимі
   ---
-  duration_ms: 9.634395
+  duration_ms: 10.13265
   type: 'test'
   ...
 # Subtest: Невідома пізніша година не приховує поточне можливе вимкнення на кільці
-ok 362 - Невідома пізніша година не приховує поточне можливе вимкнення на кільці
+ok 365 - Невідома пізніша година не приховує поточне можливе вимкнення на кільці
   ---
-  duration_ms: 0.92811
+  duration_ms: 0.808389
   type: 'test'
   ...
 # Subtest: Екран блокування · заголовок і ширший графік мають спільний центр
-ok 363 - Екран блокування · заголовок і ширший графік мають спільний центр
+ok 366 - Екран блокування · заголовок і ширший графік мають спільний центр
   ---
-  duration_ms: 2.762388
+  duration_ms: 2.572439
   type: 'test'
   ...
 # Subtest: Мале кільце · повна ширина для всіх півгодинних позначок
-ok 364 - Мале кільце · повна ширина для всіх півгодинних позначок
+ok 367 - Мале кільце · повна ширина для всіх півгодинних позначок
   ---
-  duration_ms: 32.194314
+  duration_ms: 32.316574
   type: 'test'
   ...
-1..364
-# tests 364
+# Subtest: Один акцент на найближчій події · small
+ok 368 - Один акцент на найближчій події · small
+  ---
+  duration_ms: 1.742969
+  type: 'test'
+  ...
+# Subtest: Один акцент на найближчій події · medium
+ok 369 - Один акцент на найближчій події · medium
+  ---
+  duration_ms: 2.874334
+  type: 'test'
+  ...
+# Subtest: Один акцент на найближчій події · large
+ok 370 - Один акцент на найближчій події · large
+  ---
+  duration_ms: 2.936538
+  type: 'test'
+  ...
+# Subtest: Один акцент на найближчій події · extraLargePortrait
+ok 371 - Один акцент на найближчій події · extraLargePortrait
+  ---
+  duration_ms: 2.907915
+  type: 'test'
+  ...
+# Subtest: Перехід до свіжого графіка до 18:00 · small
+ok 372 - Перехід до свіжого графіка до 18:00 · small
+  ---
+  duration_ms: 6.31931
+  type: 'test'
+  ...
+# Subtest: Перехід до свіжого графіка до 18:00 · medium
+ok 373 - Перехід до свіжого графіка до 18:00 · medium
+  ---
+  duration_ms: 5.821329
+  type: 'test'
+  ...
+# Subtest: Перехід до свіжого графіка до 18:00 · accessoryRectangular
+ok 374 - Перехід до свіжого графіка до 18:00 · accessoryRectangular
+  ---
+  duration_ms: 6.413161
+  type: 'test'
+  ...
+# Subtest: Перехід до свіжого графіка до 18:00 · accessoryCircular
+ok 375 - Перехід до свіжого графіка до 18:00 · accessoryCircular
+  ---
+  duration_ms: 6.489887
+  type: 'test'
+  ...
+# Subtest: Дві дати та одна позначка поточного часу · ring false mono
+ok 376 - Дві дати та одна позначка поточного часу · ring false mono
+  ---
+  duration_ms: 2.960034
+  type: 'test'
+  ...
+# Subtest: Дві дати та одна позначка поточного часу · ring false color
+ok 377 - Дві дати та одна позначка поточного часу · ring false color
+  ---
+  duration_ms: 1.831682
+  type: 'test'
+  ...
+# Subtest: Дві дати та одна позначка поточного часу · ring true mono
+ok 378 - Дві дати та одна позначка поточного часу · ring true mono
+  ---
+  duration_ms: 1.552181
+  type: 'test'
+  ...
+# Subtest: Дві дати та одна позначка поточного часу · ring true color
+ok 379 - Дві дати та одна позначка поточного часу · ring true color
+  ---
+  duration_ms: 20.349908
+  type: 'test'
+  ...
+# Subtest: Дві дати та одна позначка поточного часу · columns false mono
+ok 380 - Дві дати та одна позначка поточного часу · columns false mono
+  ---
+  duration_ms: 1.049923
+  type: 'test'
+  ...
+# Subtest: Дві дати та одна позначка поточного часу · columns false color
+ok 381 - Дві дати та одна позначка поточного часу · columns false color
+  ---
+  duration_ms: 0.892536
+  type: 'test'
+  ...
+# Subtest: Дві дати та одна позначка поточного часу · columns true mono
+ok 382 - Дві дати та одна позначка поточного часу · columns true mono
+  ---
+  duration_ms: 0.770061
+  type: 'test'
+  ...
+# Subtest: Дві дати та одна позначка поточного часу · columns true color
+ok 383 - Дві дати та одна позначка поточного часу · columns true color
+  ---
+  duration_ms: 0.757382
+  type: 'test'
+  ...
+# Subtest: Позначка на світлій шкалі не зливається з темним фоном тонування
+ok 384 - Позначка на світлій шкалі не зливається з темним фоном тонування
+  ---
+  duration_ms: 0.899045
+  type: 'test'
+  ...
+# Subtest: Два кільця з окремими підписами без намальованого тексту
+ok 385 - Два кільця з окремими підписами без намальованого тексту
+  ---
+  duration_ms: 1.086478
+  type: 'test'
+  ...
+# Subtest: Кільце · вільний маркер і незатиснуті бічні цифри · small
+ok 386 - Кільце · вільний маркер і незатиснуті бічні цифри · small
+  ---
+  duration_ms: 3.494851
+  type: 'test'
+  ...
+# Subtest: Кільце · вільний маркер і незатиснуті бічні цифри · medium
+ok 387 - Кільце · вільний маркер і незатиснуті бічні цифри · medium
+  ---
+  duration_ms: 3.281358
+  type: 'test'
+  ...
+# Subtest: Кільце · вільний маркер і незатиснуті бічні цифри · large
+ok 388 - Кільце · вільний маркер і незатиснуті бічні цифри · large
+  ---
+  duration_ms: 3.755404
+  type: 'test'
+  ...
+# Subtest: Кільце · вільний маркер і незатиснуті бічні цифри · extraLargePortrait
+ok 389 - Кільце · вільний маркер і незатиснуті бічні цифри · extraLargePortrait
+  ---
+  duration_ms: 3.40857
+  type: 'test'
+  ...
+# Subtest: Кільце · вільний маркер і незатиснуті бічні цифри · accessoryCircular
+ok 390 - Кільце · вільний маркер і незатиснуті бічні цифри · accessoryCircular
+  ---
+  duration_ms: 2.913173
+  type: 'test'
+  ...
+1..390
+# tests 390
 # suites 0
-# pass 364
+# pass 390
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3099.954016
+# duration_ms 3439.987541

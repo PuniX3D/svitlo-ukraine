@@ -26,12 +26,12 @@ async function widgetRun({timer=false,deny=false,testChannels=false,id='uzhhorod
  };
  class Widget extends Stack{async presentSmall(){widget=this;}async presentMedium(){widget=this;}async presentLarge(){widget=this;}async presentExtraLarge(){widget=this;}async presentExtraLargePortrait(){widget=this;}async presentAccessoryCircular(){widget=this;}async presentAccessoryRectangular(){widget=this;}async presentAccessoryInline(){widget=this;}};
  class Request{constructor(url){this.url=url;}async loadString(){calls++;requests.push(this.url);const next=responses.shift();const r=typeof next==='function'?await next(this):next;now+=r?.elapsed??0;if(r instanceof Error||r===undefined)throw r||Error('network');this.response={statusCode:r?.http??200,headers:r?.headers};return r&&typeof r.raw==='string'?r.raw:JSON.stringify(r);}}
- class Draw{constructor(){this.ops=[];draws.push(this);}setFillColor(c){this.fill=c.hex;}fillRect(r){this.ops.push(['rect',r,this.fill]);}addPath(p){this.path=p;}fillPath(){this.ops.push(['path',this.path,this.fill]);}setTextColor(c){this.ink=c.hex;}setFont(font){this.font=font;}setTextAlignedCenter(){}drawTextInRect(t,r){this.ops.push(['text',t,r,this.font]);}getImage(){return {draw:this};}}
+ class Draw{constructor(){this.ops=[];draws.push(this);}setFillColor(c){this.fill=c.hex;this.opacity=c.alpha;}fillRect(r){this.ops.push(['rect',r,this.fill]);}addPath(p){this.path=p;}fillPath(){this.ops.push(['path',this.path,this.fill,this.opacity]);}setTextColor(c){this.ink=c.hex;}setFont(font){this.font=font;}setTextAlignedCenter(){}drawTextInRect(t,r){this.ops.push(['text',t,r,this.font]);}getImage(){return {draw:this};}}
  class Path{addLines(p){this.points=p;}closeSubpath(){}}
  class Alert{constructor(){this.actions=[];alerts.push(this);}addAction(t){this.actions.push(t);}addCancelAction(){}addDestructiveAction(t){this.actions.push(t);this.destructive=t;}addTextField(hint,value){this.field={hint,value};}textFieldValue(){return inputs.shift()||'';}async presentAlert(){return actions?.shift()??-1;}async presentSheet(){return actions?.shift()??-1;}}
  class Notification{static async allPending(){if(deny)throw Error("no notifications");return [...notices.values()];}static async removePending(ids){for(const id of ids){removed.push(id);notices.delete(id);}}setTriggerDate(d){this.nextTriggerDate=d;}async schedule(){if(this.nextTriggerDate)notices.set(this.identifier,this);else delivered.push(this);}}
  class CalendarEvent{static async between(a,b,c){return events.filter(e=>e.calendar.identifier===c[0].identifier&&e.startDate<b&&e.endDate>a);} async save(){events.push(this);} async remove(){events.splice(events.indexOf(this),1);}}
- const runtime={CalendarEvent,Calendar:{forEvents:async()=>deny?Promise.reject(Error("no calendar")):[{identifier:"cal1",title:"Світло",allowsContentModifications:true}]},ShareSheet:{present:async()=>{}},Notification,Safari:{open:u=>links.push(u)},Pasteboard:{copyString:t=>links.push(t)},module:{filename:'/docs/Світло.js'},Date:FDate,FileManager:{iCloud:()=>({fileExists:()=>false}),local:()=>({documentsDirectory:()=>'/docs',joinPath:(a,b)=>a+'/'+b,fileExists:p=>store.has(p)||[...store.keys()].some(k=>k.startsWith(p+"/")),createDirectory:p=>store.set(p,''),readString:p=>{reads.push(p);if(!store.has(p))throw Error('missing');return store.get(p);},writeString:(p,v)=>{store.set(p,v);modified.set(p,now);},copy:(a,b)=>store.set(b,store.get(a)),move:(a,b)=>{store.set(b,store.get(a));modified.set(b,modified.get(a)??now);store.delete(a);modified.delete(a);},remove:p=>{for(const k of [...store.keys()])if(k===p||k.startsWith(p+"/"))store.delete(k);},listContents:p=>[...new Set([...store.keys()].filter(k=>k.startsWith(p+"/")).map(k=>k.slice(p.length+1).split("/")[0]))],isDirectory:p=>store.get(p)===""||[...store.keys()].some(k=>k.startsWith(p+"/")),fileSize:p=>Buffer.byteLength(store.get(p)||"", "utf8")/1000,modificationDate:p=>new FDate(modified.get(p)??now)})},Request,Script:{name:()=> 'Світло',setWidget:w=>widget=w,complete:()=>completed=true},config:{runsInWidget:actions===null,widgetFamily:family},args:{widgetParameter:parameter===undefined?id+'|'+group:parameter,queryParameters:query},Alert,Color:class{constructor(hex){this.hex=hex;}static white(){return new this('FFFFFF');}},Font:{systemFont:x=>x,semiboldSystemFont:x=>x},ListWidget:Widget,Size:class{constructor(width,height){Object.assign(this,{width,height});}},Rect:class{constructor(x,y,width,height){Object.assign(this,{x,y,width,height});}},Point:class{constructor(x,y){Object.assign(this,{x,y});}},Path,DrawContext:Draw,Device:{isUsingDarkAppearance:()=>dark,screenSize:()=>({width:screenWidth,height:screenHeight}),isPad:()=>isPad,systemVersion:()=>"26.0"},console:{log(...x){logs.push(x.join(' '));}}};
+ const runtime={CalendarEvent,Calendar:{forEvents:async()=>deny?Promise.reject(Error("no calendar")):[{identifier:"cal1",title:"Світло",allowsContentModifications:true}]},ShareSheet:{present:async()=>{}},Notification,Safari:{open:u=>links.push(u)},Pasteboard:{copyString:t=>links.push(t)},module:{filename:'/docs/Світло.js'},Date:FDate,FileManager:{iCloud:()=>({fileExists:()=>false}),local:()=>({documentsDirectory:()=>'/docs',joinPath:(a,b)=>a+'/'+b,fileExists:p=>store.has(p)||[...store.keys()].some(k=>k.startsWith(p+"/")),createDirectory:p=>store.set(p,''),readString:p=>{reads.push(p);if(!store.has(p))throw Error('missing');return store.get(p);},writeString:(p,v)=>{store.set(p,v);modified.set(p,now);},copy:(a,b)=>store.set(b,store.get(a)),move:(a,b)=>{store.set(b,store.get(a));modified.set(b,modified.get(a)??now);store.delete(a);modified.delete(a);},remove:p=>{for(const k of [...store.keys()])if(k===p||k.startsWith(p+"/"))store.delete(k);},listContents:p=>[...new Set([...store.keys()].filter(k=>k.startsWith(p+"/")).map(k=>k.slice(p.length+1).split("/")[0]))],isDirectory:p=>store.get(p)===""||[...store.keys()].some(k=>k.startsWith(p+"/")),fileSize:p=>Buffer.byteLength(store.get(p)||"", "utf8")/1000,modificationDate:p=>new FDate(modified.get(p)??now)})},Request,Script:{name:()=> 'Світло',setWidget:w=>widget=w,complete:()=>completed=true},config:{runsInWidget:actions===null,widgetFamily:family},args:{widgetParameter:parameter===undefined?id+'|'+group:parameter,queryParameters:query},Alert,Color:class{constructor(hex,alpha=1){this.hex=hex;this.alpha=alpha;}static white(){return new this('FFFFFF');}},Font:{systemFont:x=>x,semiboldSystemFont:x=>x},ListWidget:Widget,Size:class{constructor(width,height){Object.assign(this,{width,height});}},Rect:class{constructor(x,y,width,height){Object.assign(this,{x,y,width,height});}},Point:class{constructor(x,y){Object.assign(this,{x,y});}},Path,DrawContext:Draw,Device:{isUsingDarkAppearance:()=>dark,screenSize:()=>({width:screenWidth,height:screenHeight}),isPad:()=>isPad,systemVersion:()=>"26.0"},console:{log(...x){logs.push(x.join(' '));}}};
  // Exercise the dormant Telegram adapter with fixtures only.
  const program = testChannels ? source.replace('const adapters = {', 'const adapters = {kirovohrad: async (url,get) => parseKirovohrad(await get(url,true)),').replace('// END_CORE', () => historicalParser + `op('kropyvnytskyi').sources = ['city','district'].map(name => ({kind:'kirovohrad',name,url:'https://example.invalid/'+name}));`) : source;
  await new AsyncFunction(...Object.keys(runtime),program)(...Object.values(runtime));return {widget,texts,calls,completed,store,draws,alerts,reads,notices,delivered,removed,links,logs,events,requests};
@@ -81,7 +81,7 @@ const cases=[
  ['Профілі без дублікатів',()=>assert.equal(A.prefs({profiles:[{id:'kyiv',group:'1.1',name:'Дім'},{id:'kyiv',group:'1.1',name:'Дім2'}]}).profiles.length,1)],
  ['GitHub: нормалізація',()=>assert.equal(A.repo('https://github.com/owner/repo/'),'owner/repo')],
  ['GitHub: заборона стороннього URL',()=>assert.equal(A.repo('https://evil.com/owner/repo'),null)],
- ['GitHub: порівняння релізів',()=>assert.equal(A.newer('v6.3.3'),true)],
+ ['GitHub: порівняння релізів',()=>assert.equal(A.newer('v6.5.0'),true)],
  ['GitHub: pre-release не встановлюється',()=>assert.equal(A.newer('v7.0.0-beta'),false)],
  ['Аварійний режим',()=>assert.equal(A.emergency('Введено екстрені вимкнення, графіки не діють'),true)],
 ];
@@ -114,11 +114,11 @@ test('Давня, але чинна публікація сьогодні не �
 test('Повністю невідомий графік не видається за прогноз',()=>assert.equal(A.analysis(plan('?'.repeat(1440)),null,100),null));
 test('Миколаїв: довідники та інтервали',()=>{const queues=[{id:1,name:'5.2'}],slots=Array.from({length:48},(_,i)=>({id:i,start:String(Math.floor(i/2)).padStart(2,'0')+':'+(i%2?'30':'00')+':00',end:i===47?'00:00:00':String(Math.floor((i+1)/2)).padStart(2,'0')+':'+((i+1)%2?'30':'00')+':00'})),series=slots.map(x=>({outage_queue_id:1,time_series_id:x.id,type:x.id===22?'OFF':'ENABLE'}));const r=A.mykolaiv(queues,slots,[{from:day+'T00:00:00+02:00',series}]);assert.equal(A.analysis(A.select(r,day,'5.2'),null,661).total,30);});
 test('Стара адреса GitHub та профілі імпортуються',async()=>{const r=await widgetRun({settings:{group:'5.2',preset:'ocean',minutes:30},features:{repo:'p/svitlo',profiles:[{id:'uzhhorod',group:'5.2',name:'Дім'}]},responses:[today()]});assert.equal(JSON.parse(r.store.get('/docs/Svitlo-UA-v6/settings.json')).preset,'ocean');assert.equal(JSON.parse(r.store.get('/docs/Svitlo-UA-v6/features.json')).repo,'p/svitlo');});
-test('Нова версія коду перевіряється не частіше разу на добу',async()=>{const r=await widgetRun({features:{repo:'p/svitlo',autoCheck:true},responses:[today(),{tag_name:'v6.3.3'}]});assert.equal(r.calls,2);assert.ok(r.delivered.some(x=>x.title==='Світло · нова версія'));const b=await widgetRun({store:r.store});assert.equal(b.calls,0);});
+test('Нова версія коду перевіряється не частіше разу на добу',async()=>{const r=await widgetRun({features:{repo:'p/svitlo',autoCheck:true},responses:[today(),{tag_name:'v6.5.0'}]});assert.equal(r.calls,2);assert.ok(r.delivered.some(x=>x.title==='Світло · нова версія'));const b=await widgetRun({store:r.store});assert.equal(b.calls,0);});
 test('Зміна графіка на резерв не є зміною того самого джерела',async()=>{const f={alerts:{'kyiv|5.2':{changes:true}}};const a=await widgetRun({id:'kyiv',features:f,responses:[yrow('NoOutages')]});const b=await widgetRun({id:'kyiv',store:a.store,now:now+20*60000,responses:[Error('offline'),today()]});assert.ok(b.texts.includes('13:30'));assert.ok(!b.delivered.some(x=>x.title==='Світло · графік змінено'));});
-test('GitHub: інсталяція лише після підтвердження та резервна копія',async()=>{const repo='p/svitlo',tag='v6.3.3',old='// старий код',next="// Світло 6.3.3\nconst VERSION = '6.3.3';\nScript.complete();";const release={tag_name:tag,assets:[{name:'Svitlo.js',browser_download_url:`https://github.com/${repo}/releases/download/${tag}/Svitlo.js`}]};const r=await widgetRun({features:{repo},scriptFile:old,actions:[9,5,1,0,0],responses:[today(),release,{raw:next}]});assert.equal(r.store.get('/docs/Світло.js'),next);assert.equal(r.store.get('/docs/Світло.js.svitlo-backup'),old);});
-test('GitHub: відмова від інсталяції не змінює код',async()=>{const repo='p/svitlo',tag='v6.3.3',release={tag_name:tag,assets:[{name:'Svitlo.js',browser_download_url:`https://github.com/${repo}/releases/download/${tag}/Svitlo.js`}]};const r=await widgetRun({features:{repo},scriptFile:'old',actions:[9,5,1,-1],responses:[today(),release]});assert.equal(r.store.get('/docs/Світло.js'),'old');assert.equal(r.calls,2);});
-test('GitHub: стороння адреса відхиляється',async()=>{const r=await widgetRun({features:{repo:'p/svitlo'},scriptFile:'old',actions:[9,5,1,0],responses:[today(),{tag_name:'v6.3.3',assets:[{name:'Svitlo.js',browser_download_url:'https://example.org/Svitlo.js'}]}]});assert.equal(r.store.get('/docs/Світло.js'),'old');assert.equal(r.calls,2);});
+test('GitHub: інсталяція лише після підтвердження та резервна копія',async()=>{const repo='p/svitlo',tag='v6.5.0',old='// старий код',next="// Світло 6.5.0\nconst VERSION = '6.5.0';\nScript.complete();";const release={tag_name:tag,assets:[{name:'Svitlo.js',browser_download_url:`https://github.com/${repo}/releases/download/${tag}/Svitlo.js`}]};const r=await widgetRun({features:{repo},scriptFile:old,actions:[9,5,1,0,0],responses:[today(),release,{raw:next}]});assert.equal(r.store.get('/docs/Світло.js'),next);assert.equal(r.store.get('/docs/Світло.js.svitlo-backup'),old);});
+test('GitHub: відмова від інсталяції не змінює код',async()=>{const repo='p/svitlo',tag='v6.5.0',release={tag_name:tag,assets:[{name:'Svitlo.js',browser_download_url:`https://github.com/${repo}/releases/download/${tag}/Svitlo.js`}]};const r=await widgetRun({features:{repo},scriptFile:'old',actions:[9,5,1,-1],responses:[today(),release]});assert.equal(r.store.get('/docs/Світло.js'),'old');assert.equal(r.calls,2);});
+test('GitHub: стороння адреса відхиляється',async()=>{const r=await widgetRun({features:{repo:'p/svitlo'},scriptFile:'old',actions:[9,5,1,0],responses:[today(),{tag_name:'v6.5.0',assets:[{name:'Svitlo.js',browser_download_url:'https://example.org/Svitlo.js'}]}]});assert.equal(r.store.get('/docs/Світло.js'),'old');assert.equal(r.calls,2);});
 test('Резерв для однієї черги не перезаписує основне джерело іншої',async()=>{const a=await widgetRun({id:'kyiv',responses:[{'5.1':{today:{status:'NoOutages',date:day+'T00:00:00+02:00'},updatedOn:'2026-12-11T10:05:00Z'}},today()]});assert.equal(a.calls,2);assert.ok(a.texts.includes('13:30'));const b=await widgetRun({id:'kyiv',group:'5.1',store:a.store});assert.equal(b.calls,0);assert.ok(b.texts.includes('За графіком є світло'));});
 test('Зміна розміру та теми не впливає на мережевий кеш',async()=>{const a=await widgetRun({responses:[today()]});const b=await widgetRun({family:'large',store:a.store,settings:{preset:'mono',style:'ring'}});assert.equal(b.calls,0);assert.match(renderedStatus(b), /13:30/);});
 const rivneTable=(cell='10:00 - 14:00')=>`<table><tr><td>Підчерга</td>${Array.from({length:12},(_,i)=>`<td>${Math.floor(i/2)+1}.${i%2+1}</td>`).join('')}</tr><tr><td>11.12.2026</td>${Array.from({length:12},()=>`<td><p>${cell}</p></td>`).join('')}</tr><tr><td>12.12.2026</td>${'<td>Очікується</td>'.repeat(12)}</tr></table><p>Оновлено: 11.12.2026 13:00</p>`;
@@ -206,8 +206,14 @@ test('Невідомий залишок дня не показується як 
 // A confirmed remainder of today is presented independently of tomorrow's target.
 const afterOutage=Date.parse('2026-12-11T13:24:00Z');
 const withTomorrow=(h=hours(), th=hours())=>{const x=sample(h);x.fact.data[String(Number(key)+86400)]={'GPV5.2':th};return x;};
-for(const family of ['small','medium','large','extraLarge','extraLargePortrait','accessoryCircular','accessoryRectangular','accessoryInline']) test(`До кінця дня, коли відомий завтрашній графік: ${family}`,async()=>{const r=await widgetRun({family,now:afterOutage,responses:[withTomorrow({...hours(),12:'no',13:'no',14:'first'},{...hours(),2:'no'})]});assert.ok(!r.texts.some(t=>t.includes('24:00')));if(family==='accessoryCircular'){const labels=r.draws.flatMap(d=>d.ops.filter(o=>o[0]==='text').map(o=>o[1]));assert.ok(labels.includes('До кінця')&&labels.includes('дня'));}else{assert.match(renderedStatus(r), /до кінця дня/i);if(family!=='accessoryInline')assert.ok(r.texts.some(t=>t.includes('01:00')));}});
-test('До кінця дня, вимкнення завтра рівно опівночі',async()=>{const r=await widgetRun({now:afterOutage,responses:[withTomorrow(hours(),{...hours(),1:'no'})]});assert.ok(r.texts.includes('До кінця дня'));assert.ok(r.texts.includes('Вимкнення завтра · 00:00'));});
+for(const family of ['small','medium','large','extraLarge','extraLargePortrait','accessoryCircular','accessoryRectangular','accessoryInline']) test(`До кінця дня, коли відомий завтрашній графік: ${family}`,async()=>{const r=await widgetRun({family,now:afterOutage,responses:[withTomorrow({...hours(),12:'no',13:'no',14:'first'},{...hours(),2:'no'})]});assert.ok(!r.texts.some(t=>t.includes('24:00')));if(family==='accessoryCircular') assert.match(renderedStatus(r),/01:00 Вимк. зав./);
+else if(family==='accessoryRectangular') assert.ok(r.texts.includes('Вимк. зав. 01:00–02:00'));
+else {
+    assert.match(renderedStatus(r),/до кінця дня/i);
+    if(family!=='accessoryInline') assert.match(renderedStatus(r),/01:00–02:00/);
+}
+});
+test('До кінця дня, вимкнення завтра рівно опівночі',async()=>{const r=await widgetRun({now:afterOutage,responses:[withTomorrow(hours(),{...hours(),1:'no'})]});assert.match(renderedStatus(r),/до кінця дня/i);assert.ok(r.texts.includes('Вимкнення завтра · 12.12'));assert.ok(r.texts.includes('00:00–01:00'));});
 test('Вимкнення ще сьогодні: справжній час збережено',async()=>{const r=await widgetRun({now:afterOutage,responses:[sample({...hours(),19:'no'})]});assert.ok(r.texts.includes('18:00–19:00'));assert.ok(!r.texts.includes('До кінця дня'));});
 test('Відновлення після опівночі: не підмінено фразою до кінця дня',async()=>{const r=await widgetRun({now:afterOutage,responses:[withTomorrow(hours('no'),{...hours(),1:'no'})]});assert.ok(r.texts.includes('01:00'));assert.ok(!r.texts.includes('До кінця дня'));});
 for(const style of ['ring','none'])test(`До кінця дня: стиль ${style}`,async()=>{const r=await widgetRun({settings:{style},now:afterOutage,responses:[today()]});assert.ok(r.texts.includes('До кінця дня'));});
@@ -216,11 +222,13 @@ test('Збережений графік: напис до кінця дня з п
 test('Мале кільце показує чотири години без дублювання опівночі', async () => {
     const r = await widgetRun({family: 'small', settings: {style: 'ring'}, responses: [today()]});
     const ring = r.draws.find(d => d.size.width === 66 && d.size.height === 66);
-    const labels = ring.ops.filter(([op]) => op === 'text');
-    assert.deepEqual(labels.map(([, value]) => value), ['24 год', '00', '06', '12', '18']);
-    const [, midnight, six, noon, eighteen] = labels;
-    assert.ok(midnight[2].y < noon[2].y);
-    assert.ok(eighteen[2].x < midnight[2].x && midnight[2].x < six[2].x);
+    const dial = allNodes(r.widget).find(n=>n.backgroundImage?.draw===ring);
+    const [top,mid,bottom]=dial.children;
+    assert.deepEqual(allNodes(top).filter(n=>n.text).map(n=>n.text),['00']);
+    assert.deepEqual(allNodes(mid).filter(n=>n.text).map(n=>n.text),['18','06']);
+    assert.deepEqual(allNodes(bottom).filter(n=>n.text).map(n=>n.text),['12']);
+    assert.ok(!renderedStatus(r).includes('24 год'));
+    assert.equal(top.size.height+mid.size.height+bottom.size.height,66);
 });
 
 test('Прямокутний віджет показує шкалу під стовпчиками', async () => {
@@ -329,22 +337,22 @@ test('Надвеликий віджет зберігає повну ширину
 test('Велике кільце розташоване між рівними гнучкими відступами', async () => {
     const r = await widgetRun({family: 'large', now: afterOutage, responses: [today()]});
     const rows = r.widget.children;
-    const list = rows.findIndex(row => row.text === 'Вимкнення сьогодні');
+    const list = rows.findIndex(row => allNodes(row).some(n=>n.text==='Вимкнення сьогодні'));
     assert.ok(list > 0);
     assert.equal(rows[list - 1].kind, 'spacer');
-    assert.equal(rows[list - 1].n, 8);
+    assert.equal(rows[list - 1].n, undefined);
     const expandable = rows.flatMap((row, index) => row.kind === 'spacer' && row.n === undefined ? [index] : []);
-    const dial = rows.findIndex(row => row.children?.some(item => item.image?.draw?.size.width > 50));
+    const dial = rows.findIndex(row => row.children?.some(item => item.backgroundImage?.draw?.size.width > 50));
     assert.deepEqual(expandable, [0, dial - 1, dial + 1, rows.length - 1]);
 });
 
 test('Автоматичний формат показує кільця на малому й звичайному великому віджетах', async () => {
     const small = await widgetRun({family: 'small', responses: [today()]});
     const large = await widgetRun({family: 'large', responses: [today()]});
-    const ring = r => r.draws.find(draw => draw.size.width === draw.size.height && draw.ops.some(([op, label]) => op === 'text' && label === '18'));
+    const ring = r => r.draws.find(draw => draw.size.width === draw.size.height && draw.size.width>40);
     assert.equal(ring(small).size.width, 66);
-    assert.equal(ring(large).size.width, 175);
-    assert.ok(large.widget.children.some(row => row.children?.some(item => item.image?.draw === ring(large))));
+    assert.equal(ring(large).size.width, 162);
+    assert.ok(large.widget.children.some(row => row.children?.some(item => item.backgroundImage?.draw === ring(large))));
     assert.ok(large.texts.includes('Вимкнення сьогодні'));
 });
 
@@ -363,7 +371,7 @@ test('Збережені стовпчики в налаштуваннях вел
 test('Велике кільце залишає місце для списку, довший список доступний у меню', async () => {
     const r = await widgetRun({family: 'large', screenWidth: 320, screenHeight: 568,
         responses: [sample({...hours(), 1: 'no', 3: 'no', 5: 'no', 7: 'no', 9: 'no'})]});
-    const ring = r.draws.find(draw => draw.size.width === draw.size.height && draw.ops.some(([op, label]) => op === 'text' && label === '18'));
+    const ring = r.draws.find(draw => draw.size.width === draw.size.height && draw.size.width>40);
     assert.ok(ring.size.width <= 166);
     assert.ok(r.texts.includes('Інші інтервали — у меню'));
     assert.equal(r.texts.filter(label => /^\d\d:\d\d–\d\d:\d\d$/.test(label)).length, 3);
@@ -403,8 +411,9 @@ test('Обидва високі формати мігрують старі ст�
             store: new Map([[settingsPath, saved]]), responses: [today()]});
         const ring = r.draws.find(canvas => canvas.size.width === canvas.size.height);
         widths.push(ring.size.width);
-        assert.deepEqual(ring.ops.filter(([op]) => op === 'text').map(([, label]) => label),
-            ['До кінця', 'дня', '00', '06', '12', '18']);
+        const dial = allNodes(r.widget).find(n=>n.backgroundImage?.draw===ring);
+        assert.deepEqual(allNodes(dial).filter(n=>n.text).map(n=>n.text),
+            ['00','18','2 год 30 хв','вимкнень','06','12']);
         assert.ok(!r.draws.some(canvas => canvas.size.height === 27));
         assert.ok(r.texts.includes('Вимкнення сьогодні'));
     }
@@ -423,9 +432,9 @@ test('Чернівці: вибір регіону без джерела відк
 });
 
 test('GitHub: оновлення віддає перевагу файлу з номером версії', async () => {
-    const repo = 'p/svitlo', tag = 'v6.3.3', name = 'Svitlo-' + tag + '.js';
+    const repo = 'p/svitlo', tag = 'v6.5.0', name = 'Svitlo-' + tag + '.js';
     const url = `https://github.com/${repo}/releases/download/${tag}/${name}`;
-    const code = "// Світло 6.3.3\nconst VERSION = '6.3.3';\nScript.complete();";
+    const code = "// Світло 6.5.0\nconst VERSION = '6.5.0';\nScript.complete();";
     const release = {tag_name: tag, assets: [
         {name: 'Svitlo.js', browser_download_url: url.replace(name, 'Svitlo.js')},
         {name, browser_download_url: url}
@@ -508,12 +517,12 @@ test('Застарілий резерв не замінює свіжий час�
 });
 
 test('Кандидат оновлюється до стабільного випуску того самого номера', () => {
-    const rc = core.replace("const VERSION = '6.3.2';", "const VERSION = '6.3.2-rc.1';");
+    const rc = core.replace("const VERSION = '6.4.0';", "const VERSION = '6.4.0-rc.1';");
     const newer = new Function(rc + '\nreturn newer;')();
-    assert.equal(newer('v6.3.2'), true);
+    assert.equal(newer('v6.4.0'), true);
     assert.equal(newer('v6.3.1'), false);
-    assert.equal(newer('v6.3.2-rc.2'), false);
-    assert.equal(A.newer('v6.3.2'), buildVersion.includes('-rc.'));
+    assert.equal(newer('v6.4.0-rc.2'), false);
+    assert.equal(A.newer('v6.4.0'), buildVersion.includes('-rc.'));
 });
 
 test('Застарілий план на завтра не використовується в підсумку', async () => {
@@ -694,10 +703,10 @@ test('Перехід на літній час скорочує зворотни�
 
 for (const path of ['/docs/Світло.js','/docs/Світло.js.svitlo-backup']) {
     test('Неповний запис залишає працездатним поточний скрипт · ' + path, async () => {
-        const repo = 'p/svitlo', tag = 'v6.3.3', old = '// попередній код';
-        const code = "// Світло 6.3.3\nconst VERSION = '6.3.3';\nScript.complete();";
+        const repo = 'p/svitlo', tag = 'v6.5.0', old = '// попередній код';
+        const code = "// Світло 6.5.0\nconst VERSION = '6.5.0';\nScript.complete();";
         const release = {tag_name:tag,assets:[{name:'Svitlo.js',
-            browser_download_url:'https://github.com/p/svitlo/releases/download/v6.3.3/Svitlo.js'}]};
+            browser_download_url:'https://github.com/p/svitlo/releases/download/v6.5.0/Svitlo.js'}]};
         let writes = 0;
         class ShortWrite extends Map {
             set(k,v) {
@@ -846,12 +855,12 @@ for(const [label,value] of [['empty',''],['UTF-8','⚡ Світло 💡'],['55'
 }
 
 for (const mode of ['ok','size','digest']) test('Перевірка файлу оновлення · '+mode,async()=>{
-    const code="// Світло 6.3.3\nconst VERSION = '6.3.3';\nScript.complete();";
-    const asset={name:'Svitlo.js',browser_download_url:'https://github.com/p/svitlo/releases/download/v6.3.3/Svitlo.js',...integrity(code)};
+    const code="// Світло 6.5.0\nconst VERSION = '6.5.0';\nScript.complete();";
+    const asset={name:'Svitlo.js',browser_download_url:'https://github.com/p/svitlo/releases/download/v6.5.0/Svitlo.js',...integrity(code)};
     if(mode==='size') asset.size++;
     if(mode==='digest') asset.digest=integrity(code+' ').digest;
     const r=await widgetRun({features:{repo:'p/svitlo'},scriptFile:'old',actions:[9,5,1,0,0],
-        responses:[today(),{tag_name:'v6.3.3',assets:[asset]},{raw:code}]});
+        responses:[today(),{tag_name:'v6.5.0',assets:[asset]},{raw:code}]});
     assert.equal(r.store.get('/docs/Світло.js'),mode==='ok'?code:'old');
     assert.equal(r.store.has('/docs/Світло.js.svitlo-backup'),mode==='ok');
 });
@@ -1048,7 +1057,7 @@ for(const [date,hours] of [['2026-03-29',23],['2026-10-25',25],['2026-03-30',24]
         const time=start+30*60000;
         const response={fact:{data:{[start/1000]:{'GPV5.2':Object.fromEntries(Array.from({length:24},(_,i)=>[i+1,'no']))}}}};
         const r=await widgetRun({family:'large',now:time,responses:[response]});
-        assert.equal(r.texts.filter(t=>t===hours+' год').length,2);
+        assert.ok(r.texts.includes(hours+' год'));
         assert.equal(A.analysis(plan('2'.repeat(1440)),null,0,date).possible,hours*60);
         const [event]=A.calendarPlan({days:{[date]:{'5.2':plan('1'.repeat(1440))}},fetchedAt:time},p,time,null)[date];
         assert.equal(event.end-event.start,hours*3600000);
@@ -1207,11 +1216,11 @@ for (const [style,pattern] of [
 test('Вечірній графік повертається на сьогодні, якщо оператор додав вимкнення', async () => {
     const evening = Date.parse('2026-12-11T16:10:00Z');
     const first = await widgetRun({now:evening,responses:[withTomorrow(hours(),{...hours(),8:'no'})]});
-    assert.ok(first.texts.includes('Завтра · 12.12'));
+    assert.ok(first.texts.some(t=>/завтра · 12\.12/i.test(t)));
     const changed = withTomorrow({...hours(),21:'no'},hours());
     changed.lastUpdated = new Date(evening+1200000).toISOString();
     const second = await widgetRun({now:evening+1200000,store:first.store,responses:[changed]});
-    assert.ok(!second.texts.includes('Завтра · 12.12'));
+    assert.ok(!second.texts.some(t=>/завтра · 12\.12/i.test(t)));
     assert.ok(second.texts.includes('20:00–21:00'));
 });
 
@@ -1219,7 +1228,7 @@ test('Вечірній графік не перемикається на збе�
     const evening = Date.parse('2026-12-11T16:10:00Z');
     const first = await widgetRun({now:evening,responses:[withTomorrow()]});
     const second = await widgetRun({now:evening+1200000,store:first.store,responses:[sample()]});
-    assert.ok(!second.texts.includes('Завтра · 12.12'));
+    assert.ok(!second.texts.some(t=>/завтра · 12\.12/i.test(t)));
 });
 
 test('Час на головному екрані має підпис навіть без відліку', async () => {
@@ -1283,11 +1292,11 @@ test('План до опівночі показано один раз без о�
 });
 test('Завтра без публікації на великому віджеті',async()=>{
     const a=await widgetRun({family:'large',responses:[today()]});
-    assert.ok(a.texts.includes('Завтра: графіка ще немає'));
+    assert.ok(!a.texts.some(t=>t.startsWith('Завтра')));
 });
 for(const style of ['ring','columns']) test('Завтрашні підсумки та можливі вимкнення · '+style,async()=>{
     const a=await widgetRun({settings:{style},now:Date.parse('2026-12-11T16:10:00Z'),responses:[withTomorrow(hours(),{...hours(),8:'no',10:'maybe'})]});
-    assert.equal(a.texts[a.texts.indexOf('За добу')+1],'1 год');
+    assert.equal(a.texts[a.texts.indexOf('Вимкнення за добу')+1],'1 год');
     assert.ok(a.texts.includes('Можливі вимкнення: 1 год'));
 });
 test('Збій мережі показує час попереднього отримання',async()=>{
@@ -1333,12 +1342,21 @@ test('Екран блокування пояснює інтервал і час 
     assert.ok((await run('accessoryRectangular')).texts.includes('Вимк. 12:00–14:30'));
     assert.ok((await run('accessoryInline')).texts.includes('Вимк. о 12:00'));
 });
-test('Кільце має світлі цифри з контуром на світлій темі',async()=>{
-    const r=await widgetRun({family:'large',dark:false,settings:{theme:'light'},now:beforeNoon,responses:[dec14Example()]});
-    const dial=r.draws.find(d=>d.size.width===d.size.height);
-    assert.equal(dial.ink,'FFFFFF');
-    assert.equal(dial.ops.filter(([op,t])=>op==='text' && t==='12:00').length,5);
-});
+for (const theme of ['light','dark']) for (const chart of ['mono','color']) {
+    test('Підписи без обведення · '+theme+' '+chart,async()=>{
+        for (const family of ['small','medium','large','extraLargePortrait']) {
+            const r=await widgetRun({family,dark:theme!=='dark',settings:{theme,chart,style:'ring'},now:beforeNoon,responses:[dec14Example()]});
+            const dial=allNodes(r.widget).find(n=>n.backgroundImage);
+            assert.ok(dial);
+            assert.ok(!dial.backgroundImage.draw.ops.some(([op])=>op==='text'));
+            const labels=allNodes(dial).filter(n=>n.text);
+            assert.equal(new Set(labels.map(n=>n.text)).size,labels.length);
+            assert.equal(labels.length,['medium','small'].includes(family)?4:6);
+            assert.ok(labels.every(n=>n.textColor.hex===(theme==='light'?'14151A':'F8F9FC') && n.alignment==='center'));
+            assert.equal(r.texts.filter(t=>t==='4 год').length,1);
+        }
+    });
+}
 
 for (const family of ['accessoryCircular','accessoryRectangular']) test('Рівні відступи та короткий підпис · '+family,async()=>{
     const r=await widgetRun({family,now:beforeNoon,responses:[dec14Example()]});
@@ -1359,7 +1377,8 @@ test('Єдині назви та більші заголовки на велик
     const sizes=[];
     for(const family of ['small','medium','large','extraLargePortrait']){
         const r=await widgetRun({family,now:beforeNoon,responses:[dec14Example()]});
-        assert.ok(r.texts.includes(family==='small'?'Вимк. за добу':'Вимкнення за добу'));
+        if (family==='small'||family==='medium') assert.ok(r.texts.includes(family==='small'?'Вимк. за добу':'Вимкнення за добу'));
+        else assert.ok(r.texts.includes('вимкнень'));
         assert.doesNotMatch(renderedStatus(r),/без світла/i);
         const title=r.widget.children.flatMap(x=>x.children||[]).find(x=>x.text==='Світло');
         sizes.push(title.font);
@@ -1488,13 +1507,11 @@ test('Екран блокування · заголовок і ширший гр
         assert.deepEqual(top,{kind:'spacer',n:undefined});
         assert.deepEqual(bottom,top);
         assert.equal(gap.n,6);
-        for (const block of [header,plot]) {
-            assert.deepEqual(block.children[0],top);
-            assert.deepEqual(block.children.at(-1),top);
-        }
+        assert.deepEqual(plot.children[0],top);
+        assert.deepEqual(plot.children.at(-1),top);
         assert.equal(plot.children[1].imageSize.width,Math.min(142,Math.floor(screenWidth*.365)));
-        assert.equal(header.children[1].text,'Вимк. 12:00–14:30');
-        assert.equal(header.children[1].alignment,'center');
+        assert.equal(header.text,'Вимк. 12:00–14:30');
+        assert.equal(header.alignment,'center');
     }
 });
 
@@ -1513,3 +1530,89 @@ test('Мале кільце · повна ширина для всіх півг�
         assert.ok(Math.abs(font-10.904)<1e-6);
     }
 });
+
+for (const family of ['small','medium','large','extraLargePortrait']) {
+    test('Один акцент на найближчій події · '+family,async()=>{
+        const upcoming=await widgetRun({family,now:beforeNoon,responses:[dec14Example()]});
+        const active=await widgetRun({family,responses:[dec14Example()]});
+        const label=(result,title)=>allNodes(result.widget).find(n=>n.text===title);
+        assert.equal(label(upcoming,family==='small'?'Вимк.':'Наступне вимкнення').textColor.hex,'FF737D');
+        assert.equal(label(active,'Відновлення о').textColor.hex,'46DBA1');
+        assert.equal(renderedStatus(upcoming).match(/12:00/g)?.length,1);
+        assert.ok(active.texts.includes('14:30'));
+        assert.ok(!upcoming.texts.some(t=>t.startsWith('Завтра:')));
+    });
+}
+
+const markedGraph = d => d.ops.some(([k,p]) => k==='path' && p.points.length===3);
+const dayGraphs = r => r.draws.filter(d=>d.size.width>40);
+for(const family of ['small','medium','accessoryRectangular','accessoryCircular']) {
+    test('Перехід до свіжого графіка до 18:00 · '+family,async()=>{
+        const run=data=>widgetRun({family,now:afterOutage,responses:[data]});
+        const early=await run(withTomorrow(hours(),{...hours(),9:'no',10:'no',11:'first'}));
+        assert.deepEqual(dayGraphs(early).map(markedGraph),[false]);
+        assert.match(renderedStatus(early),family==='accessoryCircular'?/08:00 Вимк. зав\./:/08:00–10:30/);
+        const incomplete=hours();
+        delete incomplete[17];
+        for(const data of [today(),withTomorrow(hours(),incomplete),withTomorrow({...hours(),22:'no'},hours())]) {
+            const todayOnly=await run(data);
+            assert.deepEqual(dayGraphs(todayOnly).map(markedGraph),[true]);
+            assert.doesNotMatch(renderedStatus(todayOnly),/08:00–10:30/);
+        }
+    });
+}
+for (const style of ['ring','columns']) for (const dark of [false,true]) for (const chart of ['mono','color']) {
+    test('Дві дати та одна позначка поточного часу · '+[style,dark,chart].join(' '),async()=>{
+        const r=await widgetRun({family:'large',dark,settings:{style,chart,theme:'auto'},screenWidth:375,
+            responses:[withTomorrow({...hours(),18:'no'},{...hours(),8:'no',9:'no'})]});
+        assert.deepEqual(dayGraphs(r).map(markedGraph),[true,false]);
+        assert.equal(r.widget.backgroundColor.hex,dark?'15181F':'F6F7FA');
+        for(const title of ['Сьогодні · 11.12','Завтра · 12.12','17:00–18:00'])
+            assert.equal(r.texts.filter(x=>x===title).length,1);
+        assert.ok(!r.texts.some(x=>x.startsWith('Завтра:')));
+        if(style==='ring') assert.ok(r.texts.includes('2 год'));
+    });
+}
+
+test('Позначка на світлій шкалі не зливається з темним фоном тонування', async()=>{
+    const r=await widgetRun({dark:false, family:'medium',responses:[today()]});
+    const d=r.draws.find(c=>c.size.height===27);
+    const arrow=d.ops.find(([op,p])=>op==='path'&&p.points.length===3);
+    assert.equal(arrow[2],'767676');
+    assert.equal(d.ops.at(-1)[2],arrow[2]);
+});
+test('Два кільця з окремими підписами без намальованого тексту',async()=>{
+    const r=await widgetRun({family:'large',dark:false,now,
+        responses:[withTomorrow({...hours(),13:'no',14:'no',15:'first'},{...hours(),9:'no'})]});
+    const dials=allNodes(r.widget).filter(n=>n.backgroundImage);
+    assert.equal(dials.length,2);
+    for (const [index,dial] of dials.entries()){
+        const labels=allNodes(dial).filter(n=>n.text).map(n=>n.text);
+        assert.deepEqual(labels,['00','18',index?'1 год':'2 год 30 хв','вимкнень','06','12']);
+        assert.ok(dial.backgroundImage.draw.ops.every(([op])=>op==='path'));
+    }
+});
+
+for (const family of ['small','medium','large','extraLargePortrait','accessoryCircular']) {
+    test('Кільце · вільний маркер і незатиснуті бічні цифри · '+family, async()=>{
+        for (const hour of [0,6,12,18]) {
+            const time=A.instant(day,hour*60);
+            const data=sample({...hours(),8:'no',20:'no'},new Date(time-60000).toISOString());
+            const r=await widgetRun({family,screenWidth:320,now:time,settings:{style:'ring',chart:'mono'},responses:[data]});
+            const ring=dayGraphs(r)[0];
+            const mid=ring.size.width/2;
+            const radii=path=>path.points.map(p=>Math.hypot(p.x-mid,p.y-mid));
+            const segments=ring.ops.filter(([kind,path])=>kind==='path' && path.points.length===10);
+            const arrow=ring.ops.find(([kind,path])=>kind==='path' && path.points.length===3);
+            assert.ok(Math.min(...radii(arrow[1]))>Math.max(...segments.flatMap(([,p])=>radii(p))));
+            assert.ok(Math.max(...radii(arrow[1]))<mid);
+            if(family==='accessoryCircular') continue;
+            assert.deepEqual([...new Set(segments.map(op=>op[3]))].sort(),[.5,1]);
+            const dial=allNodes(r.widget).find(n=>n.backgroundImage);
+            const middle=dial.children[1];
+            assert.equal(middle.children[0].text,'18');
+            assert.equal(middle.children.at(-1).text,'06');
+            assert.ok(middle.children[0].font*1.4 < mid-Math.max(...radii(arrow[1])));
+        }
+    });
+}
