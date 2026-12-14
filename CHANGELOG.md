@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.4.0
+
+**A clearer Home Screen**
+
+- Put the next outage or restoration first and group the region and queue in a compact header.
+- Move the daily total into the large ring and list later outages separately.
+- Render Home Screen ring labels with native text, without outlines. Remove the redundant 24-hour caption and improve marker visibility on light backgrounds.
+- Preview a complete, fresh schedule for tomorrow once no more outages are planned today, even before 18:00. Keep today's chart if the forecast is missing or outdated.
+- Compare labeled charts on large widgets. Only today's graph shows the current time.
+- Keep the side labels readable and separate the time marker from the ring in tinted mode.
+- Home Screen layouts were reviewed on iPhone using the Zakarpattia schedule. Background updates and other device configurations may vary.
+
 ## 6.3.2
 
 **Today and tomorrow**
