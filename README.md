@@ -1,21 +1,23 @@
-<img src="assets/logo.svg" width="96" height="96" alt="Svitlo logo">
-
-# Svitlo
-
-A free Scriptable widget for scheduled power outages in Ukraine. Available in Ukrainian on iPhone and iPad.
-
-**[Download Svitlo](https://github.com/PuniX3D/svitlo-ukraine/releases/latest)** · [Check coverage](#coverage) · [Releases](https://github.com/PuniX3D/svitlo-ukraine/releases) · [Українська інструкція](README.uk.md) · [Report a bug or suggest a feature](https://github.com/PuniX3D/svitlo-ukraine/issues/new/choose)
-
-## Preview
-
-<p>
-  <img src="https://github.com/user-attachments/assets/d749131a-86ad-4a54-8764-a94b0a7d7946" alt="Svitlo on the iPhone Home Screen" width="540">
-  <img src="https://github.com/user-attachments/assets/a3d1d7cc-8a0d-4cc4-a2f6-ef70a2f30f6f" alt="Svitlo on the iPhone Lock Screen" width="540">
+<p align="center"><img src="assets/logo.svg" width="78" alt=""></p>
+<h1 align="center">Svitlo · Світло</h1>
+<p align="center">Scheduled power outages in Ukraine on your iPhone or iPad</p>
+<p align="center">
+  <a href="https://github.com/PuniX3D/svitlo-ukraine/releases/latest"><b>Download Svitlo</b></a> ·
+  <a href="README.uk.md">Українською</a> ·
+  <a href="#install">Install</a> ·
+  <a href="https://github.com/PuniX3D/svitlo-ukraine/issues/new/choose">Report a problem</a>
 </p>
 
-iPhone screenshots from the chart preview used for v6.3.0. The example shows a past schedule.
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/9146730b-3e08-41db-9b14-786d6588871b" alt="Next outage and daily timeline" width="23%">
+  <img src="https://github.com/user-attachments/assets/a1d047e4-083d-4e4d-9cb3-a2eaa6577a07" alt="Large and small 24-hour rings" width="23%">
+  <img src="https://github.com/user-attachments/assets/52f4badf-bbe1-4eb3-9fe8-fb8c61ad26b0" alt="Tall widget with outage intervals" width="23%">
+  <img src="https://github.com/user-attachments/assets/8cbc157d-61f1-43c0-b4b5-4b73d783a9ab" alt="Lock Screen timeline and ring" width="23%">
+</p>
 
-In **Оформлення → Графік → За розміром віджета**, the small, large, and extra-large Home Screen widgets use a 24-hour ring. The medium widget uses bars.
+*Version 6.3.2 on iPhone. The screenshots show an example schedule for Zakarpattia, group 5.2.*
+
+**See when the next outage starts and ends.** Svitlo shows the published schedule for your group, a countdown and the total planned outage time. The interface is in Ukrainian. The widget runs in Scriptable and has no ads, subscriptions or analytics.
 
 ## Install
 
@@ -26,10 +28,18 @@ In **Оформлення → Графік → За розміром відже�
 
 If import is unavailable, copy the contents of the release’s versioned `.txt` file into a new script. To update an existing installation manually, replace the code in the existing script while keeping its name.
 
+## Reading the chart
+
+Short bars mean power is scheduled to be on. Taller bars mark outages. On the ring, midnight is at the top and time moves clockwise. The pointer shows the time of the last redraw.
+
+Large widgets can show both days. After 18:00 Kyiv time, smaller widgets can preview tomorrow once the utility publishes a fresh schedule and no more outages are planned today. A new outage brings today’s chart back on the next refresh.
+
+Choose **Далі › → Спрощене меню · Lite** for a shorter menu. **Повне меню** brings back all settings.
+
 ## Coverage
 
-Svitlo displays published schedules for supported utilities. During emergency outages, actual conditions can differ from the schedule. Check your utility for the latest information. Sources are configured for 19 regions. Chernivtsi and other regions without a feed appear as **без джерела** in setup.
+Svitlo 6.3.2 connects to **19 operators across 18 regions** through 23 feeds. Regions without a working feed, including Chernivtsi and Kirovohrad, appear as **без джерела**. [View data sources](README.uk.md#дані-та-покриття) · [Check source health](https://github.com/PuniX3D/svitlo-ukraine/actions/workflows/sources.yml)
 
-See [sources and attribution](README.uk.md#дані-та-покриття), [changelog](CHANGELOG.md), and the [MIT license](LICENSE).
+> Svitlo shows published plans. Emergency outages can change actual availability, and iOS can delay refreshes. Confirm critical times with your utility.
 
-[**Support Svitlo**](https://send.monobank.ua/jar/5q4FqMQ1k) via monobank. All features are free.
+[Release history](CHANGELOG.md) · [MIT license](LICENSE) · [Support Svitlo via monobank](https://send.monobank.ua/jar/5q4FqMQ1k)

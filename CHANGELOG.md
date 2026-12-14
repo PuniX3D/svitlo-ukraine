@@ -1,5 +1,21 @@
 # Changelog
 
+## 6.3.2
+
+**Today and tomorrow**
+
+- See the next planned outage as a full interval and follow a live countdown to the next change.
+- Compare two days on large widgets. Smaller widgets can preview tomorrow after 18:00 Kyiv time when today’s remaining schedule is clear.
+- Read the full time on the Lock Screen ring. The wider rectangular chart shows the outage interval above the timeline.
+- Switch to the Lite menu for quick access to everyday settings. Existing profiles and integrations are preserved.
+
+**Schedule accuracy**
+
+- Prioritize current and upcoming outages. Show possible outages separately and flag cached or incomplete schedules.
+- Handle midnight, Kyiv daylight saving changes and revised schedules. Change notifications include updated hours.
+- Share requests between profiles, protect concurrent cache writes and preserve unrelated calendar events and reminders.
+- Keep Chernivtsi and Kirovohrad listed without active feeds. Check release file size and SHA-256 when available.
+
 ## 6.3.1
 
 - Show centered 24-hour rings with the current status in both tall iPhone widgets. Previous default bar layouts follow the current size-based layout.

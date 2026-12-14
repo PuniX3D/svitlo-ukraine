@@ -1,11 +1,11 @@
-// Світло 6.3.1 — незалежний віджет планових вимкнень.
+// Світло 6.3.2 — незалежний віджет планових вимкнень.
 // Scriptable; без аналітики та секретних ключів.
-const VERSION = '6.3.1';
+const VERSION = '6.3.2';
 const PROJECT_REPO = 'PuniX3D/svitlo-ukraine'; // офіційний репозиторій проєкту
 const SUPPORT_URL = ''; // добровільна підтримка: HTTPS-посилання власника проєкту
 const REFRESH = [15, 20, 30, 60];
 const FAMILIES = { small: ['Малий', 'presentSmall'], medium: ['Середній', 'presentMedium'], large: ['Великий', 'presentLarge'], extraLarge: ['Надвеликий (iPad)', 'presentExtraLarge'], extraLargePortrait: ['Надвеликий вертикальний', 'presentExtraLargePortrait'], accessoryCircular: ['Круглий · екран блокування', 'presentAccessoryCircular'], accessoryRectangular: ['Прямокутний · екран блокування', 'presentAccessoryRectangular'], accessoryInline: ['Один рядок · екран блокування', 'presentAccessoryInline'] };
-const PARTS = { date: 'Дата й регіон', countdown: 'Зворотний відлік', total: 'Без світла за добу', next: 'Наступне вимкнення', legend: 'Легенда графіка', marker: 'Позначка поточного часу', refresh: 'Кнопка оновлення', list: 'Список вимкнень (великий)' };
+const PARTS = { date: 'Дата й регіон', countdown: 'Зворотний відлік', total: 'Вимкнення за добу', next: 'Наступне вимкнення', legend: 'Легенда графіка', marker: 'Позначка поточного часу', refresh: 'Кнопка оновлення', list: 'Список вимкнень (великий)' };
 const PRESETS = { system: 'Системна', ocean: 'Океан', forest: 'Ліс', violet: 'Фіолетова', contrast: 'Високий контраст', mono: 'Монохромна' };
 const STYLES = { auto: 'За розміром віджета', columns: 'Стовпчики', ring: 'Коло (24 години)', none: 'Без графіка' };
 const PALETTES = {
@@ -34,7 +34,7 @@ const REGIONS = [
     ['uzhhorod', 'Закарпатська область', 'Закарпаттяобленерго', 'https://zakarpat.energy/customers/break-in-electricity-supply/schedule/', [mirror('Zakarpattiaoblenerho')]],
     ['zaporizhzhia', 'Запорізька область', 'Запоріжжяобленерго', 'https://www.zoe.com.ua/outage/', [mirror('Zaporizhzhiaoblenergo')]],
     ['ivano-frankivsk', 'Івано-Франківська область', 'Прикарпаттяобленерго', 'https://oe.if.ua/', [mirror('Prykarpattiaoblenerho'), { kind: 'hourly', url: raw('samokisha/outage-data-if', 'ivano-frankivsk'), name: 'outage-data-if', link: 'https://github.com/samokisha/outage-data-if' }]],
-    ['kropyvnytskyi', 'Кіровоградська область', 'Кіровоградобленерго', 'https://kiroe.com.ua/electricity-blackout', ['SvitloKropyvnytskyiMisto','SvitloOleksandriyskohoRaionu'].map(channel=>({kind:'kirovohrad',url:'https://t.me/s/'+channel,name:'Кіровоградобленерго · '+channel,link:'https://t.me/'+channel}))],
+    ['kropyvnytskyi', 'Кіровоградська область', 'Кіровоградобленерго', 'https://kiroe.com.ua/electricity-blackout', []],
     ['lviv', 'Львівська область', 'Львівобленерго', 'https://poweroff.loe.lviv.ua/', [mirror('Lvivoblenerho')]],
     ['mykolaiv', 'Миколаївська область', 'Миколаївобленерго', 'https://off.energy.mk.ua/', [{ kind: 'mykolaiv', name: 'Миколаївобленерго', link: 'https://off.energy.mk.ua/' }]],
     ['odesa', 'Одеська область', 'ДТЕК Одеські електромережі', 'https://www.dtek-oem.com.ua/ua/shutdowns', [dtek('odesa')]],
@@ -133,13 +133,18 @@ function select(snapshot, day, queue) {
 
 const runsByState = { '0': /0+/g, '1': /1+/g, '2': /2+/g, '?': /\?+/g };
 function runList(dayGrid, state) {
-    return [...dayGrid.matchAll(runsByState[state])].map(match => [match.index, match.index + match[0].length]);
+    const runs = runsByState[state], result = [];
+    runs.lastIndex = 0;
+    for (let match; (match = runs.exec(dayGrid));) result.push([match.index, runs.lastIndex]);
+    return result;
 }
 
 function count(dayGrid, state) {
     if (!dayGrid.includes(state)) return 0;
     let length = 0;
-    for (const match of dayGrid.matchAll(runsByState[state])) length += match[0].length;
+    const runs = runsByState[state];
+    runs.lastIndex = 0;
+    for (let match; (match = runs.exec(dayGrid));) length += runs.lastIndex - match.index;
     return length;
 }
 
@@ -152,21 +157,65 @@ function nextBoundary(dayGrid, start, state) {
 
 function segments(dayGrid) {
     const result = [];
-    const runs = /([012?])\1*/g;
+    const runs = /0+|1+|2+|\?+/g;
     for (let match; (match = runs.exec(dayGrid));) {
         for (let start = match.index; start < runs.lastIndex;) {
             const end = Math.min(runs.lastIndex, (Math.floor(start / 30) + 1) * 30);
-            result.push([start, end, match[1]]);
+            result.push([start, end, dayGrid[start]]);
             start = end;
         }
     }
     return result;
 }
 
-function analysis(today, tomorrow, minute) {
-    const dayGrid = today?.grid;
+// The chart uses local wall time. Totals measure elapsed time between Kyiv midnights.
+// Find the transition from the runtime timezone database, without assuming a date.
+const dayShifts = new Map();
+function dayShift(day) {
+    if (!day) return null;
+    if (dayShifts.has(day)) return dayShifts.get(day);
+    const start = instant(day, 0), end = instant(plus(day, 1), 0);
+    let shift = null;
+    if (start !== null && end !== null && end - start !== DAY_MS) {
+        const length = (end - start) / MIN, delta = length - DAY;
+        let lo = 0, hi = length;
+        while (lo + 1 < hi) {
+            const mid = Math.floor((lo + hi) / 2);
+            if (clock(start + mid * MIN).minute === mid) lo = mid;
+            else hi = mid;
+        }
+        shift = { from: Math.min(hi, hi - delta), to: Math.max(hi, hi - delta), delta };
+    }
+    if (dayShifts.size >= 4) dayShifts.clear();
+    dayShifts.set(day, shift);
+    return shift;
+}
+
+function elapsed(day, start, end) {
+    const shift = dayShift(day);
+    if (!shift) return end - start;
+    const overlap = Math.max(0, Math.min(end, shift.to) - Math.max(start, shift.from));
+    return end - start + Math.sign(shift.delta) * overlap;
+}
+
+function stateMinutes(day, data, state) {
+    const shift = dayShift(day);
+    const total = count(data, state);
+    return shift ? total + Math.sign(shift.delta) * count(data.slice(shift.from, shift.to), state) : total;
+}
+
+// A transition inside a skipped hour takes effect at the next real minute.
+function wallGrid(day, data) {
+    const shift = dayShift(day);
+    if (!shift || shift.delta > 0) return data;
+    return data.slice(0, shift.from) + data[shift.from - 1].repeat(-shift.delta) + data.slice(shift.to);
+}
+
+function analysis(today, tomorrow, minute, day = null) {
+    let dayGrid = today?.grid;
     if (today?.status !== 'plan' || !grid(dayGrid) || dayGrid === UNKNOWN_DAY) return null;
 
+    dayGrid = wallGrid(day, dayGrid);
     const state = dayGrid[minute];
     const off = runList(dayGrid, '1');
     const firstUncertain = dayGrid.slice(minute).search(/[?2]/);
@@ -183,8 +232,9 @@ function analysis(today, tomorrow, minute) {
         end = nextBoundary(dayGrid, minute, state);
         let nextState = dayGrid[end];
         if (end === DAY && tomorrow?.status === 'plan' && grid(tomorrow.grid)) {
-            const offset = nextBoundary(tomorrow.grid, 0, state);
-            nextState = tomorrow.grid[offset];
+            const nextGrid = wallGrid(day && plus(day, 1), tomorrow.grid);
+            const offset = nextBoundary(nextGrid, 0, state);
+            nextState = nextGrid[offset];
             end += offset;
         }
         if (nextState === (state === '0' ? '1' : '0')) {
@@ -195,9 +245,9 @@ function analysis(today, tomorrow, minute) {
     return {
         state, off, target, action, nextText,
         untilEnd: state === '0' && end >= DAY,
-        total: off.reduce((sum, [start, end]) => sum + end - start, 0),
-        possible: count(dayGrid, '2'),
-        unknown: dayGrid.includes('?')
+        total: off.reduce((sum, [start, end]) => sum + elapsed(day, start, end), 0),
+        possible: stateMinutes(day, dayGrid, '2'),
+        unknown: stateMinutes(day, dayGrid, '?') > 0
     };
 }
 
@@ -298,6 +348,7 @@ function operatorTime(value) {
     return match && Number(match[2]) < 60 ? Number(match[1]) * 60 + Number(match[2]) : NaN;
 }
 
+const standardQueues = Array.from({ length: 12 }, (_, index) => (Math.floor(index / 2) + 1) + '.' + (index % 2 + 1));
 const mykolaivStates = { OFF: '1', SURE_OFF: '1', PROBABLY_OFF: '2', ENABLE: '0' };
 function mykolaiv(queues, slots, plans) {
     requireThat([queues, slots, plans].every(Array.isArray), 'Некоректні довідники');
@@ -310,31 +361,53 @@ function mykolaiv(queues, slots, plans) {
         const start = operatorTime(slot?.start);
         const rawEnd = operatorTime(slot?.end);
         const end = rawEnd === 0 && start > 0 ? DAY : rawEnd;
-        if (start % 30 === 0 && end === start + 30 && end <= DAY) times.set(slot.id, [start, end]);
+        if (Number.isInteger(slot?.id) && start % 30 === 0 && end === start + 30 && end <= DAY) times.set(slot.id, [start, end]);
     }
     const distinctStarts = new Set([...times.values()].map(([start]) => start));
     requireThat(names.size > 0 && times.size === 48 && distinctStarts.size === 48, 'Неповний довідник');
 
-    const days = {};
+    // The utility publishes a sparse matrix. Only a verified full-day publication
+    // may use its ENABLE default for omitted slots (off.energy.mk.ua/js/app.js).
+    const days = {}, batches = new Map();
+    const uniqueNames = new Set(names.values());
+    const catalogOK = names.size === queues.length && names.size === standardQueues.length &&
+        standardQueues.every(queue => uniqueNames.has(queue)) && slots.length === 48;
     for (const plan of plans) {
-        const timestamp = iso(plan?.from);
-        if (timestamp === null || !Array.isArray(plan.series)) continue;
-        const { day } = clock(timestamp);
-        requireThat(!own(days, day), 'Дубль доби');
-        const byQueue = Object.fromEntries([...names.values()].map(queue => [queue, []]));
-        for (const row of plan.series) {
-            const queue = names.get(row?.outage_queue_id);
-            const time = times.get(row?.time_series_id);
-            if (queue && time) byQueue[queue].push({ start: time[0], end: time[1], type: row.type });
+        const start = iso(plan?.from), end = iso(plan?.to);
+        requireThat(start !== null && Array.isArray(plan.series), 'Некоректний графік Миколаєва');
+        const { day, minute } = clock(start);
+        const midnight = instant(plus(day, 1), 0);
+        const batch = batches.get(day) ?? { full: catalogOK, rows: new Map() };
+        batch.full = batch.full && minute === 0 && start === instant(day, 0) &&
+            (end === midnight - MIN || end === midnight) && plan.series.length > 0 &&
+            Number.isInteger(plan.id);
+        for (const item of plan.series) {
+            const queue = names.get(item?.outage_queue_id);
+            const time = times.get(item?.time_series_id);
+            requireThat(queue && time, 'Невідома черга або інтервал Миколаєва');
+            const type = item.type;
+            requireThat(item.outage_schedule_id == null || item.outage_schedule_id === plan.id, 'Інтервал з іншого графіка');
+            if (!own(mykolaivStates, type) || item.outage_schedule_id !== plan.id) batch.full = false;
+            const rows = batch.rows.get(queue) ?? new Map();
+            if (rows.get(time[0])?.type !== 'SURE_OFF') rows.set(time[0], {start: time[0], end: time[1], type});
+            batch.rows.set(queue, rows);
         }
-        days[day] = Object.fromEntries(Object.entries(byQueue)
-            .map(([queue, slots]) => [queue, entry(intervals(slots, mykolaivStates))]));
+        batches.set(day, batch);
+    }
+    for (const [day, batch] of batches) {
+        const queues = days[day] = {};
+        for (const queue of names.values()) {
+            const rows = batch.rows.get(queue);
+            const missing = batch.full && rows?.size ? '0' : '?';
+            queues[queue] = entry(intervals(rows?.values() ?? [], mykolaivStates, missing));
+        }
     }
     return base(days);
 }
 
 function emergency(message) {
-    return typeof message === 'string' && /екстрен|аварійн/i.test(message) &&
+    return typeof message === 'string' && !/(?:якщо|у разі|в разі|може бути|не введено|не застосовано|не діють аварійні|скасовано).{0,65}(?:екстрен|аварійн)/i.test(message) &&
+        /екстрен|аварійн/i.test(message) &&
         /графік.{0,70}не (?:ді[єю]|застосов|актуа)|(?:застосовано|діють|введено).{0,40}(?:екстрен|аварійн)/i.test(message);
 }
 
@@ -411,6 +484,7 @@ function prefs(value) {
         .filter(([id, calendar]) => profileKey(id) && typeof calendar === 'string' && calendar.length < 200)
         .slice(0, 8);
     return {
+        lite: input.lite === true,
         repo: repo(input.repo) || '',
         autoCheck: input.autoCheck === true,
         calendarCleanup: input.calendarCleanup === true,
@@ -428,7 +502,7 @@ function repo(value) {
         : null;
 }
 
-const versionParts = VERSION.split('.').map(Number);
+const versionParts = VERSION.split('-')[0].split('.').map(Number);
 function newer(value) {
     const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(value || '');
     if (!match) return false;
@@ -436,7 +510,7 @@ function newer(value) {
         const difference = Number(match[i + 1]) - versionParts[i];
         if (difference !== 0) return difference > 0;
     }
-    return false;
+    return VERSION.includes('-rc.');
 }
 
 function reminders(snapshot, profile, now, lead, issue) {
@@ -446,8 +520,12 @@ function reminders(snapshot, profile, now, lead, issue) {
         const row = select(snapshot, date, profile.group);
         const status = rowHealth(snapshot, row, now, issue);
         if (row?.status !== 'plan' || status.cache || status.stale || status.unknown) continue;
-        for (const [a, b] of runList(row.grid, '1')) {
-            if (a === 0 && select(snapshot, plus(date, -1), profile.group)?.grid?.[DAY - 1] !== '0') continue;
+        for (const [a, b] of runList(wallGrid(date, row.grid), '1')) {
+            if (a === 0) {
+                const previous = select(snapshot, plus(date, -1), profile.group);
+                const prior = rowHealth(snapshot, previous, now, issue);
+                if (prior.cache || prior.stale || previous?.status !== 'plan' || previous.grid[DAY - 1] !== '0') continue;
+            }
             const timestamp = instant(date, a);
             if (timestamp === null || timestamp - now > DAY_MS || timestamp - lead * MIN <= now + 1000) continue;
             wanted.push({ day: date, a, b, fire: timestamp - lead * MIN });
@@ -496,7 +574,6 @@ function intervalCell(value, publishedAt) {
     }
 }
 
-const standardQueues = Array.from({ length: 12 }, (_, index) => (Math.floor(index / 2) + 1) + '.' + (index % 2 + 1));
 function parseRivne(html) {
     const publication = /Оновлено\s*:\s*(\d\d\.\d\d\.\d{4})\s+(\d\d):(\d\d)/i.exec(cleanHTML(html));
     const publicationDay = localDay(publication?.[1]);
@@ -519,57 +596,6 @@ function parseRivne(html) {
     }
     requireThat(Object.keys(days).length, 'Таблиця Рівне недоступна');
     return base(days, stamp, null);
-}
-
-function dateOfTelegramPlan(header) {
-    const date = /(?:^|\n)\s*(?:На\s+)?(\d\d\.\d\d\.\d{4})\s+за\s+розпорядженням/i.exec(header)
-        ?? /Укренерго[»”"\s]+(\d\d\.\d\d\.\d{4})\s+(?:буде|внесено)/i.exec(header);
-    return localDay(date?.[1]);
-}
-
-function telegramRows(text, header, stamp) {
-    const rows = new Map();
-    for (const line of text.split('\n')) {
-        const match = /^\s*Черга\s+([1-6]\.[12])\s*:\s*(.*?)\s*$/i.exec(line);
-        if (!match) continue;
-        const [, queue, times] = match;
-        // Some official posts omit minutes when the time is on the hour.
-        const normalized = times.replace(/(?<![\d:])(\d{1,2})(?![\d:])(?=\s*[-–—]|\s*[,;]|\s*$)/g, '$1:00');
-        rows.set(queue, rows.has(queue) ? entry(UNKNOWN_DAY, 'plan', stamp) : intervalCell(normalized, stamp));
-    }
-    let unspecified = entry(UNKNOWN_DAY, 'plan', stamp);
-    if (emergency(text)) {
-        const row = entry(null, 'emergency', stamp);
-        return Object.fromEntries(standardQueues.map(queue => [queue, row]));
-    }
-    if (!rows.size) {
-        unspecified = /(?:застосування|дію)\s+графік\S*[^\n]{0,80}скасовано/i.test(header)
-            ? entry(UNEVENTFUL_DAY, 'plan', stamp)
-            : entry(null, 'waiting', stamp);
-    }
-    return Object.fromEntries(standardQueues.map(queue => [queue, rows.get(queue) ?? unspecified]));
-}
-
-function parseKirovohrad(html) {
-    const posts = html.split(/<div\b[^>]*class=["'][^"']*\btgme_widget_message_wrap\b[^"']*["'][^>]*>/gi).slice(1);
-    requireThat(posts.length, 'Не знайдено дописів Кіровоградобленерго');
-    const candidates = new Map();
-    for (const post of posts) {
-        const message = /<div\b[^>]*class=["'][^"']*\btgme_widget_message_text\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i.exec(post);
-        const stamp = iso(/<time\b[^>]*datetime=["']([^"']+)["']/i.exec(post)?.[1]);
-        if (!message || stamp === null) continue;
-        const text = cleanHTML(message[1]).replace(/&quot;|&#34;/g, '"');
-        if (!/графік[а-яіїєґ]*\s+погодинних\s+відключень|\(ГПВ\)/iu.test(text) || /попередній прогноз|прогнозовано/i.test(text)) continue;
-        const header = text.split(/Черга\s+\d/i, 1)[0];
-        const day = dateOfTelegramPlan(header);
-        const posted = clock(stamp).day;
-        if (!day || day < plus(posted, -1) || day > plus(posted, 1) || stamp < (candidates.get(day)?.stamp ?? -Infinity)) continue;
-        candidates.set(day, { text, header, stamp });
-    }
-    requireThat(candidates.size, 'Немає датованого графіка Кіровоградобленерго');
-    const days = {};
-    for (const [day, { text, header, stamp }] of candidates) days[day] = telegramRows(text, header, stamp);
-    return base(days, Math.max(...[...candidates.values()].map(post => post.stamp)));
 }
 
 // Cleanup applies to reserved names inside the project data directory.
@@ -646,7 +672,7 @@ function validPreferences(value) {
 }
 
 function portablePreferences(value) {
-    return { ...prefs(value), calendars: {}, alerts: {}, autoCheck: false, calendarCleanup: false };
+    return { ...prefs(value), repo: '', calendars: {}, alerts: {}, autoCheck: false, calendarCleanup: false };
 }
 function backupData(configuration, features) {
     return { format: 'svitlo-settings', schema: 1, settings: settings(configuration), features: portablePreferences(features) };
@@ -671,7 +697,7 @@ function calendarPlan(snapshot, profile, now, issue) {
         if (row?.status !== 'plan' || status.cache || status.stale || status.unknown || row.grid.includes('2')) continue;
         const events = [];
         let valid = true;
-        for (const [a, b] of runList(row.grid, '1')) {
+        for (const [a, b] of runList(wallGrid(date, row.grid), '1')) {
             const start = instant(date, a);
             const end = b === DAY ? instant(plus(date, 1), 0) : instant(date, b);
             if (start === null || end === null || end <= start) {
@@ -686,8 +712,14 @@ function calendarPlan(snapshot, profile, now, issue) {
 }
 
 function restorationReminders(snapshot, profile, now, issue) {
-    return Object.values(calendarPlan(snapshot, profile, now, issue)).flat()
-        .filter(event => event.b !== DAY && event.end > now + 1000 && event.end - now <= DAY_MS)
+    const plan = calendarPlan(snapshot, profile, now, issue);
+    return Object.values(plan).flat()
+        .filter(event => {
+            if (event.end <= now + 1000 || event.end - now > DAY_MS) return false;
+            if (event.b !== DAY) return true;
+            const following = plus(event.day, 1);
+            return own(plan, following) && select(snapshot, following, profile.group)?.grid[0] === '0';
+        })
         .slice(0, 12)
         .map(event => ({ ...event, fire: event.end }));
 }
@@ -696,6 +728,59 @@ function historyUpdate(previous, day, timestamp, source, before, after) {
     const history = trimHistory(previous, day);
     if (before !== after) history.push({ day, at: timestamp, source, before: runList(before, '1'), after: runList(after, '1') });
     return history.slice(-40);
+}
+
+// Hash UTF-8 bytes incrementally. Scriptable does not need a DOM or external packages.
+function fileIntegrity(text) {
+    const h = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+    const k = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    const w = new Uint32Array(64);
+    const rotate = (x,n) => (x >>> n) | (x << (32-n));
+    function compress() {
+        let [a,b,c,d,e,f,g,last] = h;
+        for (let i=0; i<64; i++) {
+            if (i>=16) {
+                const x = w[i-15], y = w[i-2];
+                w[i] = w[i-16] + (rotate(x,7)^rotate(x,18)^(x>>>3)) +
+                    w[i-7] + (rotate(y,17)^rotate(y,19)^(y>>>10));
+            }
+            const t1 = last + (rotate(e,6)^rotate(e,11)^rotate(e,25)) + ((e&f)^(~e&g)) + k[i] + w[i];
+            const t2 = (rotate(a,2)^rotate(a,13)^rotate(a,22)) + ((a&b)^(a&c)^(b&c));
+            last=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+        }
+        h[0]+=a; h[1]+=b; h[2]+=c; h[3]+=d; h[4]+=e; h[5]+=f; h[6]+=g; h[7]+=last;
+    }
+    let count = 0;
+    function push(byte) {
+        const i = (count & 63) >>> 2;
+        w[i] = (w[i]<<8) | byte;
+        if (++count % 64 === 0) compress();
+    }
+    for (const ch of text) {
+        const cp = ch.codePointAt(0);
+        if (cp < 128) { push(cp); continue; }
+        if (cp < 2048) push(192 | (cp>>>6));
+        else {
+            if (cp < 65536) push(224 | (cp>>>12));
+            else { push(240 | (cp>>>18)); push(128 | ((cp>>>12)&63)); }
+            push(128 | ((cp>>>6)&63));
+        }
+        push(128 | (cp&63));
+    }
+    const size = count;
+    push(128);
+    while (count % 64 !== 56) push(0);
+    for (let i=7; i>=0; i--) push(Math.floor(size*8 / 256**i)&255);
+    return {size, digest:'sha256:' + Array.from(h, n => n.toString(16).padStart(8,'0')).join('')};
 }
 
 // END_CORE
@@ -709,7 +794,9 @@ function decodeJSON(body) {
 }
 
 function snapshotOK(value) {
-    return map(value?.days) && Array.isArray(value.groups) && Number.isFinite(value.fetchedAt);
+    return map(value?.days) && Array.isArray(value.groups) && value.groups.every(group) &&
+        Number.isFinite(value.fetchedAt) && Object.entries(value.days).every(([day, rows]) =>
+            calendarDay(day) && map(rows) && Object.keys(rows).every(queue => group(queue) && select(value, day, queue)));
 }
 
 function createStore(fm) {
@@ -735,23 +822,37 @@ function createStore(fm) {
     const backup = name => read(path(name) + '.bak');
     let dirty = false;
 
-    function put(name, value) {
+    function put(name, value, canCommit = null) {
         const file = path(name);
         const body = JSON.stringify(value);
         const previous = readText(file);
         if (previous === body) return;
+        requireThat(previous !== null || !fm.fileExists(file), 'Неможливо прочитати наявний файл');
         const temporary = file + '.' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.tmp';
         const parsed = decodeJSON(previous);
         const validate = name === 'settings' ? validSelection : /^source-.+/.test(name) && !name.endsWith('-attempt') ? snapshotOK : map;
-        fm.writeString(temporary, body);
-        if (storageKind(name + '.json') !== 'settings') dirty = true;
-        if (validate(parsed) || name.startsWith('history-') && Array.isArray(parsed)) {
-            // Rotate only a usable primary. A corrupt file must not overwrite the last good backup.
-            drop(file + '.bak');
-            fm.copy(file, file + '.bak');
+        try {
+            fm.writeString(temporary, body);
+            requireThat(readText(temporary) === body, 'Неповний запис у сховище');
+            requireThat(readText(file) === previous && (!canCommit || canCommit()), 'Дані вже змінені іншим віджетом');
+            const usable = validate(parsed) || name.startsWith('history-') && Array.isArray(parsed);
+            if (usable && !name.endsWith('-attempt')) {
+                drop(file + '.bak');
+                fm.copy(file, file + '.bak');
+                requireThat(readText(file + '.bak') === previous, 'Помилка резервної копії');
+            }
+            requireThat(readText(file) === previous && (!canCommit || canCommit()), 'Дані вже змінені іншим віджетом');
+            drop(file);
+            try {
+                fm.move(temporary, file);
+            } catch (error) {
+                if (previous !== null && !fm.fileExists(file)) fm.writeString(file, previous);
+                throw error;
+            }
+            if (storageKind(name + '.json') !== 'settings') dirty = true;
+        } finally {
+            drop(temporary);
         }
-        drop(file);
-        fm.move(temporary, file);
     }
 
     function listFiles(dir = root) {
@@ -790,7 +891,7 @@ function createStore(fm) {
             }
             if (!/^source-.*\.json(?:\.bak)?$/.test(file.name) || file.name.includes('-attempt.json')) continue;
             const snapshot = read(file.file);
-            if (!map(snapshot?.days)) continue;
+            if (!map(snapshot?.days) || !Object.values(snapshot.days).every(map)) continue;
             const days = Object.fromEntries(Object.entries(snapshot.days).filter(([d]) => d >= first && d <= last));
             if (!Object.keys(days).length) drop(file.file);
             else if (Object.keys(days).length !== Object.keys(snapshot.days).length) {
@@ -834,15 +935,31 @@ function widgetURL(profile, action = 'menu', fixed = false) {
         '&svAction=' + action + '&svParam=' + encodeURIComponent(key(profile)) + '&svFixed=' + (fixed ? '1' : '0');
 }
 
-async function request(url, asText = false) {
+// One network budget per widget invocation, including optional update checks.
+const widgetDeadline = config.runsInWidget ? Date.now() + 12000 : Infinity;
+async function request(url, asText = false, deadline = widgetDeadline, retry = false) {
+    const available = deadline - Date.now();
+    requireThat(available >= 1000, 'Вичерпано час завантаження');
     const client = new Request(url);
-    client.timeoutInterval = 12;
+    client.timeoutInterval = Math.min(retry ? 6 : 12, Math.floor(available / 1000));
     client.headers = {
         Accept: asText ? (url.includes('github.com/') ? 'application/octet-stream' : 'text/html') : 'application/json',
         'User-Agent': 'Svitlo-Scriptable/' + VERSION
     };
-    const body = await client.loadString();
-    requireThat(client.response?.statusCode === 200, 'HTTP ' + client.response?.statusCode);
+    let body;
+    try {
+        body = await client.loadString();
+        requireThat(client.response?.statusCode === 200, 'HTTP ' + client.response?.statusCode);
+    } catch (error) {
+        const status = client.response?.statusCode;
+        const temporary = [408, 502, 503, 504].includes(status) ||
+            (!status && /timed? ?out|timeout|connection (?:was )?(?:lost|reset)|-1001\b|-1005\b/i.test(String(error)));
+        const postponed = Object.keys(client.response?.headers ?? {}).some(key => key.toLowerCase() === 'retry-after');
+        if (retry && temporary && !postponed && deadline - Date.now() >= 1500) {
+            return request(url, asText, deadline);
+        }
+        throw error;
+    }
     requireThat(typeof body === 'string' && body.length < 2_500_000, 'Завелика відповідь');
     return asText ? body : JSON.parse(body);
 }
@@ -862,7 +979,9 @@ function mergeDays(previous, fresh, today) {
         if (!newest && !older) continue;
         const rows = { ...newest };
         for (const queue of Object.keys(older ?? {})) {
-            const outdated = own(rows, queue) ? null : select(previous, day, queue);
+            const incoming = rows[queue];
+            const missing = !incoming || incoming.status === 'plan' && incoming.grid === UNKNOWN_DAY;
+            const outdated = missing ? select(previous, day, queue) : null;
             if (outdated) rows[queue] = { ...outdated, updated: outdated.updated ?? previous.updated, cached: true };
         }
         days[day] = rows;
@@ -888,31 +1007,33 @@ function createScheduleClient(store, refreshMinutes) {
         const primary = store.get(name);
         if (snapshotOK(primary)) return { snap: primary, recovered: false };
         const backup = store.backup(name);
-        return { snap: snapshotOK(backup) ? backup : null, recovered: snapshotOK(backup) };
+        const recovered = snapshotOK(backup);
+        return { snap: recovered ? backup : null, recovered };
     };
 
-    async function fetchMykolaiv() {
+    async function fetchMykolaiv(url, get) {
         const api = 'https://off.energy.mk.ua/api/';
         let catalog = store.get('mykolaiv-dict');
         if (!Array.isArray(catalog?.queues) || !Array.isArray(catalog?.slots) ||
             !Number.isFinite(catalog.at) || Date.now() - catalog.at > DAY_MS || catalog.at > Date.now()) {
-            const queues = await request(api + 'outage-queue/by-type/3');
-            const slots = await request(api + 'schedule/time-series');
+            const queues = await get(api + 'outage-queue/by-type/3');
+            const slots = await get(api + 'schedule/time-series');
+            mykolaiv(queues, slots, []); // Do not persist a malformed dictionary for a day.
             catalog = { queues, slots, at: Date.now() };
-            store.put('mykolaiv-dict', catalog);
+            try { store.put('mykolaiv-dict', catalog); }
+            catch (error) { console.log('Кеш: ' + String(error)); }
         }
-        return mykolaiv(catalog.queues, catalog.slots, await request(api + 'v2/schedule/active'));
+        return mykolaiv(catalog.queues, catalog.slots, await get(api + 'v2/schedule/active'));
     }
 
     const adapters = {
-        hourly: async url => hourly(await request(url)),
-        yasno: async url => parseYasno(await request(url)),
-        rivne: async url => parseRivne(await request(url, true)),
-        kirovohrad: async url => parseKirovohrad(await request(url, true)),
+        hourly: async (url, get) => hourly(await get(url)),
+        yasno: async (url, get) => parseYasno(await get(url)),
+        rivne: async (url, get) => parseRivne(await get(url, true)),
         mykolaiv: fetchMykolaiv
     };
 
-    async function source(profile, adapter, index, force = false) {
+    async function source(profile, adapter, index, force = false, deadline = Math.min(widgetDeadline, Date.now() + 18000)) {
         const name = cacheKey(profile.id, adapter, index);
         const attemptName = name + '-attempt';
         const now = Date.now();
@@ -921,60 +1042,106 @@ function createScheduleClient(store, refreshMinutes) {
         const storage = readSnapshot(name);
         const saved = storage.snap;
         const interval = refreshMinutes() * MIN;
-        const currentWindow = attempt.day === day && attempt.at <= now &&
+        const currentWindow = attempt.day === day && Number.isFinite(attempt.at) && attempt.at <= now &&
             Math.floor(attempt.at / interval) === Math.floor(now / interval);
-        if (!force && currentWindow && (!attempt.pending || saved) && (saved || attempt.issue)) {
-            return { snap: saved, issue: attempt.issue || (storage.recovered ? 'Резервна копія графіка' : null) };
+        const active = attempt.pending && now - attempt.at < 20000;
+        // Revalidate once near a transition, sharing the attempt across widget families.
+        const row = currentWindow && !attempt.issue && !attempt.pending && now - attempt.at >= 5 * MIN
+            ? select(saved, day, profile.group) : null;
+        const minute = row?.status === 'plan' ? clock(now).minute : null;
+        const nearChange = minute !== null && (row.grid[clock(attempt.at).minute] !== row.grid[minute] ||
+            row.grid.slice(minute + 1, minute + 6) !== row.grid[minute].repeat(Math.min(5, DAY - minute - 1)));
+        if (!force && !nearChange && currentWindow && (attempt.pending ? active && saved : saved || attempt.issue)) {
+            return { snap: saved, pending: !!active, issue: attempt.issue || (storage.recovered ? 'Резервна копія графіка' : null) };
         }
 
-        const pending = 'Оновлення не завершено';
-        store.put(attemptName, { at: now, day, issue: pending, pending: true });
+        // Compare request identities, since simultaneous runs can start in the same millisecond.
+        const token = now + '-' + Math.random().toString(36).slice(2);
+        const ownsAttempt = () => store.get(attemptName)?.token === token;
+        const currentResult = () => {
+            const latest = readSnapshot(name);
+            const marker = store.get(attemptName);
+            return { snap: latest.snap ?? saved, pending: !!marker?.pending, issue: marker?.issue ||
+                (latest.recovered || !latest.snap ? 'Збережений графік' : null) };
+        };
+        function finish(issue) {
+            if (!ownsAttempt()) return;
+            try { store.put(attemptName, { at: now, day, issue, token }, ownsAttempt); }
+            catch (error) { console.log('Кеш: ' + String(error)); }
+        }
         try {
+            try {
+                store.put(attemptName, { at: now, day, issue: 'Оновлення не завершено', pending: true, token });
+            } catch (error) {
+                // A read-only widget still gets a network result, without writing shared state.
+                console.log('Кеш: ' + String(error));
+            }
             requireThat(own(adapters, adapter.kind), 'Невідоме джерело');
-            const fetched = await adapters[adapter.kind](adapter.url);
+            const get = (url, html = false) => request(url, html, deadline, op(profile.id).sources.length === 1);
+            const fetched = await adapters[adapter.kind](adapter.url, get);
             requireThat(!fetched.sourceError, 'Помилка джерела');
-            const previous = readSnapshot(name).snap ?? saved;
-            const recent = store.get(attemptName);
-            if (previous && recent?.at > now && !recent.issue) return { snap: previous, issue: null };
+            const previous = ownsAttempt() ? saved : readSnapshot(name).snap ?? saved;
             rejectOlderRows(previous, fetched);
+            const finished = Date.now();
             const snap = mergeDays(previous, {
-                ...fetched, source: adapter.name, sourceLink: adapter.link, fetchedAt: Date.now()
-            }, day);
-            store.put(name, snap);
-            if ((store.get(attemptName)?.at ?? 0) <= now) store.put(attemptName, { at: now, day, issue: null });
+                ...fetched, source: adapter.name, sourceLink: adapter.link, fetchedAt: finished
+            }, clock(finished).day);
+            if (!ownsAttempt()) {
+                const latest = currentResult();
+                const owner = store.get(attemptName)?.token;
+                return owner && owner !== attempt.token && latest.snap ? latest : { snap, issue: null };
+            }
+            store.put(name, snap, ownsAttempt);
+            finish(null);
             return { snap, issue: null };
         } catch (error) {
             const issue = String(error).slice(0, 240);
-            const recent = store.get(attemptName);
-            if ((recent?.at ?? 0) > now && !recent.issue) return { snap: readSnapshot(name).snap ?? saved, issue: null };
-            if ((recent?.at ?? 0) <= now) store.put(attemptName, { at: now, day, issue });
+            if (!ownsAttempt() && store.get(attemptName)?.token !== attempt.token) return currentResult();
+            finish(issue);
             return { snap: readSnapshot(name).snap ?? saved, issue };
         }
     }
 
-    async function load(profile, force = false) {
+    function planPriority(row, quality) {
+        if (row?.status !== 'plan' || row.grid === UNKNOWN_DAY) return 0;
+        // Prefer fresh partial information over expired or cached forecasts.
+        const freshness = quality.stale ? 0 : quality.cache ? 1 : 2;
+        return 2 * freshness + (quality.unknown ? 1 : 2);
+    }
+
+    async function load(profile, force = false, batch = null) {
         const sources = op(profile.id)?.sources ?? [];
         if (!sources.length) return { snap: null, issue: NO_SOURCE, unsupported: true };
+        const deadline = Math.min(widgetDeadline, Date.now() + 18000);
         let fallback = null;
+        let denied = 0;
         for (const [index, adapter] of sources.entries()) {
-            const result = await source(profile, adapter, index, force);
+            // Share raw operator responses only within one manual batch. Resolve each queue separately.
+            const batchKey = batch && cacheKey(profile.id, adapter, index) + ':' + Math.floor(Date.now() / (refreshMinutes() * MIN));
+            let result = batch?.get(batchKey);
+            if (!result) {
+                result = await source(profile, adapter, index, force, deadline);
+                batch?.set(batchKey, result);
+            }
+            if (result.pending && select(result.snap, clock().day, profile.group)) return result;
+            if (/\bHTTP 403\b/.test(result.issue)) denied++;
             const now = Date.now(), { day } = clock(now);
             const row = select(result.snap, day, profile.group);
             const status = rowHealth(result.snap, row, now, result.issue);
             const previous = select(fallback?.snap, day, profile.group);
             const previousStatus = fallback && rowHealth(fallback.snap, previous, now, fallback.issue);
-            if (profile.id === 'kropyvnytskyi' && Number.isFinite(previous?.updated) && Number.isFinite(row?.updated) &&
+            if (index && sources[index - 1].kind === adapter.kind && Number.isFinite(previous?.updated) && Number.isFinite(row?.updated) &&
                 row.updated < previous.updated && !fallback.issue && !previousStatus.cache) continue;
-            if (emergency(result.snap?.warning) || row?.status === 'emergency' || row?.status === 'waiting' && !result.issue) return result;
-            if (row?.status === 'plan') {
-                if (!result.issue && !status.cache && !status.stale && !status.unknown) return result;
-                if (!fallback || previous?.status !== 'plan' || !status.cache && previousStatus.cache ||
-                    !status.unknown && previousStatus.unknown) fallback = result;
-            } else if (!fallback && result.snap) {
+            if (emergency(result.snap?.warning) || row?.status === 'emergency') return result;
+            if (row?.status === 'waiting' && !status.cache && !status.stale) return result;
+            if (row?.status === 'plan' && !status.cache && !status.stale && !status.unknown) return result;
+            if (result.snap && (!fallback || planPriority(row, status) > planPriority(previous, previousStatus))) {
                 fallback = result;
             }
         }
-        return fallback ?? { snap: null, issue: 'Графік недоступний' };
+        if (fallback) return fallback;
+        const restricted = denied === sources.length;
+        return { snap: null, restricted, issue: restricted ? 'Доступ до джерела обмежено' : 'Графік недоступний' };
     }
 
     return { load, source };
@@ -984,7 +1151,7 @@ function createScheduleClient(store, refreshMinutes) {
 const axisHours = ['00', '06', '12', '18', '24'];
 const stateLabels = {
     '0': 'За графіком є світло',
-    '1': 'Планово без світла',
+    '1': 'Планове вимкнення',
     '2': 'Можливе вимкнення',
     '?': 'Немає певних даних'
 };
@@ -997,26 +1164,36 @@ function describeSchedule(profile, result, timestamp) {
     const tomorrow = select(result.snap, followingDay, profile.group);
     const status = rowHealth(result.snap, today, timestamp, result.issue);
     const followingStatus = rowHealth(result.snap, tomorrow, timestamp, result.issue);
-    const current = analysis(today, followingStatus.stale || followingStatus.cache ? null : tomorrow, minute);
+    const freshTomorrow = followingStatus.stale || followingStatus.cache ? null : tomorrow;
+    const current = analysis(today, freshTomorrow, minute, day);
+    // Keep the 24-hour axis, but never draw an outage in a skipped local hour.
+    const shift = dayShift(day);
+    const displayToday = current && shift?.delta < 0 ? {
+        ...today, grid: today.grid.slice(0, shift.from) + '?'.repeat(-shift.delta) + today.grid.slice(shift.to)
+    } : today;
     const isEmergency = emergency(result.snap?.warning) || today?.status === 'emergency';
     let warning = null;
     if (isEmergency) warning = status.cache || status.stale ? 'Аварійні · дані потребують перевірки' : 'Аварійні вимкнення';
     else if (today?.status === 'waiting') warning = 'Очікуємо графік';
-    else if (result.unsupported) warning = result.issue;
+    else if (result.unsupported || result.restricted) warning = result.issue;
     else if (!current) warning = 'Графік недоступний';
     else if (status.stale) warning = 'Застарілі дані';
     else if (status.cache) warning = 'Збережений графік';
-    else if (current.unknown) warning = 'Є невідомі години';
     else if (result.snap?.warning) warning = 'Є попередження';
+    const partial = !warning && current?.unknown;
+    if (partial) warning = 'Є невідомі години';
 
     const nextChange = current?.target ?? null;
+    const changeAt = nextChange === null ? null :
+        instant(nextChange >= DAY ? followingDay : day, nextChange % DAY);
+    const remaining = changeAt > timestamp ? Math.ceil((changeAt - timestamp) / MIN) : null;
     const untilEnd = current?.untilEnd === true;
     const tomorrowChange = nextChange !== null && nextChange >= DAY;
     const hour = nextChange === null ? '—' : hh(nextChange % DAY);
     const verb = { restore: 'До відновлення', outage: 'До вимкнення' }[current?.action] || 'За графіком';
     return {
-        profile, day, minute, timestamp, today, tomorrow, followingDay, current, status, warning, isEmergency,
-        nextChange, untilEnd, tomorrowChange, hour, verb, unsupported: !!result.unsupported,
+        profile, day, minute, timestamp, fetchIssue: !!result.issue, fetchedAt: result.snap?.fetchedAt, today: displayToday, tomorrow, followingStatus, current, status, warning, partial, isEmergency,
+        nextChange, changeAt, remaining, untilEnd, tomorrowChange, hour, verb, unsupported: !!result.unsupported,
         target: untilEnd ? 'До кінця дня' : hour
     };
 }
@@ -1033,7 +1210,7 @@ function widgetPalette(look, accessory) {
     const states = ['0', '1', '2', '?'];
     const ink = Object.fromEntries(states.map((state, index) =>
         [state, mono ? label : new Color(look.custom[state] || colors[index + 3])]));
-    return { bg, text: label, muted: subtle, ink, tint: mono ? label : null };
+    return { bg, light: !dark, text: label, muted: subtle, ink, tint: mono ? label : null };
 }
 
 function text(parent, value, size, color, bold = false, lines = 1) {
@@ -1061,7 +1238,7 @@ function paintRect(canvas, x, y, width, height, color) {
 
 function paintShape(canvas, vertices, color) {
     const shape = new Path();
-    shape.addLines(vertices.map(([x, y]) => new Point(x, y)));
+    shape.addLines(vertices);
     shape.closeSubpath();
     canvas.addPath(shape);
     canvas.setFillColor(color);
@@ -1093,12 +1270,13 @@ function formatChart(palette, look) {
         const gap = Math.min(.8, width / 48 * .18);
         for (const [start, end, state] of segments(model.today.grid)) {
             const height = heights[state] * (withAxis ? .85 : 1);
-            const length = (end - start) * scale - (end % 30 === 0 ? gap : 0);
+            const span = (end - start) * scale;
+            const length = span - (end % 30 === 0 ? Math.min(gap, span / 2) : 0);
             paintRect(canvas, start * scale, baseline - height, length, height, palette.ink[state]);
         }
-        if (mark) {
+        if (mark && Number.isFinite(model.minute)) {
             const x = Math.max(3, Math.min(width - 3, model.minute * scale));
-            paintShape(canvas, [[x - 3, 0], [x + 3, 0], [x, 5]], palette.text);
+            paintShape(canvas, [new Point(x - 3, 0), new Point(x + 3, 0), new Point(x, 5)], palette.text);
             paintRect(canvas, x - .7, 5, 1.4, baseline - 5, palette.text);
         }
         if (withAxis) {
@@ -1115,54 +1293,77 @@ function formatChart(palette, look) {
 
     function ring(model, size, center = null, showHours = true) {
         const canvas = chartCanvas(size, size);
-        const midpoint = size / 2, radius = size * (showHours ? .34 : .43);
-        const position = (cosine, sine, distance) => [midpoint + sine * distance, midpoint - cosine * distance];
+        const midpoint = size / 2, radius = size * (showHours ? .34 : .45);
+        const position = (cosine, sine, distance) => new Point(midpoint + sine * distance, midpoint - cosine * distance);
         const polar = (r, angle) => position(Math.cos(angle), Math.sin(angle), r);
         const radiansPerMinute = 2 * Math.PI / DAY;
         for (const [start, end, state] of segments(model.today.grid)) {
-            const first = start * radiansPerMinute + .006;
-            const last = end * radiansPerMinute - .006;
-            if (last <= first) continue;
-            const innerRadius = radius - heights[state] / 18 * size * .15;
-            const outer = [], inner = [];
+            const inset = Math.min(.006, (end - start) * radiansPerMinute / 4);
+            const first = start * radiansPerMinute + inset;
+            const last = end * radiansPerMinute - inset;
+            const innerRadius = radius - heights[state] / 18 * size * (showHours ? .15 : .115);
+            const vertices = new Array(10);
             for (let i = 0; i < 5; i++) {
                 const angle = first + (last - first) * i / 4;
                 const cosine = Math.cos(angle), sine = Math.sin(angle);
-                outer.push(position(cosine, sine, radius));
-                inner.push(position(cosine, sine, innerRadius));
+                vertices[i] = position(cosine, sine, radius);
+                vertices[9 - i] = position(cosine, sine, innerRadius);
             }
-            paintShape(canvas, outer.concat(inner.reverse()), palette.ink[state]);
+            paintShape(canvas, vertices, palette.ink[state]);
         }
-        if (mark) {
+        if (mark && Number.isFinite(model.minute)) {
             const angle = model.minute * radiansPerMinute, outer = radius + size * .045;
-            paintShape(canvas, [polar(outer, angle - .04), polar(outer, angle + .04), polar(radius - size * .04, angle)], palette.text);
+            paintShape(canvas, [polar(outer, angle - .065), polar(outer, angle + .065), polar(radius - size * .06, angle)], palette.light ? new Color('777777') : palette.text);
         }
         canvas.setTextAlignedCenter();
-        canvas.setTextColor(palette.text);
+        // A light app theme can still be displayed on dark tinted wallpaper.
+        function dialLabel(label, rect) {
+            if (palette.light) {
+                canvas.setTextColor(palette.text);
+                const edge = Math.min(1.2, size * .009);
+                for (const [dx, dy] of [[-edge,0],[edge,0],[0,-edge],[0,edge]]) {
+                    canvas.drawTextInRect(label, new Rect(rect.x + dx, rect.y + dy, rect.width, rect.height));
+                }
+            }
+            canvas.setTextColor(showHours ? Color.white() : palette.text);
+            canvas.drawTextInRect(label, rect);
+        }
         if (center && !showHours) {
-            canvas.setFont(Font.semiboldSystemFont(size * (center[0].length > 5 ? .12 : .20)));
-            canvas.drawTextInRect(center[0], new Rect(size * .17, size * .36, size * .66, size * .26));
-            canvas.setFont(Font.systemFont(size * .115));
-            canvas.drawTextInRect(center[1], new Rect(size * .17, size * .61, size * .66, size * .17));
+            // DrawContext wraps text inside its rectangle. Center on the full canvas
+            // so a wide time such as 22:00 never wraps at the last digit.
+            const isTime = /^\d{2}:\d{2}$/.test(center[0]);
+            const firstSize = isTime ? .188 : Math.min(.15, .78 / center[0].length);
+            const secondSize = Math.min(.115, .78 / center[1].length);
+            const gap = .026;
+            const top = (.99 - (firstSize + secondSize) * 1.22 - gap) / 2;
+            const drawLine = (value, fontSize, y) => {
+                canvas.setFont(Font.semiboldSystemFont(size * fontSize));
+                dialLabel(value, new Rect(0, size * y, size, size * fontSize * 1.26));
+            };
+            drawLine(center[0], firstSize, top);
+            drawLine(center[1], secondSize, top + firstSize * 1.22 + gap);
         } else if (center) {
-            canvas.setFont(Font.semiboldSystemFont(Math.min(25, size * (center[0].length > 6 ? .085 : .125))));
-            canvas.drawTextInRect(center[0], new Rect(size * .24, size * .36, size * .52, size * .15));
-            canvas.setFont(Font.semiboldSystemFont(Math.min(17, size * .08)));
-            canvas.drawTextInRect(center[1], new Rect(size * .25, size * .51, size * .50, size * .12));
+            canvas.setFont(Font.semiboldSystemFont(Math.min(30, size * (center[0].length > 6 ? .078 : .112))));
+            dialLabel(center[0], new Rect(size * .24, size * .36, size * .52, size * .15));
+            const captionSize = Math.min(19, size * .08, size * .59 / Math.max(1, center[1].length));
+            canvas.setFont(Font.semiboldSystemFont(captionSize));
+            dialLabel(center[1], new Rect(size * .25, size * .51, size * .50, size * .12));
         } else {
             canvas.setFont(Font.semiboldSystemFont(size * .11));
-            canvas.drawTextInRect('24 год', new Rect(size * .26, size * .43, size * .48, size * .18));
+            dialLabel('24 год', new Rect(size * .26, size * .43, size * .48, size * .18));
         }
         if (showHours) {
-            canvas.setFont(Font.semiboldSystemFont(Math.min(14, size * .115)));
-            const positions = [[.42, 0], [.84, .43], [.42, .86], [0, .43]];
-            positions.forEach(([x, y], index) => canvas.drawTextInRect(axisHours[index], new Rect(size * x, size * y, size * .16, size * .14)));
+            const fontSize = Math.min(16, size * .108);
+            canvas.setFont(Font.semiboldSystemFont(fontSize));
+            const offset = fontSize * .60 / size;
+            const positions = [[.42, .08-offset], [.84, .50-offset], [.42, .92-offset], [0, .50-offset]];
+            positions.forEach(([x, y], index) => dialLabel(axisHours[index], new Rect(size * x, size * y, size * .16, size * .14)));
         }
         return canvas;
     }
 
     function legend(parent, states, compact = false) {
-        const labels = { '0': compact ? 'є' : 'Є світло', '1': compact ? 'немає' : 'Вимкнення', '2': 'Можливо', '?': 'Невідомо' };
+        const labels = { '0': compact ? 'Є' : 'Є світло', '1': compact ? 'Вимк.' : 'Вимкнення', '2': 'Можливо', '?': 'Невідомо' };
         const row = parent.addStack();
         row.centerAlignContent();
         for (const state of states) {
@@ -1182,9 +1383,16 @@ function formatChart(palette, look) {
 function renderAccessory(widget, view, charts, colors, family, fixed) {
     const { current, warning, status, isEmergency, untilEnd, nextChange, hour, target, verb, tomorrowChange } = view;
     const rectangular = family === 'accessoryRectangular';
-    const headline = warning || (untilEnd
-        ? 'Є світло до кінця дня' + (rectangular && nextChange !== null ? ' · зав. ' + hour : '')
-        : verb + ' ' + target + (tomorrowChange ? ' завтра' : ''));
+    let headline = view.partial ? stateLabels[current.state] : warning || stateLabels[current?.state];
+    if (!warning && untilEnd) {
+        headline = 'Є світло до кінця дня';
+        if (rectangular && nextChange !== null) headline = 'До кінця дня · зав. ' + hour;
+    } else if (!warning && nextChange !== null) {
+        const span = current.action === 'outage' && !tomorrowChange &&
+            current.off.find(([start, end]) => start === nextChange && (end === DAY || view.today.grid[end] === '0'));
+        headline = rectangular && span ? 'Вимк. ' + range(span)
+            : (current.action === 'restore' ? 'Світло з ' : 'Вимк. о ') + target + (tomorrowChange ? ' завтра' : '');
+    }
 
     if (family === 'accessoryInline') {
         text(widget, headline, 12, colors.text);
@@ -1193,9 +1401,12 @@ function renderAccessory(widget, view, charts, colors, family, fixed) {
     if (family === 'accessoryCircular') {
         const short = view.unsupported ? NO_SOURCE : isEmergency ? 'Аварійні' : !current ? 'Немає даних' : warning
             ? status.cache ? 'Кеш' : status.stale ? 'Застаріло' : current?.unknown ? 'Невідомо' : warning
-            : { restore: 'Відновл.', outage: 'Вимкн.' }[current?.action] || (current?.state === '0' ? 'Є за граф.' : 'Невідомо');
+            : { restore: 'Світло', outage: 'Вимк.' }[current?.action] || { '0': 'Є за граф.', '1': 'Вимк.', '2': 'Можливо' }[current?.state] || 'Невідомо';
         if (current && !isEmergency) {
-            const center = !warning && untilEnd ? ['До кінця', 'дня'] : [warning ? '—' : target, short];
+            const center = !warning && untilEnd ? ['До кінця', 'дня']
+                : (!warning || view.partial) && current.state === '2' ? ['Можливе', 'вимк.']
+                : !warning && current.state === '1' && nextChange === null ? ['Триває', 'вимк.']
+                : [warning ? '—' : target, tomorrowChange && !warning ? 'Світло зав.' : short];
             centeredChart(widget, charts.ring(view, 58, center, false));
         } else {
             text(widget, 'Світло', 10, colors.text, true);
@@ -1206,17 +1417,32 @@ function renderAccessory(widget, view, charts, colors, family, fixed) {
 
     const header = widget.addStack();
     header.centerAlignContent();
-    text(header, headline, 12, colors.text, true, 2);
-    if (fixed) {
+    header.addSpacer();
+    const interval = headline.startsWith('Вимк. ') && headline.includes('–');
+    const headlineSize = interval ? 18 : headline.length > 18 ? 11 : 13;
+    const heading = text(header, headline, headlineSize, colors.text, true, 1);
+    if (interval) heading.centerAlignText();
+    if (fixed && headline.length <= 18 && !headline.includes('–')) {
         header.addSpacer(4);
         text(header, view.profile.group, 9, colors.muted, true);
     }
-    if (current && !isEmergency) chartImage(widget, charts.bars(view, 120, true));
+    header.addSpacer();
+    if (current && !isEmergency) {
+        const screen = Device.screenSize();
+        const width = Math.min(142, Math.floor(Math.min(screen.width, screen.height) * .365));
+        widget.spacing = 0;
+        widget.addSpacer(6);
+        centeredChart(widget, charts.bars(view, width, true));
+    }
 }
 
-function addBarTicks(widget, width, color) {
+function addBarTicks(widget, width, color, refreshURL = null) {
     const row = widget.addStack();
     row.addSpacer();
+    if (refreshURL) {
+        row.centerAlignContent();
+        row.addSpacer(18);
+    }
     const labels = row.addStack();
     labels.size = new Size(width, 10);
     axisHours.forEach((label, index) => {
@@ -1224,6 +1450,73 @@ function addBarTicks(widget, width, color) {
         text(labels, label, 8, color);
     });
     row.addSpacer();
+    if (refreshURL) {
+        const action = row.addStack();
+        action.size = new Size(18, 18);
+        action.centerAlignContent();
+        action.addSpacer();
+        text(action, '↻', 13, color, true);
+        action.url = refreshURL;
+    }
+}
+
+function outageTotal(summary) {
+    if (!summary.total && summary.unknown) return 'Невідомо';
+    return (summary.unknown ? '≥ ' : '') + dur(summary.total);
+}
+
+function tomorrowSummary(view, summary) {
+    const { tomorrow, followingStatus } = view;
+    if (!tomorrow) return view.fetchIssue ? 'графік недоступний' : 'графіка ще немає';
+    if (followingStatus.stale) return 'застарілі дані';
+    if (followingStatus.cache) return 'збережений графік';
+    if (tomorrow.status === 'emergency') return 'аварійні вимкнення';
+    if (tomorrow.status === 'waiting') return 'графіка ще немає';
+    if (!summary) return 'графік недоступний';
+    if (summary.unknown && !summary.total) return 'неповний графік';
+    const parts = [];
+    if (summary.total) parts.push('вимкнення · ' + (summary.unknown ? '≥ ' : '') + dur(summary.total));
+    if (summary.possible) parts.push('можливі вимкнення · ' + dur(summary.possible));
+    return parts.join(', ') || 'вимкнень не заплановано';
+}
+
+function countdown(parent, view, compact, size, color) {
+    const prefix = compact ? 'Через' : view.verb + (view.tomorrowChange ? ' завтра' : '') + ' ·';
+    if (typeof parent.addDate === 'function' && !view.warning) {
+        const line = parent.addStack();
+        line.centerAlignContent();
+        text(line, prefix, size, color);
+        line.addSpacer(3);
+        const clockNode = line.addDate(new Date(view.changeAt));
+        clockNode.font = Font.systemFont(size);
+        clockNode.textColor = color;
+        clockNode.applyTimerStyle();
+    } else {
+        text(parent, prefix + ' ' + dur(view.remaining), size, color);
+    }
+}
+
+// Keep the first pending interval in view even after a busy morning.
+function homeLayout(view, options, tall, stacked, dual) {
+    const { current, minute, warning } = view;
+    const off = current.off;
+    const pressure = Number(!!warning) + Number(!!current.possible || current.unknown);
+    const limit = stacked && !tall ? Math.max(1, 3 - pressure - Number(!!dual)) : 5;
+    const upcoming = off.findIndex(([,end]) => end > minute);
+    const start = Math.min(Math.max(0, off.length - limit), upcoming < 0 ? off.length : upcoming);
+    const rows = options.list ? off.slice(start, start + limit) : [];
+    const more = options.list && rows.length < off.length;
+    const extra = (warning ? 18 : 0) + (current.possible ? 14 : 0) +
+        (options.legend && (current.possible || current.unknown) ? 18 : 0);
+    const screen = Device.screenSize();
+    const width = Math.min(screen.width, screen.height);
+    const budget = (tall ? 326 : 187) - rows.length * 12 - extra - (more ? 14 : 0);
+    const size = Math.min(budget, width - 80, Math.floor(width * (tall ? .80 : .52)));
+    // Reserve room for both headings, dividers and the two-column row on narrow phones.
+    const available = Math.max(86, size - (width < 365 && !tall ? 22 : 0));
+    const primary = dual ? Math.min(Math.max(86, available - 14), Math.floor(width * .43)) : available;
+    const secondary = Math.min(Math.max(64, Math.floor(primary * .61)), Math.floor(width * .25));
+    return {rows, more, primary, secondary};
 }
 
 function renderHome(widget, view, charts, colors, look, family, fixed) {
@@ -1233,10 +1526,33 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
     const wideChart = wide && Device.isPad?.();
     const usable = !!current && !isEmergency;
     const style = look.style === 'auto' ? (compact || large ? 'ring' : 'columns') : look.style;
+    const tomorrowDay = plus(day, 1);
+    const tomorrowPlan = (large || style !== 'none' && view.minute >= 18 * 60 && untilEnd) && !view.followingStatus.cache && !view.followingStatus.stale && !isEmergency &&
+        (large || !warning) &&
+        analysis(view.tomorrow, null, 0, tomorrowDay);
+    const showTomorrow = large && style !== 'none' && tomorrowPlan;
+    const eveningPreview = !large && style !== 'none' && view.minute >= 18 * 60 && untilEnd && tomorrowPlan;
+    const preview = showTomorrow || eveningPreview ? {today: view.tomorrow, minute: null} : null;
+    const tomorrowHeading = 'Завтра · ' + dateLabel(tomorrowDay);
+    const chartSummary = eveningPreview ? tomorrowPlan : current;
+    const chartModel = eveningPreview ? preview : view;
     const ring = style === 'ring';
+    const dialTint = colors.light ? null : colors.tint;
     const tall = family === 'extraLargePortrait' || family === 'extraLarge' && !wideChart;
     const stackedRing = ring && (family === 'large' || tall);
     const split = ring && !compact && !stackedRing && usable;
+    const centered = family === 'medium' && usable;
+    const pinRefresh = centered && options.refresh;
+    const tickRefresh = pinRefresh && style === 'columns';
+    const refreshHeight = 14;
+    if (stackedRing || compact && ring) widget.spacing = 1;
+    if (compact && ring) widget.setPadding(7, 9, 7, 9);
+    if (centered) {
+        widget.spacing = tickRefresh ? 1 : 0;
+        widget.setPadding(6, 11, 6, 11);
+    }
+    if (pinRefresh && !tickRefresh) widget.addSpacer(refreshHeight);
+    if (usable && (centered || compact || large)) widget.addSpacer();
     const row = split ? widget.addStack() : null;
     const content = split ? row.addStack() : widget;
     if (split) {
@@ -1244,21 +1560,28 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
         content.layoutVertically();
         content.spacing = 2;
     }
+    const boost = large ? (tall ? 3 : 2) : 0;
     const header = content.addStack();
-    text(header, 'Світло', compact ? 13 : 15, colors.text, true);
+    text(header, 'Світло', compact ? 13 : 15 + boost, colors.text, true);
     header.addSpacer();
-    text(header, 'Черга ' + profile.group, compact ? 11 : 13, colors.text, true);
-    const showLegend = usable && style === 'columns' && options.legend && !compact;
+    text(header, 'Черга ' + profile.group, compact ? 11 : 13 + boost, colors.text, true);
+    const showLegend = usable && (style === 'columns' || stackedRing) && options.legend && !compact;
     if (options.date || showLegend) {
         const metadata = content.addStack();
         metadata.centerAlignContent();
-        if (options.date) text(metadata, op(profile.id).region + ' · ' + dateLabel(day), 9, colors.muted);
+        if (options.date) text(metadata, op(profile.id).region + ' · ' + dateLabel(day), large ? 10 : 9, colors.muted);
         if (showLegend) {
             metadata.addSpacer();
             charts.legend(metadata, ['0', '1']);
         }
     }
-    if (warning && (usable || isEmergency)) text(content, warning, 9, colors.muted, true, 2);
+    if (warning && (usable || isEmergency)) {
+        const saved = view.status.cache && !view.today?.cached && Number.isFinite(view.fetchedAt) && view.fetchedAt <= view.timestamp
+            ? clock(view.fetchedAt) : null;
+        const stamp = saved ? (saved.day === day ? '' : dateLabel(saved.day) + ' ') + hh(saved.minute) : '';
+        text(content, warning, 9, colors.muted, true, 2);
+        if (stamp) text(content, 'Отримано ' + stamp, 9, colors.muted);
+    }
     if (!usable) {
         widget.addSpacer();
         text(widget, isEmergency ? 'Плановий графік може не діяти' : warning || 'Графік недоступний', 15, colors.text, true, 3);
@@ -1266,19 +1589,34 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
         return;
     }
 
+    const action = { outage: 'Вимкнення', restore: 'Відновлення' }[current.action];
+    const showTimeLabel = !stackedRing && !untilEnd && action && nextChange !== null;
+    const nextOutage = showTimeLabel && current.action === 'outage' && !tomorrowChange
+        ? current.off.find(([start, end]) => start === nextChange && (end === DAY || view.today.grid[end] === '0'))
+        : null;
+    const outageLabel = compact ? 'Вимк.' : 'Вимкнення';
+    const timeLabel = nextOutage ? (compact ? outageLabel : 'Наступне вимкнення') : (current.action === 'outage' ? outageLabel : action) + (tomorrowChange ? ' завтра о' : ' о');
+    // Keep the interval outside the narrow column beside the small dial.
+    const fullWidth = compact && ring;
+    if (fullWidth) {
+        text(content, showTimeLabel ? timeLabel : stateLabels[current.state], 10, colors.text, true);
+        if (nextOutage || untilEnd || nextChange !== null)
+            text(content, nextOutage ? range(nextOutage) : target, 17, colors.text, true);
+    }
     const body = content.addStack();
     body.centerAlignContent();
     const status = body.addStack();
     status.layoutVertically();
     status.spacing = 2;
-    text(status, stateLabels[current.state], compact || split ? 10 : 11, colors.text, true, 2);
-    const when = target + (!untilEnd && tomorrowChange && !options.countdown ? ' зав.' : '');
-    const size = untilEnd ? (compact || split ? 16 : 20) : compact ? 24 : split ? 28 : 32;
-    if (!stackedRing) text(status, when, size, colors.text, true, untilEnd ? 2 : 1);
-    if (untilEnd && nextChange !== null) text(status, 'Вимкнення завтра · ' + hour, 10, colors.muted, false, 2);
-    else if (options.countdown && nextChange !== null) {
-        const qualifier = tomorrowChange ? ' завтра' : '';
-        text(status, verb + qualifier + ' · ' + dur(nextChange - view.minute), 10, colors.muted, false, 2);
+    if (!fullWidth) text(status, showTimeLabel ? timeLabel : stateLabels[current.state],
+        compact || split ? 10 : 11 + boost, colors.text, true, 2);
+    const size = nextOutage ? (compact || split ? 17 : 24)
+        : untilEnd ? (compact || split ? 16 : 20) : compact ? 24 : split ? 28 : 32;
+    if (!fullWidth && !stackedRing && (untilEnd || nextChange !== null)) text(status, nextOutage ? range(nextOutage) : target, size, colors.text, true, untilEnd ? 2 : 1);
+    if (untilEnd && nextChange !== null) {
+        if (!eveningPreview) text(status, outageLabel + ' завтра · ' + hour, 10, colors.muted, false, 2);
+    } else if (options.countdown && view.remaining !== null) {
+        countdown(status, view, compact, compact ? 9 : 10 + boost, colors.muted);
     } else if (current.state === '1' && nextChange === null) {
         text(status, 'Час відновлення невідомий', 10, colors.muted, false, 2);
     }
@@ -1289,65 +1627,105 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
             stack = body.addStack();
             stack.layoutVertically();
         }
-        text(stack, 'Без світла за добу', 9, colors.muted);
-        text(stack, (current.unknown ? '≥ ' : '') + dur(current.total), compact || split ? 13 : 18, colors.text, true);
+        text(stack, eveningPreview ? 'За добу' : outageLabel + ' за добу', 9 + boost, colors.muted);
+        text(stack, outageTotal(chartSummary), compact || split ? 13 : 18 + boost, colors.text, true);
     }
-    const intervalsToShow = stackedRing && !tall ? 3 : 5;
+    if (eveningPreview) {
+        const heading = content.addStack();
+        text(heading, tomorrowHeading, 9, colors.muted, true);
+        if (nextChange !== null) {
+            heading.addSpacer();
+            text(heading, outageLabel + ' о ' + hour, 9, colors.text, true);
+        }
+    }
+    if (showTomorrow) text(content, 'Сьогодні · ' + dateLabel(day), large ? 10 : 9, colors.muted, true);
+    const layout = homeLayout(view, options, tall, stackedRing, showTomorrow);
     if (ring && (compact || stackedRing)) {
         const screen = Device.screenSize();
         const shortSide = Math.min(screen.width, screen.height);
         if (compact) {
-            const ringSize = Math.min(66, Math.floor(shortSide * .18));
-            body.addSpacer(2);
-            chartImage(body, charts.ring(view, ringSize), colors.tint);
+            const reserve = (warning ? 12 : 0) + (eveningPreview ? 10 : 0) + (chartSummary.possible ? 11 : 0);
+            const ringSize = Math.max(44, Math.min(66, Math.floor(shortSide * .18)) - reserve);
+            body.addSpacer();
+            chartImage(body, charts.ring(chartModel, ringSize), dialTint);
         } else {
-            const rows = options.list ? Math.min(intervalsToShow, current.off.length) : 0;
-            const extraText = warning || current.possible ? 14 : 0;
-            const maximum = tall ? 270 : 198;
-            const ringSize = Math.min(maximum - rows * 9 - extraText, Math.floor(shortSide * (tall ? .69 : .52)));
-            const caption = { outage: 'Вимкнення', restore: 'Відновлення' }[current.action] || 'За графіком';
+            const ringSize = layout.primary;
+            const caption = action || 'За графіком';
             const clockTime = hour + (tomorrowChange ? ' зав.' : '');
-            const center = untilEnd ? ['До кінця', 'дня'] : [clockTime, caption];
-            widget.addSpacer(6);
-            centeredChart(widget, charts.ring(view, ringSize, center), colors.tint);
+            const center = untilEnd ? ['До кінця', 'дня'] : action ? [clockTime, caption]
+                : current.state === '2' ? ['Можливе', 'вимкнення']
+                : current.state === '1' ? ['Триває', 'вимкнення']
+                : current.state === '0' ? ['Є світло', 'за планом'] : ['Немає', 'даних'];
+            widget.addSpacer();
+            if (showTomorrow) {
+                const chartsRow = widget.addStack();
+                chartsRow.centerAlignContent();
+                chartsRow.addSpacer();
+                chartImage(chartsRow, charts.ring(view, layout.primary, center), dialTint);
+                chartsRow.addSpacer(4);
+                const next = chartsRow.addStack();
+                next.layoutVertically();
+                text(next, tomorrowHeading, 9, colors.muted, true);
+                chartImage(next, charts.ring(preview, layout.secondary), dialTint);
+                chartsRow.addSpacer();
+            } else {
+                centeredChart(widget, charts.ring(view, ringSize, center), dialTint);
+            }
         }
     }
     if (style === 'columns') {
         const screen = Device.screenSize();
         const shortSide = Math.min(screen.width, screen.height);
-        const width = compact ? 115 : Math.min(wideChart ? 410 : 290, Math.max(1, shortSide - 90));
-        centeredChart(widget, charts.bars(view, width), colors.tint);
-        if (!compact) addBarTicks(widget, width, colors.muted);
-    } else if (ring && options.legend) {
+        const width = compact ? 115 : Math.min(wideChart ? 410 : 290, Math.max(1, shortSide - (tickRefresh ? 126 : 90)));
+        centeredChart(widget, charts.bars(chartModel, width), colors.tint);
+        if (!compact) addBarTicks(widget, width, colors.muted, tickRefresh ? widgetURL(profile, 'refresh', fixed) : null);
+    } else if (ring && !stackedRing && options.legend) {
         charts.legend(status, ['0', '1'], compact);
     }
-    if (options.legend && style !== 'none' && !compact && (current.possible || current.unknown)) {
-        charts.legend(content, [...(current.possible ? ['2'] : []), ...(current.unknown ? ['?'] : [])]);
+    if (options.legend && style !== 'none' && !compact && (chartSummary.possible || chartSummary.unknown)) {
+        charts.legend(content, [...(chartSummary.possible ? ['2'] : []), ...(chartSummary.unknown ? ['?'] : [])]);
     }
-    if (current.possible) text(content, 'Можливі вимкнення: ' + dur(current.possible), 9, colors.muted, false, 2);
+    if (chartSummary.possible) text(content, 'Можливі вимкнення: ' + dur(chartSummary.possible), 9, colors.muted, false, 2);
+    if (stackedRing) widget.addSpacer();
     if (large && options.list && current.off.length) {
         widget.addSpacer(8);
-        text(widget, 'Вимкнення сьогодні', 12, colors.text, true);
-        for (const [start, end] of current.off.slice(0, intervalsToShow)) {
+        text(widget, 'Вимкнення сьогодні', 12 + boost, colors.text, true);
+        for (const [start, end] of layout.rows) {
             const line = widget.addStack();
-            text(line, range([start, end]), 11, colors.text, true);
+            text(line, range([start, end]), 11 + boost, colors.text, true);
             line.addSpacer();
-            text(line, dur(end - start), 10, colors.muted);
+            text(line, dur(elapsed(day, start, end)), 10 + boost, colors.muted);
         }
-        if (current.off.length > intervalsToShow) text(widget, 'Інші інтервали — у меню', 9, colors.muted);
+        if (layout.more) text(widget, 'Інші інтервали — у меню', 9, colors.muted);
     }
-    if (wide && options.list) {
-        const tomorrow = analysis(view.tomorrow, null, 0);
-        const summary = tomorrow ? (tomorrow.unknown ? '≥ ' : '') + dur(tomorrow.total) + ' без світла' : 'графік недоступний';
-        text(widget, 'Завтра: ' + summary, 11, colors.muted, true);
+    if (showTomorrow && !stackedRing) {
+        text(widget, tomorrowHeading, 10, colors.muted, true);
+        const width = Math.min(180, Math.floor(Device.screenSize().width * .48));
+        const chart = ring ? charts.ring(preview, 76) : charts.bars(preview, width, true);
+        centeredChart(widget, chart, ring ? dialTint : colors.tint);
     }
-    if (!split && !large) widget.addSpacer();
-    if (options.next || options.refresh) {
+    const hasSummary = wide && options.list || large && !preview && style !== 'none' || showTomorrow;
+    const listedNext = large && options.list && layout.rows.some(([start]) => start > view.minute);
+    const showNext = options.next && current.off.some(([start]) => start > view.minute) && !nextOutage && !eveningPreview && !listedNext && !fullWidth;
+    const inlineRefresh = hasSummary && stackedRing && options.refresh && !showNext;
+    if (hasSummary) {
+        const summaryRow = inlineRefresh ? widget.addStack() : widget;
+        text(summaryRow, 'Завтра: ' + tomorrowSummary(view, tomorrowPlan), 11 + boost, colors.muted, true, 2);
+        if (inlineRefresh) {
+            summaryRow.addSpacer();
+            const button = summaryRow.addStack();
+            text(button, '↻', 13, colors.text, true);
+            button.url = widgetURL(profile, 'refresh', fixed);
+        }
+    }
+
+    const showRefresh = !inlineRefresh && options.refresh && !compact && !pinRefresh;
+    if (showNext || showRefresh) {
         const footer = content.addStack();
         footer.centerAlignContent();
-        if (options.next) text(footer, compact ? current.nextText.replace('сьогодні ', '') : current.nextText, compact ? 9 : 10, colors.text, true, 2);
+        if (showNext) text(footer, compact ? current.nextText.replace('сьогодні ', '') : current.nextText, compact ? 9 : 10, colors.text, true, 2);
         footer.addSpacer();
-        if (options.refresh && !compact) {
+        if (showRefresh) {
             const action = footer.addStack();
             text(action, '↻', 13, colors.text, true);
             action.url = widgetURL(profile, 'refresh', fixed);
@@ -1358,15 +1736,34 @@ function renderHome(widget, view, charts, colors, look, family, fixed) {
         const shortSide = Math.min(screen.width, screen.height);
         const size = wideChart ? 200 : large ? Math.min(148, shortSide * .4) : Math.min(124, Math.max(96, shortSide * .31));
         row.addSpacer(7);
-        chartImage(row, charts.ring(view, size), colors.tint);
+        chartImage(row, charts.ring(chartModel, size), dialTint);
     }
-    if (large) widget.addSpacer();
-    if (nextChange !== null) {
-        const boundary = instant(tomorrowChange ? view.followingDay : day, nextChange % DAY);
-        if (boundary && boundary > view.timestamp && boundary < widget.refreshAfterDate.getTime()) {
-            widget.refreshAfterDate = new Date(boundary);
+    if (large || centered || compact) widget.addSpacer();
+    if (pinRefresh && !tickRefresh) {
+        const footer = widget.addStack();
+        footer.size = new Size(0, refreshHeight);
+        footer.centerAlignContent();
+        footer.addSpacer();
+        const action = footer.addStack();
+        text(action, '↻', 13, colors.text, true);
+        action.url = widgetURL(profile, 'refresh', fixed);
+    }
+}
+
+// Request a redraw at the first state transition, including uncertain periods.
+// Scriptable can reuse the cached day until the normal network refresh.
+function nextRefresh(model, interval) {
+    const { timestamp, current, today, minute, isEmergency } = model;
+    const regular = (Math.floor(timestamp / interval) + 1) * interval;
+    if (!current || isEmergency) return regular;
+    const start = Math.floor(timestamp / MIN) * MIN;
+    for (let at = start + MIN; at < regular; at += MIN) {
+        const index = minute + (at - start) / MIN;
+        if (today.grid[index] !== current.state) {
+            return at - timestamp > 10 * MIN ? at - 5 * MIN : at;
         }
     }
+    return regular;
 }
 
 function renderWidget(profile, result, family, fixed, look) {
@@ -1377,12 +1774,15 @@ function renderWidget(profile, result, family, fixed, look) {
     const charts = formatChart(colors, look);
     const widget = new ListWidget();
     const interval = look.minutes * MIN;
-    widget.refreshAfterDate = new Date((Math.floor(now / interval) + 1) * interval);
+    widget.refreshAfterDate = new Date(nextRefresh(model, interval));
     widget.spacing = 2;
     widget.url = widgetURL(profile, 'menu', fixed);
     if (accessory) {
         widget.setPadding(0, 0, 0, 0);
+        const centerAccessory = family === 'accessoryCircular' || family === 'accessoryRectangular';
+        if (centerAccessory) widget.addSpacer();
         renderAccessory(widget, model, charts, colors, family, fixed);
+        if (centerAccessory) widget.addSpacer();
     } else {
         widget.setPadding(10, 11, 10, 11);
         widget.backgroundColor = colors.bg;
@@ -1401,7 +1801,7 @@ function createCalendarService(store, features) {
         return (await Calendar.forEvents()).filter(calendar => calendar.allowsContentModifications);
     }
 
-    async function reconcileDay(calendar, profile, day, events, now) {
+    async function reconcileDay(calendar, profile, day, events, now, futureOnly) {
         const start = instant(day, 0), end = instant(plus(day, 1), 0);
         if (start === null || end === null) return { added: 0, removed: 0 };
         const owner = key(profile);
@@ -1411,6 +1811,7 @@ function createCalendarService(store, features) {
         let added = 0, removed = 0;
         for (const item of existing) {
             if (!ownedCalendarEvent(item, owner) || !item.notes.startsWith(prefix) || item.endDate.getTime() <= now) continue;
+            if (futureOnly && item.startDate.getTime() <= now) continue;
             const marker = item.notes.split('\n', 1)[0];
             const expected = wanted.get(marker);
             if (expected && item.startDate.getTime() === expected.start && item.endDate.getTime() === expected.end) {
@@ -1435,14 +1836,31 @@ function createCalendarService(store, features) {
         return { added, removed };
     }
 
-    async function applyPlan(profile, plan, now) {
+    function calendarChanges(profile, result, now) {
+        const plan = calendarPlan(result?.snap, profile, now, result?.issue);
+        const suspended = [];
+        const { day } = clock(now);
+        for (const date of [day, plus(day, 1)]) {
+            const row = select(result?.snap, date, profile.group);
+            const quality = rowHealth(result?.snap, row, now, result?.issue);
+            if (quality.cache || quality.stale || quality.publishedAt === null) continue;
+            // Free-form notices may be conditional. Only a dated queue status can withdraw events.
+            if (row?.status === 'emergency') {
+                plan[date] = [];
+                suspended.push(date);
+            }
+        }
+        return {plan, suspended};
+    }
+
+    async function applyPlan(profile, plan, now, futureOnly = []) {
         const id = features().calendars[key(profile)];
         const result = { days: 0, added: 0, removed: 0 };
         if (!id) return result;
         const calendar = (await editableCalendars()).find(item => item.identifier === id);
         requireThat(calendar, 'Обраний календар недоступний');
         for (const [day, events] of Object.entries(plan)) {
-            const update = await reconcileDay(calendar, profile, day, events, now);
+            const update = await reconcileDay(calendar, profile, day, events, now, futureOnly.includes(day));
             result.added += update.added;
             result.removed += update.removed;
             result.days++;
@@ -1453,20 +1871,24 @@ function createCalendarService(store, features) {
     async function sync(profile, result, clear = false) {
         const now = Date.now();
         const { day } = clock(now);
-        const plan = clear ? { [day]: [], [plus(day, 1)]: [] } : calendarPlan(result?.snap, profile, now, result?.issue);
-        return applyPlan(profile, plan, now);
+        const {plan, suspended} = clear
+            ? {plan: {[day]: [], [plus(day, 1)]: []}, suspended: [day, plus(day, 1)]}
+            : calendarChanges(profile, result, now);
+        const update = await applyPlan(profile, plan, now, suspended);
+        if (update.days) store.put('cal-sync-' + profile.id + '-' + profile.group, {});
+        return update;
     }
 
     async function syncIfChanged(profile, result) {
         if (!features().calendars[key(profile)] || !result.snap || result.issue) return;
         const now = Date.now();
-        const plan = calendarPlan(result.snap, profile, now, result.issue);
+        const {plan, suspended} = calendarChanges(profile, result, now);
         if (!Object.keys(plan).length) return;
         const path = 'cal-sync-' + profile.id + '-' + profile.group;
-        const stamp = JSON.stringify(plan);
+        const stamp = JSON.stringify({plan, suspended});
         if (store.get(path)?.stamp === stamp) return;
         try {
-            const updated = await applyPlan(profile, plan, now);
+            const updated = await applyPlan(profile, plan, now, suspended);
             if (updated.days) store.put(path, { stamp });
         } catch (error) {
             console.log('Календар: ' + String(error));
@@ -1474,10 +1896,8 @@ function createCalendarService(store, features) {
     }
 
     // Integrations started in 2026. Walk calendar history in year-sized windows.
-    async function purge(profile, all = false, cursors = {}) {
-        const ids = new Set(Object.entries(features().calendars)
-            .filter(([owner]) => !profile || owner === profile)
-            .map(([, id]) => id));
+    async function purge(all = false, cursors = {}) {
+        const ids = new Set(Object.values(features().calendars));
         if (!ids.size) return 0;
         const calendars = (await editableCalendars()).filter(calendar => ids.has(calendar.identifier));
         requireThat(calendars.length === ids.size, 'Не всі обрані календарі доступні. Надайте доступ або відновіть календар.');
@@ -1495,7 +1915,7 @@ function createCalendarService(store, features) {
                 const to = Math.min(Date.UTC(nextYear, 0, 1), until);
                 const events = await CalendarEvent.between(new Date(from), new Date(to), [calendar]);
                 for (const event of events) {
-                    if (!ownedCalendarEvent(event, profile) || !all && event.endDate.getTime() > cutoff) continue;
+                    if (!ownedCalendarEvent(event) || !all && event.endDate.getTime() > cutoff) continue;
                     await event.remove();
                     removed++;
                 }
@@ -1519,7 +1939,8 @@ function createNotificationService(store, features) {
     async function clear(profile) {
         const prefix = profilePrefix(profile);
         const ids = (await Notification.allPending()).map(item => item.identifier)
-            .filter(id => typeof id === 'string' && id.startsWith(prefix));
+            .filter(id => typeof id === 'string' && id.startsWith(prefix) &&
+                /^(?:out\.|restore\.|change\.|test$)/.test(id.slice(prefix.length)));
         if (ids.length) await Notification.removePending(ids);
     }
 
@@ -1553,7 +1974,7 @@ function createNotificationService(store, features) {
             if (slots <= 0) break;
             if (ownIds.has(id)) continue;
             const title = item.restore ? 'планове відновлення' : 'планове вимкнення';
-            const interval = item.restore ? 'очікуване відновлення ' + hh(item.b) : range([item.a, item.b]);
+            const interval = item.restore ? 'очікуване відновлення ' + hh(item.b % DAY) : range([item.a, item.b]);
             const body = [op(profile.id).region, profile.group, interval].join(' · ') + '. За отриманим графіком.';
             const message = notification(profile, id, title, body);
             message.setTriggerDate(new Date(item.fire));
@@ -1576,14 +1997,23 @@ function createNotificationService(store, features) {
                 continue;
             }
             next[date] = { source: result.snap.source, grid: row.grid };
-            if (before?.source === result.snap.source && before.grid !== row.grid) changed.push(dateLabel(date));
+            if (before?.source === result.snap.source && before.grid !== row.grid) {
+                const spans = runList(wallGrid(date, row.grid), '1');
+                const note = spans.length ? spans.slice(0, 2).map(range).join(', ') + (spans.length > 2 ? '…' : '')
+                    : row.grid.includes('2') ? 'можливі вимкнення' : 'вимкнень не заплановано';
+                changed.push(dateLabel(date) + ' · ' + note);
+            }
         }
         if (changed.length) {
             const id = profilePrefix(profile) + 'change.' + result.snap.fetchedAt;
-            const body = [op(profile.id).region, profile.group, changed.join(', ')].join(' · ');
+            const body = [op(profile.id).region, profile.group, changed.join('\n')].join(' · ');
             await notification(profile, id, 'графік змінено', body).schedule();
         }
-        store.put(name, next);
+        const keys = Object.keys(next);
+        if (Object.keys(previous).length !== keys.length ||
+            keys.some(date => previous[date]?.grid !== next[date].grid || previous[date]?.source !== next[date].source)) {
+            store.put(name, next);
+        }
     }
 
     async function notify(profile, result) {
@@ -1591,7 +2021,7 @@ function createNotificationService(store, features) {
         if (!preferences.lead && !preferences.changes && !preferences.restore) return;
         try {
             const now = Date.now();
-            await scheduleReminders(profile, result, preferences, now);
+            if (preferences.lead || preferences.restore) await scheduleReminders(profile, result, preferences, now);
             if (preferences.changes) await announceChanges(profile, result, now);
         } catch (error) {
             console.log('Сповіщення: ' + String(error));
@@ -1696,7 +2126,7 @@ async function main() {
             const cursors = Object.fromEntries([...new Set(Object.values(features.calendars))]
                 .filter(id => Number.isFinite(previous.cursors?.[id])).map(id => [id, previous.cursors[id]]));
             try {
-                if (features.calendarCleanup) await calendar.purge(null, false, cursors);
+                if (features.calendarCleanup) await calendar.purge(false, cursors);
             } catch (error) {
                 console.log('Очищення календаря: ' + String(error));
                 // Keep the earlier cursor so permission failures can be retried on the next day.
@@ -1720,7 +2150,7 @@ async function main() {
         }
         if (!await destructive('Видалити всі дані «Світло»?', 'Цю дію не можна скасувати.', 'Скинути всі налаштування')) return;
 
-        await calendar.purge(null, true);
+        await calendar.purge(true);
         const reminders = (await Notification.allPending()).map(item => item.identifier)
             .filter(id => typeof id === 'string' && /^svitlo\.ua\.v[56]\./.test(id));
         if (reminders.length) await Notification.removePending(reminders);
@@ -1852,14 +2282,16 @@ async function main() {
             if (grid(before.grid)) {
                 const path = 'history-' + suffix;
                 put(path, historyUpdate(get(path), day, timestamp, sourceName, before.grid, row.grid));
-                put('changes-' + suffix, { day, at: timestamp, before: count(before.grid, '1'), after: count(row.grid, '1') });
             }
         }
         put('plan-' + suffix, { day, source: sourceName, grid: row.grid });
     }
 
     async function afterLoad(profile, result) {
-        track(profile, result);
+        // The widget that owns the refresh will reconcile alerts once it has fresh data.
+        if (result.pending) return;
+        try { track(profile, result); }
+        catch (error) { console.log('Історія: ' + String(error)); }
         await notifications.notify(profile, result);
         await calendar.syncIfChanged(profile, result);
     }
@@ -1886,26 +2318,27 @@ async function main() {
         for (const day of [local.day, plus(local.day, 1)]) {
             const row = select(result.snap, day, profile.group);
             const status = rowHealth(result.snap, row, timestamp, result.issue);
-            const summary = analysis(row, null, 0);
-            output.push('\n' + dateLabel(day) + (status.stale ? ' · застарілі дані' : ''));
-            if (!summary || isEmergency) {
-                output.push(row?.status === 'emergency' || isEmergency ? 'Аварійні вимкнення' : 'Графік недоступний');
+            const summary = analysis(row, null, 0, day);
+            output.push('\n' + (day === local.day ? 'Сьогодні · ' : 'Завтра · ') + dateLabel(day) + (status.stale ? ' · застарілі дані' : status.cache && row ? ' · збережений графік' : ''));
+            if (row?.status === 'emergency' || isEmergency) {
+                output.push('Аварійні вимкнення');
                 continue;
             }
-            output.push('Без світла за добу: ' + (summary.unknown ? '≥ ' : '') + dur(summary.total), ...summary.off.map(range));
-            if (summary.possible) output.push('Можливі: ' + dur(summary.possible));
-            if (summary.unknown) output.push('Є невідомі години');
-            if (status.stale || status.cache || summary.unknown || result.snap.warning) continue;
-            const from = day === local.day ? local.minute : 0;
-            const windows = runList(row.grid, '0').filter(([, end]) => end > from).map(([start, end]) => [Math.max(from, start), end]);
-            if (windows.length) {
-                const longest = windows.reduce((a, b) => b[1] - b[0] > a[1] - a[0] ? b : a);
-                output.push('Періоди зі світлом: ' + windows.map(range).join(', '), 'Найдовший майбутній: ' + range(longest));
+            if (!summary) {
+                output.push(!result.issue && (!row || row.status === 'waiting')
+                    ? 'Графіка ще немає' : 'Графік недоступний');
+                continue;
             }
-        }
-        const last = get('changes-' + profile.id + '-' + profile.group);
-        if (last?.day === local.day) {
-            output.push('\nОстання виявлена зміна: ' + displayTimestamp(last.at) + ' · ' + dur(last.before) + ' → ' + dur(last.after));
+            const intervals = summary.off.map(span => [span, 'вимкнення']);
+            if (summary.possible) {
+                for (const interval of runList(wallGrid(day, row.grid), '2')) {
+                    intervals.push([interval, 'можливе вимкнення']);
+                }
+            }
+            intervals.sort(([a], [b]) => a[0] - b[0]);
+            for (const [span, label] of intervals) output.push(range(span) + ' · ' + label);
+            if (summary.unknown) output.push('Графік неповний');
+            else if (!summary.off.length && !summary.possible) output.push('Вимкнень не заплановано');
         }
         return output.join('\n');
     }
@@ -1929,14 +2362,19 @@ async function main() {
             const row = select(result.snap, day, queue);
             let description = 'немає даних';
             if (isEmergency || row?.status === 'emergency') description = 'аварійні вимкнення';
-            else if (row?.status === 'plan') {
+            else if (row?.status === 'plan' && row.grid !== UNKNOWN_DAY) {
                 const quality = rowHealth(result.snap, row, now, result.issue);
                 const check = quality.stale || quality.cache ? ' · потребує перевірки' : '';
-                description = (quality.unknown ? '≥ ' : '') + dur(count(row.grid, '1')) + check;
+                const confirmed = stateMinutes(day, row.grid, '1'), possible = stateMinutes(day, row.grid, '2');
+                const parts = [];
+                if (confirmed) parts.push(dur(confirmed));
+                if (possible) parts.push('можливі · ' + dur(possible));
+                if (quality.unknown) parts.push('неповні дані');
+                description = (parts.join(', ') || 'вимкнень не заплановано') + check;
             }
             return queue + ' · ' + description;
         });
-        return notice('Без світла за добу', lines.join('\n') || 'Графік недоступний');
+        return notice('Вимкнення за добу', lines.join('\n') || 'Графік недоступний');
     }
 
     async function editAppearance(profile, fixed, personal = false) {
@@ -1964,7 +2402,7 @@ async function main() {
                 ['Контраст · ' + (look.contrast ? 'підвищений' : 'звичайний'), () => { look.contrast = !look.contrast; }],
                 ['Власні кольори', async () => {
                     const states = ['0', '1', '2', '?'];
-                    const index = await choose('Колір', ['Є світло', 'Немає світла', 'Можливе вимкнення', 'Невідомо', 'Скинути кольори']);
+                    const index = await choose('Колір', ['Є світло', 'Вимкнення', 'Можливе вимкнення', 'Невідомо', 'Скинути кольори']);
                     if (index === states.length) look.custom = {};
                     else if (index >= 0) {
                         const state = states[index];
@@ -2005,13 +2443,20 @@ async function main() {
         }]);
         actions.push(
             ['Зберегти поточну чергу', async () => {
+                if (current.length >= 8 && !current.some(item => key(item) === key(profile))) {
+                    return notice('Профілі', 'Збережено 8 профілів. Перед додаванням нового видаліть один зі списку.');
+                }
                 const name = await input('Назва профілю', 'Дім');
                 if (!name) return;
                 features.profiles = prefs({ profiles: [{ id: profile.id, group: profile.group, name }, ...current] }).profiles;
                 persistFeatures();
             }],
             ['Оновити всі профілі', async () => {
-                for (const item of current) await afterLoad(item, await load(item));
+                const batch = new Map();
+                for (const [i, item] of current.entries()) {
+                    const shared = current.some((other,j) => i !== j && other.id === item.id);
+                    await afterLoad(item, await load(item, false, shared ? batch : null));
+                }
                 return notice('Профілі', 'Перевірку завершено.');
             }],
             ['Видалити профіль', async () => {
@@ -2064,11 +2509,11 @@ async function main() {
 
     async function autoCheck() {
         const slug = project();
-        if (!slug || !features.autoCheck) return;
+        if (!slug || !features.autoCheck || widgetDeadline - Date.now() < 2000) return;
         const now = Date.now(), previous = get('release-check');
         if (previous?.repo === slug && previous.at <= now && now - previous.at < DAY_MS) return;
-        put('release-check', { repo: slug, at: now });
         try {
+            put('release-check', { repo: slug, at: now });
             const release = await latest(slug);
             if (!newer(release.tag_name) || release.draft || release.prerelease) return;
             const message = new Notification();
@@ -2121,17 +2566,24 @@ async function main() {
         if (!location) return Safari.open(latestURL(slug));
         requireThat(asset.browser_download_url === url && asset.size !== 0, 'Невідповідна адреса або порожній файл');
         if (await choose('Доступна ' + tag, ['Завантажити й установити'],
-            'Довіряйте власнику репозиторію. Файл JavaScript не має криптографічного підпису.') !== 0) return;
+            'Джерело: ' + slug + '\nДовіряйте власнику репозиторію. Файл JavaScript не має криптографічного підпису.') !== 0) return;
         const code = await request(url, true);
         requireThat(code.startsWith('// Світло ') && code.includes("const VERSION = '" + tag.replace(/^v/, '') + "';") &&
             code.includes('Script.complete()'), 'Некоректний файл оновлення');
 
+        if (asset.size != null || asset.digest != null) {
+            const info = fileIntegrity(code);
+            requireThat(asset.size == null || asset.size === info.size, 'Розмір оновлення не збігається');
+            requireThat(asset.digest == null || asset.digest === info.digest, 'Контрольна сума оновлення не збігається');
+        }
         // Save and validate the file before replacing the running script. Never execute a download here.
         const { manager, file, backup } = location;
         const previous = manager.readString(file);
         manager.writeString(backup, previous);
+        requireThat(manager.readString(backup) === previous, 'Не вдалося перевірити резервну копію');
         try {
             manager.writeString(file, code);
+            requireThat(manager.readString(file) === code, 'Файл оновлення записано не повністю');
         } catch (error) {
             manager.writeString(file, previous);
             throw error;
@@ -2180,8 +2632,7 @@ async function main() {
         if (!features.calendars[owner]) return notice('Календар', 'Спочатку оберіть календар.');
         if (index === 2) {
             if (await choose('Прибрати майбутні події Світло?', ['Підтвердити']) !== 0) return;
-            if (features.calendarCleanup) await calendar.purge(owner, true);
-            else await calendar.sync(profile, null, true);
+            await calendar.sync(profile, null, true);
             delete features.calendars[owner];
             put('cal-sync-' + profile.id + '-' + profile.group, {});
             persistFeatures();
@@ -2213,7 +2664,7 @@ async function main() {
             if (profile) await notifications.clear(profile);
         }
         appearance = backup.settings;
-        features = backup.features;
+        features = { ...backup.features, repo: features.repo };
         persistSettings();
         persistFeatures();
         return notice('Імпорт', 'Налаштування відновлено.');
@@ -2228,7 +2679,9 @@ async function main() {
             const quality = rowHealth(result.snap, row, now, result.issue);
             let label = 'неповні або відсутні дані';
             if (result.issue) label = 'помилка · ' + result.issue;
-            else if (row?.status === 'emergency') label = 'аварійний режим';
+            else if (quality.stale) label = 'застарілі дані';
+            else if (quality.cache && row) label = 'збережений графік';
+            else if (row?.status === 'emergency' || emergency(result.snap?.warning)) label = 'аварійний режим';
             else if (row?.status === 'plan' && !quality.stale && !quality.cache && !quality.unknown) label = 'отримано графік';
             lines.push(adapter.name + ': ' + label);
         }
@@ -2258,10 +2711,16 @@ async function main() {
 
     async function sourcesMenu(profile) {
         const result = await load(profile);
-        const links = [
-            ...(result.snap?.sourceLink ? [['Поточне джерело', result.snap.sourceLink]] : []),
-            ['OE_OUTAGE_DATA', OE], ['Повідомити про помилку OE_OUTAGE_DATA', CHAT], ['outage-data-ua', DTEK]
-        ];
+        const links = [];
+        const seen = new Set();
+        for (const adapter of op(profile.id).sources) {
+            if (!adapter.link || seen.has(adapter.link)) continue;
+            seen.add(adapter.link);
+            const active = result.snap?.sourceLink === adapter.link;
+            links.push([(active ? 'Поточне джерело · ' : '') + adapter.name, adapter.link]);
+        }
+        if (profile.id === 'uzhhorod') links.push(['Telegram оператора', 'https://t.me/zakarpatenergyofficial']);
+        if (seen.has(OE)) links.push(['Повідомити про помилку OE_OUTAGE_DATA', CHAT]);
         return chooseAction('Джерела', [
             ...links.map(([label, url]) => [label, () => Safari.open(url)]),
             ['Копіювати діагностику', () => {
@@ -2283,9 +2742,9 @@ async function main() {
     function menu(profile, fixed) {
         const operator = op(profile.id);
         const actions = [
-            ['Переглянути віджет', () => preview(profile, false, fixed)],
-            ['Оновити зараз', () => preview(profile, true, fixed)],
-            ['Графік і планування', () => showSchedule(profile)],
+            ['Переглянути віджет', () => preview(profile, false, fixed), true],
+            ['Оновити зараз', () => preview(profile, true, fixed), true],
+            ['Графік і планування', () => showSchedule(profile), true],
             ['Порівняти черги', () => compareQueues(profile)],
             ['Змінити чергу', async () => {
                 const queue = await pickGroup(profile);
@@ -2297,15 +2756,15 @@ async function main() {
                 }
                 saveSelection({ id: profile.id, group: queue });
                 return preview(appearance);
-            }],
-            ['Змінити регіон та оператора', async () => { if (await setup()) return preview(appearance); }],
+            }, true],
+            ['Змінити регіон та оператора', async () => { if (await setup()) return preview(appearance); }, true],
             ['Частота оновлення · ' + appearance.minutes + ' хв', async () => {
                 const index = await choose('Частота', REFRESH.map(value => value + ' хв'));
                 if (index < 0) return;
                 appearance.minutes = REFRESH[index];
                 persistSettings();
             }],
-            ['Оформлення', () => editAppearance(profile, fixed)],
+            ['Оформлення', () => editAppearance(profile, fixed), true],
             ['Розмір віджета', async () => {
                 const sizes = Object.keys(FAMILIES).filter(size => size !== 'extraLargePortrait' && (size !== 'extraLarge' || Device.isPad?.()));
                 const index = await choose('Формат', sizes.map(size => FAMILIES[size][0]));
@@ -2315,7 +2774,7 @@ async function main() {
                 return preview(profile, false, fixed);
             }],
             ['Профілі', () => profilesMenu(profile)],
-            ['Сповіщення', () => notificationsMenu(profile)],
+            ['Сповіщення', () => notificationsMenu(profile), true],
             ['Скопіювати параметр віджета', () => {
                 Pasteboard.copyString(key(profile));
                 return notice('Скопійовано', key(profile));
@@ -2324,9 +2783,14 @@ async function main() {
             ['Офіційний сайт оператора', () => operator.official ? Safari.open(operator.official) : notice('Оператор', 'Посилання недоступне')],
             ['GitHub та оновлення', () => repoMenu(profile)]
         ];
-        if (profile.id === 'uzhhorod') actions.push(['Telegram оператора', () => Safari.open('https://t.me/zakarpatenergyofficial')]);
-        actions.push(['Додаткові можливості', () => toolsMenu(profile, fixed)], ['Повідомити про помилку', () => bugReport(profile)]);
-        return chooseAction('Світло ' + VERSION, actions, operator.operator + ' · ' + profile.group);
+        const visible = features.lite ? actions.filter(([, , essential]) => essential) : actions;
+        visible.push([features.lite ? 'Повне меню' : 'Спрощене меню · Lite', () => {
+            features.lite = !features.lite;
+            persistFeatures();
+            return menu(profile, fixed);
+        }]);
+        if (!features.lite) visible.push(['Додаткові можливості', () => toolsMenu(profile, fixed)], ['Повідомити про помилку', () => bugReport(profile)]);
+        return chooseAction('Світло ' + VERSION + (features.lite ? ' · Lite' : ''), visible, operator.operator + ' · ' + profile.group);
     }
 
     try {

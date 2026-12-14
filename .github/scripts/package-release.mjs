@@ -17,20 +17,24 @@ if (!entry) throw Error('No changelog entry for ' + version);
 const notes = entry.slice(entry.indexOf('\n') + 1).trim();
 if (!notes) throw Error('The changelog entry is empty');
 
-const tag = 'v' + version + (channel === 'candidate' ? '-rc.1' : '');
+const tag = 'v' + version + (channel === 'candidate' ? '-rc.19' : '');
 const name = 'Svitlo-' + tag;
+const build = channel === 'candidate'
+    ? source.replace('// Світло ' + version + ' ', '// Світло ' + tag.slice(1) + ' ')
+        .replace("const VERSION = '" + version + "';", "const VERSION = '" + tag.slice(1) + "';")
+    : source;
 const output = resolve(directory);
 mkdirSync(output, {recursive: true});
 for (const extension of ['js', 'txt']) {
-    writeFileSync(join(output, name + '.' + extension), source);
+    writeFileSync(join(output, name + '.' + extension), build);
 }
 // Clients released before versioned filenames look for this asset to update.
-writeFileSync(join(output, 'Svitlo.js'), source);
+writeFileSync(join(output, 'Svitlo.js'), build);
 writeFileSync(join(output, name + '.scriptable'), JSON.stringify({
     always_run_in_app: false,
     icon: {color: 'deep-blue', glyph: 'bolt'},
     name: 'Світло',
-    script: source,
+    script: build,
     share_sheet_inputs: []
 }, null, 2) + '\n');
 writeFileSync(join(output, 'release-notes.md'), notes + '\n\n' +
